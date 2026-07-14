@@ -17,8 +17,7 @@ export default function Week() {
   return (
     <>
       <header className="hero">
-        <h1><span className="glow">Work Week Galaxy</span></h1>
-        <br></br>
+        <h1>Work Week <span className="mark">Galaxy</span></h1>
       </header>
 
       <main>

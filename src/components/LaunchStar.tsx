@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { centerOf, launchFlight } from "./LaunchFlight";
 
 /** Original launch-star art: gold star, spinning swirl core. */
 export function LaunchStarIcon() {
@@ -19,7 +20,7 @@ export function LaunchStarIcon() {
   );
 }
 
-/** Fixed back-to-top button that appears after scrolling. */
+/** Fixed back-to-top button: riding it launches the star up and off-screen. */
 export function LaunchTop() {
   const [show, setShow] = useState(false);
   const ref = useRef<HTMLButtonElement>(null);
@@ -32,12 +33,11 @@ export function LaunchTop() {
 
   const launch = () => {
     const el = ref.current;
-    if (el) {
-      el.classList.remove("boost");
-      void el.offsetWidth; // restart the boost animation
-      el.classList.add("boost");
-    }
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    launchFlight({
+      from: el ? centerOf(el) : { x: window.innerWidth - 50, y: window.innerHeight - 50 },
+      to: { x: window.innerWidth / 2, y: -90 },
+      onMid: () => window.scrollTo({ top: 0, behavior: "smooth" }),
+    });
   };
 
   return (

@@ -34,7 +34,7 @@ export default function Now() {
     <>
       <header className="hero">
         <img className="hero-mascot" src="/img/luma-yellow.png" alt="A yellow Luma" width={120} height={120} />
-        <h1>What is <span className="glow">Evan</span> doing?</h1>
+        <h1>What is <span className="mark">Evan</span> doing?</h1>
         <div className="clock">
           {DAY_NAMES[day]} · {now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" })}
         </div>
@@ -84,7 +84,7 @@ export default function Now() {
           <img className="luma-float" src="/img/luma-pink.png" alt="" style={{ right: "7%", bottom: 60, width: 44 }} />
           <div className="eyebrow">Today's orbit</div>
           <h2>The <span className="glow">Luma Timedial</span></h2>
-          <p className="muted">s</p>
+          <p className="muted">A full spin of the dial is one day — the star marks right now.</p>
           <OrbitDial day={day} minute={minute} />
           <div className="legend">
             {Object.values(CATEGORIES).map((c) => (

@@ -1,6 +1,15 @@
 import { useEffect, useRef } from "react";
 
-interface Star { x: number; y: number; r: number; depth: number; tw: number; tws: number; gold: boolean }
+interface Star { x: number; y: number; r: number; depth: number; tw: number; tws: number; tint: string }
+
+/* Mostly white stars, some gold, and a scattering of candy star-bit colors. */
+const TINTS = ["255,138,194", "126,217,87", "89,194,255", "199,125,255"];
+function pickTint(): string {
+  const roll = Math.random();
+  if (roll < 0.08) return "255,217,74"; // star gold
+  if (roll < 0.16) return TINTS[Math.floor(Math.random() * TINTS.length)];
+  return "220,228,255";
+}
 interface Comet { x: number; y: number; vx: number; vy: number; life: number; max: number }
 
 /** Canvas starfield with twinkle, mouse parallax, and comets. */
@@ -30,7 +39,7 @@ export default function Starfield() {
         depth: Math.random() * 0.8 + 0.2,
         tw: Math.random() * Math.PI * 2,
         tws: Math.random() * 1.5 + 0.4,
-        gold: Math.random() < 0.08,
+        tint: pickTint(),
       }));
     };
 
@@ -52,7 +61,7 @@ export default function Starfield() {
         const a = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(s.tw));
         ctx.beginPath();
         ctx.arc(s.x + px * s.depth, s.y + py * s.depth, s.r, 0, 7);
-        ctx.fillStyle = s.gold ? `rgba(255,217,74,${a})` : `rgba(220,228,255,${a * 0.9})`;
+        ctx.fillStyle = `rgba(${s.tint},${a * 0.9})`;
         ctx.fill();
       }
 
@@ -92,7 +101,7 @@ export default function Starfield() {
       for (const s of stars) {
         ctx.beginPath();
         ctx.arc(s.x, s.y, s.r, 0, 7);
-        ctx.fillStyle = s.gold ? "rgba(255,217,74,.8)" : "rgba(220,228,255,.7)";
+        ctx.fillStyle = `rgba(${s.tint},.75)`;
         ctx.fill();
       }
     } else {

@@ -1,6 +1,7 @@
 import { GRADUATION_ESTIMATE, SEMESTERS, SEMESTER_NOTES, UNIT_CAP } from "../data";
 import { useTitle } from "../hooks";
 import { LaunchStarIcon } from "../components/LaunchStar";
+import { centerOf, launchFlight } from "../components/LaunchFlight";
 
 /* One real (public-domain NASA) planet per semester: leave Earth now,
    tour the system, land on the Moon at graduation. */
@@ -13,12 +14,20 @@ const FLIGHT_LEGS = [
 ];
 
 function launchTo(id: string, btn: HTMLButtonElement) {
-  btn.classList.remove("boost");
-  void btn.offsetWidth;
-  btn.classList.add("boost");
-  setTimeout(() => {
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "center" });
-  }, 250);
+  const target = document.getElementById(id);
+  const from = centerOf(btn);
+  // Aim the flight at the next planet (clamped to the viewport edge if it's below the fold).
+  const to = target
+    ? (() => {
+        const r = target.getBoundingClientRect();
+        return { x: r.left + 60, y: Math.min(r.top + r.height / 2, window.innerHeight + 80) };
+      })()
+    : undefined;
+  launchFlight({
+    from,
+    to,
+    onMid: () => target?.scrollIntoView({ behavior: "smooth", block: "center" }),
+  });
 }
 
 export default function Semesters() {
