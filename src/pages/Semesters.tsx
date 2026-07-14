@@ -105,6 +105,7 @@ export default function Semesters() {
             <div className="t-cell"><div className="t-num">16.25</div><div className="t-lab">avg units/sem</div></div>
           </div>
           <div className="fine">*Estimated touchdown ~Dec 2028 — confirm the exact date with mission control (DegreeWorks / your advisor).</div>
+          <div className="fine" style={{ marginTop: 6 }}>Secondary touchdown: May 2029</div>
         </div>
 
         <ul className="note-list" style={{ maxWidth: 760, margin: "24px auto 0" }}>
