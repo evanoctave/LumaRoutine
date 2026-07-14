@@ -1,9 +1,9 @@
 import { useEffect } from "react";
 
-const CANDY = ["#ffd029", "#ff8a3d", "#59c2ff", "#ff8ac2", "#7ed957"];
+const CANDY = ["#e8c368", "#f3efdf", "#9aa3e8", "#e8c368"];
 
 const BIT_SVG = (c: string) =>
-  `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2 L14.6 8.6 L21.4 9.2 L16.2 13.6 L17.9 20.4 L12 16.6 L6.1 20.4 L7.8 13.6 L2.6 9.2 L9.4 8.6 Z" fill="${c}" stroke="#0a0a0a" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
+  `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2 L14.6 8.6 L21.4 9.2 L16.2 13.6 L17.9 20.4 L12 16.6 L6.1 20.4 L7.8 13.6 L2.6 9.2 L9.4 8.6 Z" fill="${c}" fill-opacity=".9"/></svg>`;
 
 /** Click anywhere → a little burst of star bits, like pointing at the screen in SMG2. */
 export default function StarBits() {

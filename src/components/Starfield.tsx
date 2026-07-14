@@ -2,13 +2,9 @@ import { useEffect, useRef } from "react";
 
 interface Star { x: number; y: number; r: number; depth: number; tw: number; tws: number; tint: string }
 
-/* Mostly white stars, some gold, and a scattering of candy star-bit colors. */
-const TINTS = ["255,138,194", "126,217,87", "89,194,255", "199,125,255"];
+/* Quiet starlight: mostly pale white, a tenth of them gold. */
 function pickTint(): string {
-  const roll = Math.random();
-  if (roll < 0.08) return "255,217,74"; // star gold
-  if (roll < 0.16) return TINTS[Math.floor(Math.random() * TINTS.length)];
-  return "220,228,255";
+  return Math.random() < 0.1 ? "232,195,104" : "222,226,250";
 }
 interface Comet { x: number; y: number; vx: number; vy: number; life: number; max: number }
 

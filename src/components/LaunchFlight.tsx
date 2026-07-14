@@ -25,7 +25,7 @@ export function centerOf(el: Element): { x: number; y: number } {
   return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
 }
 
-const CANDY = ["#ffd029", "#ff8a3d", "#59c2ff", "#ff8ac2", "#7ed957"];
+const CANDY = ["#e8c368", "#f3efdf", "#9aa3e8", "#e8c368"];
 
 const STAR_SVG = `<svg viewBox="0 0 100 100" aria-hidden="true">
   <path d="M50 6 L60.5 36.5 L93 38.5 L67 58.5 L76 90 L50 71 L24 90 L33 58.5 L7 38.5 L39.5 36.5 Z"
@@ -36,7 +36,7 @@ const STAR_SVG = `<svg viewBox="0 0 100 100" aria-hidden="true">
 </svg>`;
 
 const BIT_SVG = (c: string) =>
-  `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2 L14.6 8.6 L21.4 9.2 L16.2 13.6 L17.9 20.4 L12 16.6 L6.1 20.4 L7.8 13.6 L2.6 9.2 L9.4 8.6 Z" fill="${c}" stroke="#0a0a0a" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
+  `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2 L14.6 8.6 L21.4 9.2 L16.2 13.6 L17.9 20.4 L12 16.6 L6.1 20.4 L7.8 13.6 L2.6 9.2 L9.4 8.6 Z" fill="${c}" fill-opacity=".9"/></svg>`;
 
 function spawnSpark(host: HTMLElement, x: number, y: number) {
   const s = document.createElement("div");

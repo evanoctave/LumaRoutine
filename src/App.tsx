@@ -1,5 +1,6 @@
 import type { MouseEvent } from "react";
 import { HashRouter, NavLink, Route, Routes, useNavigate } from "react-router-dom";
+import Starfield from "./components/Starfield";
 import { LaunchTop } from "./components/LaunchStar";
 import LaunchOverlay, { centerOf, launchFlight } from "./components/LaunchFlight";
 import StarBits from "./components/StarBits";
@@ -46,6 +47,7 @@ function GalaxyNav() {
 export default function App() {
   return (
     <HashRouter>
+      <Starfield />
       <StarBits />
       <div className="wrap">
         <GalaxyNav />
