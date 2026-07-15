@@ -1,9 +1,5 @@
-import type { MouseEvent } from "react";
-import { HashRouter, NavLink, Route, Routes, useNavigate } from "react-router-dom";
+import { HashRouter, NavLink, Route, Routes } from "react-router-dom";
 import Starfield from "./components/Starfield";
-import { LaunchTop } from "./components/LaunchStar";
-import LaunchOverlay, { centerOf, launchFlight } from "./components/LaunchFlight";
-import StarBits from "./components/StarBits";
 import ThemeToggle from "./components/ThemeToggle";
 import Now from "./pages/Now";
 import Week from "./pages/Week";
@@ -17,25 +13,11 @@ const LINKS = [
   { to: "/semesters", label: "🚀 Semesters" },
 ];
 
-/** Every dome is a galaxy — changing pages rides a launch star. */
 function GalaxyNav() {
-  const navigate = useNavigate();
-
-  const go = (e: MouseEvent<HTMLAnchorElement>, path: string) => {
-    e.preventDefault();
-    launchFlight({
-      from: centerOf(e.currentTarget),
-      onMid: () => {
-        navigate(path);
-        window.scrollTo({ top: 0 });
-      },
-    });
-  };
-
   return (
     <nav className="hub">
       {LINKS.map((l) => (
-        <NavLink key={l.to} to={l.to} end={l.to === "/"} onClick={(e) => go(e, l.to)}>
+        <NavLink key={l.to} to={l.to} end={l.to === "/"}>
           {l.label}
         </NavLink>
       ))}
@@ -48,7 +30,6 @@ export default function App() {
   return (
     <HashRouter>
       <Starfield />
-      <StarBits />
       <div className="wrap">
         <GalaxyNav />
         <Routes>
@@ -65,8 +46,6 @@ export default function App() {
           📷 Space photography: NASA/ESA (public domain) · Lumas © Nintendo — personal-use placeholders, swap before publishing
         </div>
       </footer>
-      <LaunchTop />
-      <LaunchOverlay />
     </HashRouter>
   );
 }

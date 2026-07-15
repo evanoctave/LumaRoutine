@@ -1,7 +1,5 @@
 import { GRADUATION_ESTIMATE, SEMESTERS, SEMESTER_NOTES, UNIT_CAP } from "../data";
 import { useTitle } from "../hooks";
-import { LaunchStarIcon } from "../components/LaunchStar";
-import { centerOf, launchFlight } from "../components/LaunchFlight";
 
 /* One real (public-domain NASA) planet per semester: leave Earth now,
    tour the system, land on the Moon at graduation. */
@@ -12,23 +10,6 @@ const FLIGHT_LEGS = [
   { img: "/img/saturn.jpg", name: "SATURN", blurb: "Senior rings — Senior Project I ignition." },
   { img: "/img/moon.jpg", name: "THE MOON", blurb: "Landing site — one small step for Evan." },
 ];
-
-function launchTo(id: string, btn: HTMLButtonElement) {
-  const target = document.getElementById(id);
-  const from = centerOf(btn);
-  // Aim the flight at the next planet (clamped to the viewport edge if it's below the fold).
-  const to = target
-    ? (() => {
-        const r = target.getBoundingClientRect();
-        return { x: r.left + 60, y: Math.min(r.top + r.height / 2, window.innerHeight + 80) };
-      })()
-    : undefined;
-  launchFlight({
-    from,
-    to,
-    onMid: () => target?.scrollIntoView({ behavior: "smooth", block: "center" }),
-  });
-}
 
 export default function Semesters() {
   useTitle("Semesters 🚀 · What Is Evan Doing?");
@@ -55,7 +36,7 @@ export default function Semesters() {
             const leg = FLIGHT_LEGS[i % FLIGHT_LEGS.length];
             return (
               <div key={s.name}>
-                <div className={`sem-node ${s.current ? "current" : ""}`} id={`sem-${i}`} style={{ animationDelay: `${i * 80}ms` }}>
+                <div className={`sem-node ${s.current ? "current" : ""}`} id={`sem-${i}`}>
                   <div className="planet-col">
                     <div className="planet" style={{ backgroundImage: `url('${leg.img}')` }} role="img" aria-label={leg.name} />
                     <div className="planet-name">{leg.name}</div>
@@ -77,18 +58,6 @@ export default function Semesters() {
                     <div className="fuel-caption"><span>THRUST</span><span>{s.units} / {UNIT_CAP} unit cap</span></div>
                   </div>
                 </div>
-                {i < SEMESTERS.length - 1 && (
-                  <div className="launch-connector">
-                    <button
-                      className="launch-btn"
-                      aria-label={`Launch to ${SEMESTERS[i + 1].name}`}
-                      onClick={(e) => launchTo(`sem-${i + 1}`, e.currentTarget)}
-                    >
-                      <LaunchStarIcon />
-                    </button>
-                    <span className="launch-hint">LAUNCH → {SEMESTERS[i + 1].name.toUpperCase()}</span>
-                  </div>
-                )}
               </div>
             );
           })}

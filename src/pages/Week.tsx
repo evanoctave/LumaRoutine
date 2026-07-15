@@ -42,7 +42,7 @@ export default function Week() {
                 <div
                   key={`${selected}-${i}`}
                   className={`tl-block ${past ? "past" : ""}`}
-                  style={{ "--c": meta.color, animationDelay: `${Math.min(i * 40, 500)}ms` } as CSSProperties}
+                  style={{ "--c": meta.color } as CSSProperties}
                 >
                   {active && (
                     <div className="now-line" style={{ top: `${linePct}%` }}>
