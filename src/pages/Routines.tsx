@@ -7,21 +7,19 @@ interface PanelProps {
   routine: Routine;
   kind: keyof DayEntry;
   className: string;
-  luma: string;
   emoji: string;
   done: number[];
   counts: number[];
   onChange: (steps: number[]) => void;
 }
 
-function RoutinePanel({ routine, className, luma, emoji, done, counts, onChange }: Omit<PanelProps, "kind">) {
+function RoutinePanel({ routine, className, emoji, done, counts, onChange }: Omit<PanelProps, "kind">) {
   const toggle = (i: number) =>
     onChange(done.includes(i) ? done.filter((x) => x !== i) : [...done, i]);
 
   const total = routine.steps.length;
   return (
     <div className={`routine-panel ${className}`}>
-      <img className="panel-luma" src={luma} alt="" />
       <h2>{emoji} {routine.title}</h2>
       <p className="r-sub">{routine.subtitle}</p>
       {routine.steps.map(([name, detail], i) => {
@@ -76,7 +74,6 @@ export default function Routines() {
           <RoutinePanel
             routine={MORNING_ROUTINE}
             className="morning"
-            luma="/img/luma-yellow.png"
             emoji="☀️"
             done={entry.morning}
             counts={morningCounts}
@@ -85,7 +82,6 @@ export default function Routines() {
           <RoutinePanel
             routine={NIGHTLY_ROUTINE}
             className="night"
-            luma="/img/luma-blue.png"
             emoji="🌙"
             done={entry.night}
             counts={nightCounts}

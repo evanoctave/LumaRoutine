@@ -43,7 +43,7 @@ export const CATEGORIES: Record<Category, CategoryMeta> = {
   meal: {label: "Meals",color: "#8d93c8",emoji: "🍜"},
   travel: {label: "Travel / Buffer",color: "#656b9e",emoji: "🚗"},
   free: {label: "Free Time",color: "#8d93c8",emoji: "🎈"},
-  sleep: {label: "Sleep",color: "#34315f",emoji: "😴"},
+  sleep: {label: "Sleep",color: "#6b70a8",emoji: "😴"},
 };
 
 export const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];

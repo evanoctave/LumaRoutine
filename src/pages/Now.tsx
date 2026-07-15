@@ -80,8 +80,6 @@ export default function Now() {
         </div>
 
         <section className="dial-section">
-          <img className="luma-float" src="/img/luma-blue.png" alt="" style={{ left: "6%", top: 30, animationDelay: "-2s" }} />
-          <img className="luma-float" src="/img/luma-pink.png" alt="" style={{ right: "7%", bottom: 60, width: 44 }} />
           <div className="eyebrow">Today's orbit</div>
           <h2>The <span className="glow">Luma Timedial</span></h2>
           <p className="muted">A full spin of the dial is one day — the golden hand points at right now.</p>
