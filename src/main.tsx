@@ -6,6 +6,7 @@ import Home from "./pages/Home";
 import Results from "./pages/Results";
 import Report from "./pages/Report";
 import Saved from "./pages/Saved";
+import Exposure from "./pages/Exposure";
 import About from "./pages/About";
 import NotFound from "./pages/NotFound";
 import "./styles.css";
@@ -19,6 +20,7 @@ const router = createBrowserRouter([
       { path: "results", element: <Results /> },
       { path: "report/:id", element: <Report /> },
       { path: "saved", element: <Saved /> },
+      { path: "exposure", element: <Exposure /> },
       { path: "about", element: <About /> },
       { path: "*", element: <NotFound /> },
     ],

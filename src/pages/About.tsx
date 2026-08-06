@@ -55,6 +55,35 @@ export default function About() {
         that actually matched, so a 62% guess never wears the same face as a 99% hit.
       </p>
 
+      <h2>The other half: your own exposure</h2>
+      <p>
+        The search above is a demonstration on invented people. <Link to="/exposure">My
+        exposure</Link> is the same idea turned around and pointed at you, with real data:
+      </p>
+      <ul>
+        <li>
+          <strong>Breach lookup.</strong> A real API call. Your email goes to this app's own
+          server, which forwards it to Have I Been Pwned with an API key — the key stays
+          server-side, because anything shipped to a browser is public.
+        </li>
+        <li>
+          <strong>Password check.</strong> Also real, and your password never leaves the
+          machine. It is hashed here, only the first five characters of the hash are sent, and
+          the service replies with every leaked hash sharing that prefix. The match happens
+          locally, so it never learns your password or which candidate you asked about.
+        </li>
+        <li>
+          <strong>Broker listings.</strong> Links, not scraping — those sites forbid automated
+          access and block it anyway. You get a direct URL to your likely listing on each one,
+          plus its opt-out page, and you check with your own eyes.
+        </li>
+        <li>
+          <strong>Removal tracking.</strong> Per-broker status, notes, and a follow-up date,
+          because the hard part is not finding the listings but remembering which of two dozen
+          opt-outs you filed and which ignored you.
+        </li>
+      </ul>
+
       <h2>What this is not</h2>
       <p>
         This is an interface demonstration. A real tool in this category is regulated: under the

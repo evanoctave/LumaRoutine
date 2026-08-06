@@ -4,8 +4,9 @@ export default function App() {
   return (
     <div className="app">
       <div className="demo-banner">
-        <strong>Demo dataset.</strong> Every person, address, phone number and court record in
-        this app is synthesized locally. Nothing here describes a real individual.
+        <strong>Two halves.</strong> The people search runs on a synthetic dataset generated
+        locally — nothing in it describes a real individual. <Link to="/exposure">My exposure</Link>{" "}
+        works on your own real details, to show what others can find about you.
       </div>
 
       <header className="topbar">
@@ -18,6 +19,7 @@ export default function App() {
         </Link>
         <nav className="topnav">
           <NavLink to="/" end>Search</NavLink>
+          <NavLink to="/exposure">My exposure</NavLink>
           <NavLink to="/saved">Saved</NavLink>
           <NavLink to="/about">How it works</NavLink>
         </nav>
