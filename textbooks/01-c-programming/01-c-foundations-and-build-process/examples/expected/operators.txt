@@ -1,0 +1,20 @@
+Precedence: == binds tighter than &
+  status & (STATUS_READY == 0) = 0   <- what the compiler does
+  (status & STATUS_READY) == 0 = 1   <- what the author meant
+Precedence: + binds tighter than <<
+  1u << (n + 1) = 16,  (1u << n) + 1 = 9
+Shifts and division on integers
+  1u << 31 = 0x80000000 (well defined: unsigned)
+  0xF0u >> 4 = 0xF
+  -7 / 2 = -3, -7 % 2 = -1 (division truncates toward zero)
+  7 / 2 = 3, 7 / 2.0 = 3.5 (one double operand makes it floating)
+Short-circuit evaluation
+  guard worked: num / den was never evaluated
+  cached || sensor_ok(): sensor_ok ran 0 time(s)
+  !cached || sensor_ok(): sensor_ok ran 1 time(s)
+Comma operator
+  loop met at lo=5 hi=4
+  (count++, count * 2) = 10
+sizeof
+  sizeof reading = 4, sizeof(uint32_t) = 4, sizeof(uint64_t) = 8
+  sizeof(sensor_ok()) = 1 and sensor_ok still ran 1 time(s)

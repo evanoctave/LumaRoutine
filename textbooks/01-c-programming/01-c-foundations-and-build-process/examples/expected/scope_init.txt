@@ -1,0 +1,8 @@
+static storage without an initializer starts at zero: boot_count = 0
+static storage with an initializer: error_total = 100
+a static local keeps its value between calls: 1001 1002 1003
+an automatic local starts fresh on each call: 3 3
+block-scoped loop total = 60
+int32_t samples[5] = {7, 8}      -> 7 8 0 0 0
+struct config cfg = {.baud = 115200} -> baud=115200 parity=0 stop_bits=0
+struct config blank = {0}        -> baud=0 parity=0 stop_bits=0

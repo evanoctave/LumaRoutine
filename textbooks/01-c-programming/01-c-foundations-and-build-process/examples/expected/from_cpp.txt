@@ -1,0 +1,5 @@
+midpoint = (5, 20)
+table[0] = (1, 2), capacity 4
+MAX(-3, 7) = 7, MAX(3u, 7u) = 7
+heap points: (0,0) (1,1) (2,4)
+sizeof('a') = 4 (a character constant is an int in C)

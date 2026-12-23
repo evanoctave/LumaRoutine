@@ -1,0 +1,64 @@
+# build output
+build/
+build-*/
+*.o
+*.obj
+*.a
+*.so
+*.dylib
+*.elf
+*.bin
+*.hex
+*.map
+*.lst
+*.dSYM/
+compile_commands.json
+CMakeFiles/
+CMakeCache.txt
+Testing/
+*.vcd
+*.fst
+obj_dir/
+a.out
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+dist/
+
+# node
+node_modules/
+
+# editors / OS
+.vscode/
+.idea/
+.DS_Store
+*.swp
+.obsidian/workspace*.json
+.obsidian/cache
+
+# Engineering OS local data (progress database lives outside the repo by default)
+.engos/
+*.db
+*.db-wal
+*.db-shm
+backups/
+
+# fetched, not vendored (scripts/fetch_third_party.sh)
+third_party/freertos-kernel/
+
+# secrets — never commit
+.env
+.env.*
+!.env.example
+*secret*
+*.pem
+*.key
+id_rsa*
+
+build-san/
+build-tsan/

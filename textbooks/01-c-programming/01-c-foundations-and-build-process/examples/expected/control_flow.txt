@@ -1,0 +1,13 @@
+switch with grouped labels
+  February 2028 has 29 days, April has 30, July has 31
+switch with deliberate fall-through, entering at stage 1
+  release sensor reset
+  start sampling
+pass by value
+  after try_to_clear(level):  level = 7
+  after really_clear(&level): level = 0
+loops
+  sum of odd numbers up to 7 = 16
+  do-while ran 3 times
+recursion
+  gcd(1071, 462) = 21 using 4 nested calls; iterative version gives 21

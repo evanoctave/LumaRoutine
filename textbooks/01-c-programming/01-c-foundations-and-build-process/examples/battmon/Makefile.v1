@@ -1,0 +1,20 @@
+# examples/battmon/Makefile.v1 - a first Makefile: every rule written out by hand.
+#
+#   make -f Makefile.v1          build ./battmon-v1
+#   make -f Makefile.v1 clean    delete what it built
+#
+# Each rule is:   target: prerequisites
+#                 <TAB>recipe (shell commands that create the target)
+# The recipe lines MUST start with a tab character, not spaces.
+
+battmon-v1: main.o adc_scale.o
+	cc main.o adc_scale.o -o battmon-v1
+
+main.o: main.c adc_scale.h
+	cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Og -g -c main.c -o main.o
+
+adc_scale.o: adc_scale.c adc_scale.h
+	cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Og -g -c adc_scale.c -o adc_scale.o
+
+clean:
+	rm -f battmon-v1 main.o adc_scale.o
