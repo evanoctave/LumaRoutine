@@ -12,9 +12,10 @@ updated: 2026-12-23
 Single source of truth for what exists, what was actually verified, and what to do next.
 Updated after every significant module. Times are UTC.
 
-**Last update:** 2026-12-23 00:55 - all four build streams were stopped by the account's usage limit
-at about 00:45 (they had also lost most of their agents at 00:20). Partial output is committed.
-Work resumes with cheaper model tiers for bulk authoring and lower concurrency (section 4).
+**Last update:** 2026-12-23 00:55 - **paused at Evan's request** (he had to leave). Before that, all
+four build streams had been stopped by the account's usage limit at about 00:45 (most of their
+agents were already lost at 00:20). Partial output is committed. Nothing is scheduled to restart
+by itself; section 4 says exactly how to continue.
 **Git state:** full history is local only, in a cloud container that can be reclaimed.
 A **public-safe snapshot** (no `personal-context/`, no `flagship-projects/`, no `docs/build-briefs/`)
 is pushed to branch `claude/loving-cray-pxh422` of the LumaRoutine repository as an orphan commit -
@@ -70,6 +71,16 @@ Thirty parallel agents on the largest model exhausted the usage allowance in und
 (twice). The remaining work is therefore run with: cheaper model tiers for bulk authoring, about a
 dozen agents at a time, authors verifying their own work by building and running it, and
 independent review only where budget remains. Unreviewed content keeps `status: draft`.
+
+### Measured cost profile (use it when relaunching)
+
+* One complete chapter (author only, largest model, high effort) cost about 17-21 USD of
+  API-equivalent usage: ~70 turns, context growing from 72k to ~360k tokens, ~260k output tokens.
+  Roughly a third each went to output, cache writes and cache re-reads.
+* Cheaper per unit: split a chapter across two or three smaller agents (text; exercises, solutions
+  and lab; quiz, flashcards and interview bank), ask for few large tool calls, use medium effort
+  or a cheaper model tier for bulk authoring, and keep total concurrency near a dozen agents.
+* Sonnet and Opus tier agents answered normally at 00:47, minutes after the limit message.
 
 ### In the same Claude Code session
 
