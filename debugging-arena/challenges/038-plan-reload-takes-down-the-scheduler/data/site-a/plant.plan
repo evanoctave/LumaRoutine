@@ -1,0 +1,5 @@
+# Site A - bottling plant, one hall
+job rotate-logs every 6h run /usr/libexec/sched/rotate-logs --keep 14
+job sync-clock every 15m run /usr/libexec/sched/chrony-check
+include hall-1/hall.plan
+job nightly-report every 24h run /opt/site/bin/report --mail ops

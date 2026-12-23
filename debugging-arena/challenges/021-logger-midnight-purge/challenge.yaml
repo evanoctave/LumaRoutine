@@ -1,0 +1,26 @@
+id: dbg-021-logger-midnight-purge
+title: "The logger that dies during the midnight purge"
+kind: debugging
+category: use-after-free
+difficulty: 1
+language: c
+estimated_minutes: 20
+tools: [gdb, asan]
+summary: "A data logger's segment index has worked for a year; on the new board the nightly retention pass resets the unit, and the bench replay with the debug heap dies at the same point."
+commands:
+  build: "make"
+  run: "make run"
+  test: "make test"
+  clean: "make clean"
+files:
+  editable: [src/segstore.c, src/logdemo.c]
+  readonly: [include/segstore.h, tests/test_segstore.c, kit/mem.c, kit/mem.h, Makefile]
+hints: hints.md
+solution_dir: solution
+verify:
+  broken_must_fail: true
+  solution_must_pass: true
+  timeout_seconds: 120
+requires: [cc, make]
+platforms: [linux, macos]
+skills: [tb-1-04-dynamic-memory-management, tb-1-10-data-structures-in-c, tb-3-09-debugging-tools-and-methodology]

@@ -407,15 +407,19 @@ TEST(reset_empties_and_keeps_the_mode)
     uint8_t storage[4];
     uint8_t in[4] = {1u, 2u, 3u, 4u};
     uint8_t byte = 0u;
+    uint8_t *region = NULL;
 
     ASSERT_EQ_INT(EOS_OK, eos_ringbuf_init(&rb, storage, sizeof storage));
     ASSERT_EQ_INT(EOS_OK, eos_ringbuf_set_overwrite(&rb, true));
-    ASSERT_EQ_UINT(4u, eos_ringbuf_write(&rb, in, sizeof in));
+    ASSERT_EQ_UINT(3u, eos_ringbuf_write(&rb, in, 3u));
 
     EXPECT_EQ_INT(EOS_OK, eos_ringbuf_reset(&rb));
     EXPECT_TRUE(eos_ringbuf_is_empty(&rb));
     EXPECT_EQ_UINT(4u, eos_ringbuf_free(&rb));
     EXPECT_EQ_INT(EOS_ERR_EMPTY, eos_ringbuf_get(&rb, &byte));
+    /* Both indices are back at zero, so the whole array is one contiguous region again. */
+    EXPECT_EQ_UINT(4u, eos_ringbuf_write_region(&rb, &region));
+    EXPECT_EQ_PTR(storage, region);
 
     /* Overwrite mode survived the reset: a fifth put is accepted. */
     ASSERT_EQ_UINT(4u, eos_ringbuf_write(&rb, in, sizeof in));

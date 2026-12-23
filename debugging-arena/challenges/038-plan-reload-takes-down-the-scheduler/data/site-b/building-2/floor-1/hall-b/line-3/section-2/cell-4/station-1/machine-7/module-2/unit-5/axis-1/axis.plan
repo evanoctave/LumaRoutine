@@ -1,0 +1,4 @@
+# axis-1
+job axis-1-health every 30s run /opt/site/bin/health --axis 1
+include drive-1/drive.plan
+job axis-1-stats every 30s run /opt/site/bin/stats --axis 1

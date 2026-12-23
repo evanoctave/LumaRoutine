@@ -194,9 +194,12 @@ be overwritten.
 - Destination above source: copy high to low.
 - Equal: nothing to do.
 
-The backward loop is written `for (size_t i = n; i > 0; i--) d[i - 1] = s[i - 1];`, the unsigned
-countdown idiom from the chapter: `i` takes the values `n … 1`, the index `i - 1` takes
-`n-1 … 0`, and `i` never needs to be negative.
+The backward loop is written `for (size_t i = n; i > 0; i--) d[i - 1] = s[i - 1];`. This is the
+idiom for counting down with an unsigned index: `i` takes the values `n … 1`, the index `i - 1`
+takes `n-1 … 0`, and `i` never needs to be negative. The tempting
+`for (size_t i = n - 1; i >= 0; i--)` never terminates, because an unsigned `i >= 0` is always
+true (gcc reports it with `-Wtype-limits`, part of `-Wextra`), and for `n == 0` it starts at
+`SIZE_MAX`.
 
 The test compares against the library `memmove` for all 21 × 21 × 13 combinations of offsets and
 lengths in a 32-byte buffer, which covers disjoint ranges, overlap in both directions, identical
@@ -306,9 +309,9 @@ Why `strtoul` alone is not enough — the two traps the exercise asks for:
 
 - `strtoul(" 12", …)` skips leading white space, so `" 12:34:56"` and `"12: 34:56"` would be
   accepted.
-- `strtoul("-1", …)` accepts the sign and returns `ULONG_MAX` (the negation in unsigned
-  arithmetic), and `strtoul("+1", …)` returns 1. `"+1:02:03"` would be accepted, and with a
-  check such as `v <= 23` so would nothing negative — but only by luck of the wrap.
+- `strtoul` accepts a sign. `strtoul("+1", …)` returns 1, so `"+1:02:03"` would be accepted.
+  `strtoul("-1", …)` returns `ULONG_MAX` (the negation in unsigned arithmetic), which the range
+  check happens to reject, but `"-0:00:00"` converts to 0 and would be accepted.
 
 Both are closed by one test before the call: the field must *start with a digit*.
 
@@ -322,11 +325,11 @@ Other decisions:
   would catch the clamped `ULONG_MAX` anyway, but relying on that is an accident.
 - Outputs are written last, so failure leaves them untouched.
 
-Rejected inputs in the test (22): empty; one field; two fields; trailing colon; missing first
+Rejected inputs in the test (23): empty; one field; two fields; trailing colon; missing first
 field; empty middle field; hour 24; minute 60; second 60; trailing space; leading space; trailing
 letter; space after a colon; plus sign; minus sign; minus in a later field; letter inside a
-field; three-digit hour; three-digit second; wrong delimiter; a fourth field; an overflowing
-digit string.
+field; three-digit hour; minus zero; three-digit second; wrong delimiter; a fourth field; an
+overflowing digit string.
 
 ## Exercise 11 — Design a bounded string builder
 

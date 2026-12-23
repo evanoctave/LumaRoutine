@@ -1,0 +1,4 @@
+# sensor-3
+job sensor-3-health every 10s run /opt/site/bin/health --sensor 3
+include channel-2/channel.plan
+job sensor-3-stats every 10s run /opt/site/bin/stats --sensor 3

@@ -1,0 +1,335 @@
+bank_id: iq-tb-1-03-memory-model-stack-heap-static
+category: c-language
+source: tb-1-03-memory-model-stack-heap-static
+title: "The memory model: stack, heap and static storage"
+questions:
+  - id: iq-tb-1-03-memory-model-stack-heap-static-01
+    question: |
+      Walk me through where each of these lives in a C program: a global with an
+      initialiser, a global without one, a `static` local, a `const` global, a string
+      literal, a local array, and a block returned by `malloc`.
+    level: intern
+    difficulty: 2
+    tags: [sections, storage-duration, bss, rodata]
+    answer: |
+      A global with a non-zero initialiser goes in `.data`: it is writable, and its
+      initial value is stored in the executable. A global without an initialiser, or
+      initialised to zero, goes in `.bss`, which has a size but no stored bytes and is
+      zero-filled before `main`. A `static` local follows exactly the same rule as a
+      global, `.data` or `.bss`, because it has static storage duration; only its name is
+      restricted to the function. A `const` global and a string literal go in `.rodata`,
+      which is mapped read-only on a desktop and stays in flash on a microcontroller. A
+      local array is automatic, so it is in the stack frame of its function and exists
+      only until the function returns. A `malloc` block is on the heap and lives until
+      `free`. On an MCU I would add the cost view: `.text` and `.rodata` cost flash,
+      `.bss` costs RAM, and `.data` costs both, because the initial values sit in flash
+      and startup code copies them into RAM.
+    key_points:
+      - "Initialised writable statics in .data; zero or uninitialised in .bss (no bytes in the image)"
+      - "A static local is placed like a global; only scope differs"
+      - "const statics and string literals in .rodata (read-only, flash on an MCU)"
+      - "Locals in the stack frame, malloc blocks on the heap, each with its lifetime"
+      - ".data costs flash and RAM; .bss RAM only; .rodata flash only"
+    follow_ups:
+      - "Where does `const int x = 5;` go when it is declared inside a function?"
+      - "In `static char *msg = \"hi\";`, where is the pointer and where are the characters?"
+      - "How would you confirm your answers for a real binary?"
+    common_mistakes:
+      - "Saying static locals are on the stack"
+      - "Putting string literals in .data"
+      - "Saying const always means .rodata, including for locals"
+    references: [tb-1-03-memory-model-stack-heap-static]
+
+  - id: iq-tb-1-03-memory-model-stack-heap-static-02
+    category: embedded
+    question: |
+      What happens between reset and `main()` on a microcontroller, and what goes wrong
+      if that code is missing or wrong?
+    level: new-grad
+    difficulty: 3
+    tags: [startup, lma-vma, bss, data]
+    answer: |
+      On a Cortex-M the core itself loads the stack pointer from the first word of the
+      vector table and the program counter from the second, the reset handler. The reset
+      handler then has to make C's guarantees true, because there is no loader. It copies
+      `.data` from its load address in flash to its run address in RAM, using symbols the
+      linker script defines at the section boundaries, and it fills `.bss` with zeros.
+      After that it may set up the clock or the FPU, run C library initialisation if a
+      library is used, and call `main`. If the `.data` copy is missing, every global with
+      a non-zero initialiser holds whatever was in RAM at power-on, while code and
+      `const` data work, so the program runs and misbehaves. If the `.bss` loop is
+      missing, "zero-initialised" variables are random, and the bug may only appear after
+      a cold power cycle because RAM often still holds zeros or old values after a warm
+      reset. If the symbols are misaligned or the loops overrun, the copy can corrupt
+      neighbouring sections.
+    key_points:
+      - "CPU loads SP and PC from the vector table; no loader exists"
+      - "Copy .data from LMA (flash) to VMA (RAM)"
+      - "Zero .bss"
+      - "Boundaries come from linker-script symbols"
+      - "Failure mode is a running program with wrong initial values, not a crash"
+    follow_ups:
+      - "Why can statics be initialised by a plain memory copy in C but not always in C++?"
+      - "How would you keep a variable's value across a warm reset?"
+      - "What do VMA and LMA show in `objdump -h` for `.data`?"
+    common_mistakes:
+      - "Saying the compiler or the hardware zeroes RAM"
+      - "Not knowing that .data has two addresses"
+    references: [tb-1-03-memory-model-stack-heap-static, tb-4-02-bare-metal-programming-and-startup]
+
+  - id: iq-tb-1-03-memory-model-stack-heap-static-03
+    question: |
+      What is wrong with a function that returns a pointer to one of its local arrays?
+      Why does it sometimes appear to work, and what are the alternatives?
+    level: intern
+    difficulty: 2
+    tags: [lifetime, dangling-pointer, api-design]
+    answer: |
+      The array has automatic storage duration, so its lifetime ends when the function
+      returns. The returned pointer is dangling and using it is undefined behaviour. It
+      appears to work because returning only moves the stack pointer: the bytes are still
+      there until the next function call builds its frame over them, so reading
+      immediately often gives the right data, and the result changes with the compiler,
+      the optimisation level or an unrelated added call. There are three correct designs.
+      The caller can pass in a buffer and its size, which is my default in firmware: no
+      hidden state, reentrant, and the caller controls the lifetime. The function can
+      return a pointer to a `static` buffer, which never dangles but is shared, so each
+      call overwrites the last and it is not reentrant or thread-safe. Or it can return
+      `malloc`ed memory that the caller frees, which can fail and is usually not allowed
+      in firmware. To catch the bug I rely on `-Wall -Werror` for the direct form and
+      AddressSanitizer in host tests for the indirect ones.
+    key_points:
+      - "Automatic lifetime ends at return; pointer is dangling; undefined behaviour"
+      - "Bytes persist until overwritten by a later frame, hence 'works sometimes'"
+      - "Caller-supplied buffer with size (preferred)"
+      - "Static buffer: valid but shared and non-reentrant"
+      - "Heap: explicit lifetime, can fail, needs free"
+    follow_ups:
+      - "Which standard library functions have the static-buffer problem?"
+      - "Would making the array `static` be acceptable in an interrupt handler?"
+      - "How does AddressSanitizer detect use after return?"
+    common_mistakes:
+      - "Claiming the memory is freed or zeroed at return"
+      - "Offering only the static-buffer fix without naming its reentrancy cost"
+    references: [tb-1-03-memory-model-stack-heap-static]
+
+  - id: iq-tb-1-03-memory-model-stack-heap-static-04
+    category: embedded
+    question: |
+      How would you decide the stack size for a bare-metal firmware image or for an RTOS
+      task?
+    level: new-grad
+    difficulty: 4
+    tags: [stack-depth, stack-usage, watermark, interrupts]
+    answer: |
+      I use two independent methods and require them to agree. Statically, I build the
+      release configuration with `-fstack-usage` to get every function's frame size, and
+      sum along the heaviest path of the call graph from the entry point. On a bare-metal
+      system with one stack I then add, for each interrupt priority level that can
+      preempt, the exception frame (32 bytes on a Cortex-M, more with floating-point
+      context) plus that handler's own worst-case chain; in an RTOS that uses a separate
+      interrupt stack the task only needs its own path plus the context-switch frame.
+      Recursion and variable-length arrays have no static bound, so I remove them or
+      bound them in code. Dynamically, I fill the stack with a pattern at startup, run a
+      long test that deliberately provokes the worst case, and read the high-water mark;
+      FreeRTOS provides this as `uxTaskGetStackHighWaterMark`. The measurement must not
+      exceed the static number; if it does, the model is missing something such as a
+      call through a function pointer. Then I add margin, of the order of 25 to 50
+      percent, keep the watermark check in the product, and add a hardware backstop where
+      possible: an MPU guard region or the stack placed at the bottom of RAM so that an
+      overflow faults instead of corrupting data.
+    key_points:
+      - "Static: per-function frame sizes summed over the heaviest call path"
+      - "Add exception frame and handler depth per preempting interrupt level"
+      - "Dynamic: painted stack, high-water mark under worst-case stimulus"
+      - "Each method's blind spot: function pointers and libraries versus unexercised paths"
+      - "Margin plus a guard so that overflow is detectable"
+    follow_ups:
+      - "Your watermark is higher than your static worst case. What does that mean?"
+      - "Why must the numbers come from the release build?"
+      - "How does nesting of interrupts change the calculation?"
+    common_mistakes:
+      - "Answering only 'make it big and see if it crashes'"
+      - "Forgetting interrupts use the same stack"
+      - "Trusting a short bench test as proof"
+    references: [tb-1-03-memory-model-stack-heap-static, tb-4-17-rtos-fundamentals-and-freertos]
+
+  - id: iq-tb-1-03-memory-model-stack-heap-static-05
+    category: debugging
+    question: |
+      A device in the field corrupts a global variable roughly once a day. How do you
+      determine whether a stack overflow is the cause?
+    level: new-grad
+    difficulty: 4
+    tags: [stack-overflow, debugging, map-file, watermark]
+    answer: |
+      First I look at the map file to see where the corrupted variable is relative to the
+      stack. If it sits just below the stack region, or just above the heap, overflow is
+      a strong suspect; if it is far away, another cause such as a buffer overrun in a
+      neighbouring object is more likely, and I look at what is placed immediately before
+      it instead. Second, I look at what the corrupt value is: stack contents look like
+      return addresses in the flash range with the Thumb bit set, saved register values
+      or fragments of local buffers. Third, I measure: paint the stack at startup and log
+      the high-water mark, or put a known guard word at the stack limit and check it
+      periodically. If the paint is gone, I have my answer. In parallel I compute the
+      static worst case including interrupts, because a once-a-day failure suggests a
+      rare coincidence such as an interrupt arriving at the deepest call path. To catch
+      it in the act I would set a data watchpoint on the variable, or configure an MPU
+      no-access region at the bottom of the stack, so that the overflowing write faults
+      and the fault handler records the stacked program counter. The fix is to reduce
+      stack use or enlarge the stack with evidence, not to move the variable.
+    key_points:
+      - "Use the map file: what is adjacent to the corrupted object"
+      - "Interpret the garbage value (return addresses, saved registers)"
+      - "Watermark or guard word to confirm"
+      - "Static worst case with interrupts explains rare timing"
+      - "Watchpoint or MPU guard to catch the writing instruction"
+    follow_ups:
+      - "Why might the symptom disappear when you add a debug print?"
+      - "What does a Thumb return address look like in a memory dump?"
+      - "What other bugs produce the same symptom?"
+    common_mistakes:
+      - "Jumping to a fix (bigger stack) without evidence"
+      - "Not knowing that link order decides the victim"
+    references: [tb-1-03-memory-model-stack-heap-static, tb-4-09-watchdogs-and-fault-handling]
+
+  - id: iq-tb-1-03-memory-model-stack-heap-static-06
+    question: |
+      What are the two meanings of `static` in C, and why would you declare a file-scope
+      variable `static`?
+    level: intern
+    difficulty: 2
+    tags: [static, linkage, global-state]
+    answer: |
+      At file scope, `static` gives a variable or function internal linkage: the name is
+      private to that translation unit and the linker does not match it with the same
+      name in other files. The storage duration is static either way. Inside a function,
+      `static` changes the storage duration from automatic to static: there is one
+      instance, initialised once before the program starts, that keeps its value between
+      calls, while its scope stays local. I declare file-scope variables `static` to
+      encapsulate a module's state. Other files can only reach it through the functions
+      the header exports, so every write goes through code that can check invariants,
+      there are no name clashes, and tests can reset the module through one function. It
+      costs nothing in memory: the object is in the same `.data` or `.bss` bytes it
+      would occupy as a global. It also lets the compiler optimise more, because it can
+      see every access.
+    key_points:
+      - "File scope: internal linkage (visibility to the linker)"
+      - "Block scope: static storage duration (persistence), scope unchanged"
+      - "Encapsulation: state reachable only through the module's functions"
+      - "No memory cost; same section as a global"
+    follow_ups:
+      - "What happens if two files define a non-static global with the same name?"
+      - "When is a static local initialised?"
+      - "What does `static` on a function do?"
+    common_mistakes:
+      - "Saying static means 'constant' or 'cannot change'"
+      - "Saying a static local is initialised on the first call"
+    references: [tb-1-03-memory-model-stack-heap-static, tb-1-08-preprocessor-linkage-and-qualifiers]
+
+  - id: iq-tb-1-03-memory-model-stack-heap-static-07
+    category: embedded
+    question: |
+      What does the `.bss` section contain, why is it separate from `.data`, and how do
+      the `text`, `data` and `bss` numbers printed by `size` translate into flash and RAM
+      usage?
+    level: intern
+    difficulty: 2
+    tags: [bss, size, flash, ram]
+    answer: |
+      `.bss` holds static-duration objects that start as zero: globals and static locals
+      with no initialiser or a zero one. It is separate because zeros carry no
+      information. Storing them would enlarge the image, so the file records only the
+      section's size and the loader or the startup code zero-fills that range. `.data`
+      holds objects with non-zero initial values, and those values do have to be stored.
+      In the `size` output, `text` is all read-only content, code plus constants, `data`
+      is initialised writable data and `bss` is zero-initialised data. Flash usage is
+      text plus data, because the initial values of `.data` are kept in flash. Static RAM
+      usage is data plus bss. The stack and heap come on top of that and are not in the
+      report unless the linker script reserves them as sections.
+    key_points:
+      - ".bss: zero-initialised statics, size only, no bytes in the image"
+      - ".data: initial values stored, copied to RAM"
+      - "Flash = text + data"
+      - "Static RAM = data + bss; stack and heap are extra"
+    follow_ups:
+      - "Your `data` column is unexpectedly large. What do you look for?"
+      - "Where do string literals appear in the `size` report?"
+      - "Which tool tells you which symbols are the largest?"
+    common_mistakes:
+      - "Counting bss as flash"
+      - "Forgetting that .data is counted in both flash and RAM"
+    references: [tb-1-03-memory-model-stack-heap-static]
+
+  - id: iq-tb-1-03-memory-model-stack-heap-static-08
+    category: embedded
+    question: |
+      Why are variable-length arrays and `alloca` banned in most embedded coding
+      standards?
+    level: new-grad
+    difficulty: 3
+    tags: [vla, alloca, stack-usage, misra]
+    answer: |
+      Both make the size of a stack frame a run-time value. The first problem is that
+      there is no failure path: unlike `malloc`, a VLA cannot return an error, so a size
+      that is too large simply moves the stack pointer outside the stack, and on a
+      microcontroller the following writes corrupt other memory without a fault. The
+      second is that the size often derives from input such as a length field, so a
+      corrupt or malicious value directly controls stack use. The third is that static
+      stack analysis becomes impossible: the compiler reports the function as dynamic and
+      no worst-case bound can be computed, which a safety argument needs. `alloca` adds
+      that its memory is only released when the function returns, so in a loop it
+      accumulates. The replacement is a fixed worst-case buffer with an explicit length
+      check that rejects oversized input, or a buffer owned by the caller. I would
+      enforce it with `-Wvla` as an error and `-Wstack-usage`.
+    key_points:
+      - "Frame size becomes run-time data with no error path"
+      - "Size frequently controlled by external input"
+      - "Defeats static worst-case stack analysis (.su shows dynamic)"
+      - "alloca is freed only at function return"
+      - "Alternative: fixed maximum plus explicit check; enforce with -Wvla"
+    follow_ups:
+      - "What happens with a VLA of size zero?"
+      - "Is a fixed 256-byte local always better? What does it cost?"
+    common_mistakes:
+      - "Saying VLAs are allocated on the heap"
+      - "Saying they are banned only because they are slow"
+    references: [tb-1-03-memory-model-stack-heap-static]
+
+  - id: iq-tb-1-03-memory-model-stack-heap-static-09
+    category: embedded
+    question: |
+      A stack overflow on Linux produces a segmentation fault. Why does the same bug on a
+      Cortex-M usually not fault, and what can you do so that it does?
+    level: new-grad
+    difficulty: 3
+    tags: [stack-overflow, mpu, guard-page, linker-script]
+    answer: |
+      On Linux each process has a virtual address space and the kernel leaves the memory
+      below the stack unmapped as a guard. When the stack pointer crosses into it, the
+      MMU raises a page fault that the kernel cannot satisfy, and the process receives
+      SIGSEGV at the faulting instruction. A Cortex-M has no MMU and, by default, no
+      notion of where the stack ends. The addresses below the stack are ordinary RAM
+      holding `.bss`, `.data` or the heap, so the write succeeds and corrupts a variable,
+      and the failure shows up later somewhere else. To get a fault I have three options.
+      I can place the stack at the lowest address of RAM in the linker script, so an
+      overflow runs into unimplemented address space and causes a bus fault. I can
+      configure an MPU region with no access permissions just below the stack, which
+      gives a memory-management fault; an RTOS can move that region on each context
+      switch. On Armv8-M cores there are stack-limit registers that fault when the stack
+      pointer goes below a set value. In addition I would keep a painted-stack check,
+      which only detects the overflow afterwards but costs almost nothing.
+    key_points:
+      - "Linux: unmapped guard below the stack, MMU fault, SIGSEGV"
+      - "Cortex-M: memory below the stack is valid RAM, so the write succeeds"
+      - "Stack at the bottom of RAM turns overflow into a bus fault"
+      - "MPU guard region, or stack-limit registers on Armv8-M"
+      - "Watermark or guard word as after-the-fact detection"
+    follow_ups:
+      - "What must a fault handler be careful about after a stack overflow?"
+      - "Can a single large frame jump over a guard page? How is that prevented?"
+      - "Does `-fstack-protector` detect this?"
+    common_mistakes:
+      - "Claiming the MCU 'has no memory protection at all' without mentioning the MPU"
+      - "Confusing stack canaries (buffer overrun detection) with stack-limit checking"
+    references: [tb-1-03-memory-model-stack-heap-static, tb-4-09-watchdogs-and-fault-handling]

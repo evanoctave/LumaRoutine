@@ -1,0 +1,26 @@
+id: dbg-018-hub-config-keys-under-wrong-section
+title: "The daemon that ignores every section of its configuration"
+kind: debugging
+category: dangling-pointer
+difficulty: 3
+language: cpp
+estimated_minutes: 50
+tools: [gdb, "gdb watchpoints", asan]
+summary: "After a performance change a C++ configuration reader files every key under a garbled section name, so the daemon falls back to its defaults; sanitizers stay silent."
+commands:
+  build: "make"
+  run: "make run"
+  test: "make test"
+  clean: "make clean"
+files:
+  editable: [src/config.cpp, include/hubconf/config.hpp]
+  readonly: [tests/test_config.cpp, Makefile, src/main.cpp, data/sensorhub.conf]
+hints: hints.md
+solution_dir: solution
+verify:
+  broken_must_fail: true
+  solution_must_pass: true
+  timeout_seconds: 120
+requires: [c++, make]
+platforms: [linux, macos]
+skills: [tb-2-01-cpp-core-language, tb-2-05-stl-containers-and-algorithms, tb-2-02-raii-and-resource-management, tb-3-09-debugging-tools-and-methodology]

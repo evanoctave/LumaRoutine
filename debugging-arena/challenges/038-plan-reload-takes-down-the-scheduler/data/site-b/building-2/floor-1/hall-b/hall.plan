@@ -1,0 +1,4 @@
+# hall-b
+job hall-b-health every 6h run /opt/site/bin/health --hall b
+include line-3/line.plan
+job hall-b-stats every 6h run /opt/site/bin/stats --hall b

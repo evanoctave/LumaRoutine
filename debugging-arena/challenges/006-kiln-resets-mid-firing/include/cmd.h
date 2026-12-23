@@ -5,7 +5,7 @@
  * The panel sends one ASCII sentence per command over RS-485:
  *
  *     $<zone>,<param>,<value>,<unit>*<CS>\r\n
- *     $Z2,setpoint,1050.5,C*4D
+ *     $Z2,setpoint,1050.5,C*16
  *
  * <CS> is two hexadecimal digits: the XOR of every byte between '$' and '*' (both excluded).
  * <value> is a decimal number with at most three fractional digits; it is stored in

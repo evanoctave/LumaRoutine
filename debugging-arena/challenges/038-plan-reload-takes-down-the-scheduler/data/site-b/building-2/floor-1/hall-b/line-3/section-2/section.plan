@@ -1,0 +1,4 @@
+# section-2
+job section-2-health every 30m run /opt/site/bin/health --section 2
+include cell-4/cell.plan
+job section-2-stats every 30m run /opt/site/bin/stats --section 2

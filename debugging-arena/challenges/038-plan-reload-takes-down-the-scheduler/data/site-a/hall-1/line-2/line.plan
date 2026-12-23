@@ -1,0 +1,2 @@
+job line2-counters every 30s run /opt/site/bin/read-counters --line 2
+job line2-lube-check every 4h run /opt/site/bin/lube --line 2

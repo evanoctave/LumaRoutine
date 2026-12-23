@@ -1,0 +1,26 @@
+id: dbg-007-fwscan-large-archive
+title: "The image scanner that gives up on large archives"
+kind: debugging
+category: memory-leak
+difficulty: 2
+language: c
+estimated_minutes: 35
+tools: [strace, gdb, lsof, "valgrind --track-fds (Linux, optional)"]
+summary: "A nightly firmware-archive scanner reports healthy images as unreadable once the archive is large enough."
+commands:
+  build: "make"
+  run: "make run"
+  test: "make test"
+  clean: "make clean"
+files:
+  editable: [src/image.c, src/scan.c, src/crc32.c, src/main.c]
+  readonly: [include/fwscan.h, include/crc32.h, kit/fio.h, kit/fio.c, kit/memtrack.h, kit/memtrack.c, kit/fwi_make.h, tests/test_scan.c, tests/check.h, tools/mkarchive.c, Makefile]
+hints: hints.md
+solution_dir: solution
+verify:
+  broken_must_fail: true
+  solution_must_pass: true
+  timeout_seconds: 120
+requires: [cc, make]
+platforms: [linux, macos]
+skills: [tb-6-05-filesystems-and-io, tb-6-06-system-calls, tb-1-04-dynamic-memory-management, tb-3-09-debugging-tools-and-methodology]

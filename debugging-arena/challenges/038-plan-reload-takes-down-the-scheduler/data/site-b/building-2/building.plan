@@ -1,0 +1,4 @@
+# building-2
+job building-2-health every 24h run /opt/site/bin/health --building 2
+include floor-1/floor.plan
+job building-2-stats every 24h run /opt/site/bin/stats --building 2

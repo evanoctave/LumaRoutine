@@ -1,0 +1,4 @@
+# station-1
+job station-1-health every 10m run /opt/site/bin/health --station 1
+include machine-7/machine.plan
+job station-1-stats every 10m run /opt/site/bin/stats --station 1

@@ -107,7 +107,8 @@ typedef struct eos_ringbuf {
 eos_status_t eos_ringbuf_init(eos_ringbuf_t *rb, uint8_t *storage, size_t capacity);
 
 /**
- * @brief Discard all content and return both indices to zero. The overwrite setting is kept.
+ * @brief Discard all content and return both indices to zero, so that the whole storage is one
+ *        contiguous writable region again. The overwrite setting is kept.
  * @retval EOS_OK       buffer is now empty.
  * @retval EOS_ERR_ARG  @p rb is NULL or not initialised.
  *

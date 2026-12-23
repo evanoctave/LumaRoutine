@@ -30,8 +30,8 @@ static const char *ip_format(uint32_t ip, char *out, size_t capacity)
 
 int main(void)
 {
-    const uint32_t src = 0x0A000001u; /* 10.0.0.1 */
-    const uint32_t dst = 0x0A0000FEu; /* 10.0.0.254 */
+    const uint32_t src = 0xC0000201u; /* 192.0.2.1 */
+    const uint32_t dst = 0xC00002FEu; /* 192.0.2.254 */
     char a[IP_STR_MAX];
     char b[IP_STR_MAX];
     char line[64];
@@ -44,7 +44,7 @@ int main(void)
              ip_format(dst, b, sizeof b));
     printf("fixed: %s\n", line);
 
-    if (strcmp(line, "10.0.0.1 -> 10.0.0.254") != 0) {
+    if (strcmp(line, "192.0.2.1 -> 192.0.2.254") != 0) {
         puts("ex06: FAIL");
         return 1;
     }

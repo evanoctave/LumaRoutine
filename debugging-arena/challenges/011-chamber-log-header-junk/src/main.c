@@ -11,13 +11,13 @@
  *   door_switch   0/1
  *   chamber_temp  milli-degC from the PT1000 front end
  *   chamber_rh    0.01 %RH from the humidity sensor
- *   heater_duty   PWM compare value, 0..4095 */
+ *   heater_duty   per mille of full power, 0..1000 */
 static const int32_t k_samples[N_SAMPLES][4] = {
     { 0, 23500, 4120,    0 },
-    { 0, 23562, 4118,  819 },
-    { 0, 24031, 4102, 2048 },
-    { 1, 24007, 4391, 2048 },
-    { 0, 25449, 4127, 4095 },
+    { 0, 23562, 4118,  200 },
+    { 0, 24031, 4102,  500 },
+    { 1, 24007, 4391,  500 },
+    { 0, 25449, 4127, 1000 },
 };
 
 int main(void)
@@ -26,10 +26,10 @@ int main(void)
     char      line[160];
 
     dl_init(&dl);
-    if (dl_add_channel(&dl, "door_switch",  "bool", 1000, 0, 0) != DL_OK ||
-        dl_add_channel(&dl, "chamber_temp", "degC", 1000, 0, 2) != DL_OK ||
-        dl_add_channel(&dl, "chamber_rh",   "%RH",    10, 0, 1) != DL_OK ||
-        dl_add_channel(&dl, "heater_duty",  "%",      24, 0, 1) != DL_OK) {
+    if (dl_add_channel(&dl, "door_switch",  "bool", 1000000, 0, 0) != DL_OK ||
+        dl_add_channel(&dl, "chamber_temp", "degC",    1000, 0, 2) != DL_OK ||
+        dl_add_channel(&dl, "chamber_rh",   "%RH",    10000, 0, 1) != DL_OK ||
+        dl_add_channel(&dl, "heater_duty",  "%",     100000, 0, 1) != DL_OK) {
         fprintf(stderr, "chamberlog: channel setup failed\n");
         return 1;
     }

@@ -1,0 +1,4 @@
+# machine-7
+job machine-7-health every 5m run /opt/site/bin/health --machine 7
+include module-2/module.plan
+job machine-7-stats every 5m run /opt/site/bin/stats --machine 7

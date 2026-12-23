@@ -2,9 +2,12 @@
  *
  * The logger owns a small table of channels. Each channel turns a raw integer sample into an
  * engineering value with a fixed-point scale and offset (no floating point: the same code runs
- * on the chamber controller, which has no FPU):
+ * on the chamber controller, which has no FPU). The scale is given in millionths, the offset
+ * and the result in thousandths of the unit:
  *
- *     value_milli = raw * scale_milli / 1000 + offset_milli
+ *     value_milli = raw * scale_micro / 1000 + offset_milli
+ *
+ * Example: a temperature front end that reports milli-degC uses scale_micro = 1000 (x 0.001).
  *
  * Output is plain 7-bit ASCII CSV, one header line followed by one line per sample set:
  *
@@ -33,7 +36,7 @@ enum {
 
 typedef struct {
     char    name[DL_NAME_MAX];
-    int32_t scale_milli;
+    int32_t scale_micro;
     int32_t offset_milli;
     char    unit[DL_UNIT_MAX];
     uint8_t decimals;
@@ -55,13 +58,13 @@ void dl_init(datalog_t *dl);
  *              characters are truncated to DL_NAME_MAX - 1 characters.
  * @param unit  Unit text shown in the header, e.g. "degC". May be "". Units longer than
  *              DL_UNIT_MAX - 1 characters are truncated the same way.
- * @param scale_milli   Scale in 1/1000; must not be 0.
+ * @param scale_micro   Scale in 1/1 000 000; must not be 0.
  * @param offset_milli  Offset in 1/1000 of the unit.
  * @param decimals      Digits after the decimal point in the CSV, 0..DL_MAX_DECIMALS.
  * @return DL_OK, DL_ERR_ARG, DL_ERR_FULL or DL_ERR_BUSY.
  */
 int dl_add_channel(datalog_t *dl, const char *name, const char *unit,
-                   int32_t scale_milli, int32_t offset_milli, uint8_t decimals);
+                   int32_t scale_micro, int32_t offset_milli, uint8_t decimals);
 
 /**
  * Write the header line ("t_ms,<name>[<unit>],...\n") into out.

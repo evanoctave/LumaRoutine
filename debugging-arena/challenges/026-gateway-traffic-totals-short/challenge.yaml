@@ -1,0 +1,26 @@
+id: dbg-026-gateway-traffic-totals-short
+title: "The gateway that under-counts its own traffic"
+kind: debugging
+category: race-condition
+difficulty: 1
+language: c
+estimated_minutes: 25
+tools: [tsan, gdb, objdump]
+summary: "A telemetry gateway's per-link traffic counters report fewer frames and bytes than the load generator sent, by a different amount on every run."
+commands:
+  build: "make"
+  run: "make run"
+  test: "make test"
+  clean: "make clean"
+files:
+  editable: [src/gw_stats.c, src/gw_ingest.c, src/gw_frame.c, include/gw_stats.h]
+  readonly: [tests/test_stats.c, Makefile, src/gw_sim.c, include/gw_frame.h, include/gw_ingest.h]
+hints: hints.md
+solution_dir: solution
+verify:
+  broken_must_fail: true
+  solution_must_pass: true
+  timeout_seconds: 120
+requires: [cc, make]
+platforms: [linux, macos]
+skills: [tb-6-02-processes-and-threads, tb-2-07-concurrency-and-multithreading, tb-3-09-debugging-tools-and-methodology, tb-1-07-undefined-behavior-and-integer-rules]

@@ -1,0 +1,3 @@
+# channel-2
+job channel-2-health every 5s run /opt/site/bin/health --channel 2
+job channel-2-stats every 5s run /opt/site/bin/stats --channel 2

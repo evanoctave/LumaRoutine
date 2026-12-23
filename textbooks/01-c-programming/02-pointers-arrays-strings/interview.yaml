@@ -1,0 +1,413 @@
+bank_id: iq-tb-1-02-pointers-arrays-strings
+category: c-language
+source: tb-1-02-pointers-arrays-strings
+title: "Pointers, arrays and strings"
+questions:
+  - id: iq-tb-1-02-pointers-arrays-strings-01
+    question: |
+      What is the difference between `char s[] = "hello";` and `char *s = "hello";`?
+    level: intern
+    difficulty: 2
+    tags: [strings, string-literals, arrays-vs-pointers]
+    answer: |
+      The first defines an array of six `char` (five letters and the terminating NUL) and
+      initialises it with a copy of the literal. The storage belongs to the variable: on the
+      stack if it is a local, in `.data` if it is static, and it is writable. `sizeof s` is 6.
+
+      The second defines a pointer and initialises it with the address of the literal itself.
+      The literal is an unnamed static array that the toolchain normally places in read-only
+      memory (`.rodata`, which is flash on a microcontroller). `sizeof s` is the size of a
+      pointer. Writing through it, `s[0] = 'H'`, is undefined behaviour; it compiles because in
+      C a literal has type `char[6]`, not `const char[6]`, so I always declare such a pointer as
+      `const char *` to get a compile-time error instead.
+
+      Other consequences: the pointer can be re-aimed (`s = "other"`), the array cannot be
+      assigned; returning the array's address from the function it is local to leaves a dangling
+      pointer, while returning the literal's address is fine because literals have static
+      storage duration. On an embedded target the array version costs RAM plus a copy at start-up
+      or on every call, and the pointer version costs only flash.
+    key_points:
+      - "Array: own writable copy, sizeof is 6; pointer: address of the literal, sizeof is pointer size"
+      - "Modifying a string literal is undefined behaviour; literals live in read-only storage"
+      - "Use const char * for pointers to literals so the compiler rejects writes"
+      - "Array cannot be assigned or returned; lifetime differs (automatic versus static)"
+    follow_ups:
+      - "Where does each end up in a Cortex-M image: flash, .data, .bss, stack?"
+      - "What does `char s[5] = \"hello\";` do in C, and in C++?"
+      - "Is `\"hello\" == \"hello\"` true?"
+    common_mistakes:
+      - "Saying they are the same because 'arrays are pointers'"
+      - "Claiming the compiler rejects a write through `char *` to a literal"
+      - "Forgetting the terminator when stating the array size"
+    references: [tb-1-02-pointers-arrays-strings, tb-1-03-memory-model-stack-heap-static]
+
+  - id: iq-tb-1-02-pointers-arrays-strings-02
+    question: |
+      Inside `void f(int a[10])`, what is `sizeof(a)`, and why? How should the function be
+      written?
+    level: intern
+    difficulty: 2
+    tags: [array-decay, sizeof, interfaces]
+    answer: |
+      It is the size of a pointer: 4 on a Cortex-M, 8 on a 64-bit host. A parameter declared with
+      array type is adjusted by the compiler to a pointer to the element type, so `int a[10]`
+      means exactly `int *a`, and the 10 is ignored; nothing checks that the caller passes ten
+      elements. On the caller's side the array argument decays to a pointer to its first
+      element, so the only thing that crosses the call is an address.
+
+      The usual consequence is the broken idiom `sizeof(a) / sizeof(a[0])` inside the callee,
+      which gives 1 or 2 instead of 10. gcc and clang warn about it
+      (`-Wsizeof-array-argument`), which is one more reason to build with warnings as errors.
+
+      The fix is to pass the length explicitly: `void f(const int *a, size_t n)`, with `const` if
+      the function only reads, and the caller writes `f(arr, ARRAY_LEN(arr))` where the macro is
+      `sizeof(arr) / sizeof((arr)[0])` and is only ever applied to a real array. If the size
+      really is fixed by the design, a pointer to the whole array, `void f(int (*a)[10])`, makes
+      the compiler check it, or the array can be wrapped in a struct.
+    key_points:
+      - "Array parameters are adjusted to pointers; the declared size is ignored"
+      - "sizeof gives the pointer size, so the element-count idiom silently breaks"
+      - "Pass (pointer, length) explicitly; use const for read-only data"
+      - "Knows the compiler warning or an alternative such as pointer-to-array or struct wrapping"
+    follow_ups:
+      - "What does `void f(int a[static 10])` mean?"
+      - "How does the Linux kernel's ARRAY_SIZE macro refuse pointers?"
+      - "In which three contexts does an array not decay?"
+    common_mistakes:
+      - "Answering 40"
+      - "Believing the [10] is enforced at the call site"
+      - "Using a sentinel value instead of a length without discussing whether the data can contain it"
+    references: [tb-1-02-pointers-arrays-strings]
+
+  - id: iq-tb-1-02-pointers-arrays-strings-03
+    question: |
+      Explain `const char *p`, `char *const p` and `const char *const p`.
+    level: intern
+    difficulty: 2
+    tags: [const, declarations]
+    answer: |
+      I read them from the name leftwards. `const char *p`: p is a pointer to const char. The
+      characters cannot be modified through `p`, but `p` itself can be pointed somewhere else.
+      This is the type for every read-only input parameter and for pointers to string literals.
+      `char const *p` is the same thing.
+
+      `char *const p`: p is a const pointer to char. The pointer is fixed after initialisation,
+      and the characters can be modified through it. The typical embedded use is a pointer to a
+      fixed buffer or to a memory-mapped register, e.g. `volatile uint32_t *const reg`.
+
+      `const char *const p`: both. Neither the pointer nor the characters can change. An array
+      of these, `const char *const names[]`, is completely read-only, so the linker can place
+      the pointer table itself in flash; with only the first `const` the table of pointers sits
+      in RAM.
+
+      Two things worth adding: `const` restricts access through that particular pointer, it does
+      not say the object is immutable, since someone else may hold a non-const pointer to it.
+      And converting `char *` to `const char *` is implicit, while the reverse needs a cast, and
+      writing through the result is undefined if the object was defined `const`.
+    key_points:
+      - "const left of * protects the pointee; const right of * protects the pointer"
+      - "Gives a use for each: input parameters, fixed register or buffer pointers, tables in flash"
+      - "const is a property of the access path, not a guarantee the object never changes"
+      - "Adding const converts implicitly; removing it needs a cast and may be undefined"
+    follow_ups:
+      - "Why is `char **` not implicitly convertible to `const char **`?"
+      - "What does `const` on a by-value parameter such as `void f(const int n)` buy you?"
+      - "Where does a `static const` table end up in a firmware image, and how would you confirm it?"
+    common_mistakes:
+      - "Mixing up which const applies to what"
+      - "Saying const data is always in ROM or always immutable"
+      - "Casting away const to silence a warning"
+    references: [tb-1-02-pointers-arrays-strings]
+
+  - id: iq-tb-1-02-pointers-arrays-strings-04
+    question: |
+      Implement `memmove`. Why can it not simply call `memcpy`?
+    level: new-grad
+    difficulty: 3
+    tags: [memmove, memcpy, overlap, implementation]
+    answer: |
+      `memcpy` requires that source and destination do not overlap; its parameters are
+      `restrict`-qualified and overlapping calls are undefined behaviour. `memmove` must give
+      the result "as if" the source had first been copied to a temporary buffer. So the
+      implementation has to choose a copy direction that never overwrites a source byte before
+      it has been read:
+
+      ```c
+      void *my_memmove(void *dst, const void *src, size_t n)
+      {
+          unsigned char       *d = dst;
+          const unsigned char *s = src;
+
+          if ((uintptr_t)d < (uintptr_t)s) {
+              for (size_t i = 0; i < n; i++) d[i] = s[i];          /* forwards  */
+          } else if ((uintptr_t)d > (uintptr_t)s) {
+              for (size_t i = n; i > 0; i--) d[i - 1] = s[i - 1];  /* backwards */
+          }
+          return dst;
+      }
+      ```
+
+      If the destination is below the source, copying forwards is safe because the write
+      position trails the read position; if it is above, copy backwards from the end. I use
+      `unsigned char` because any object may be accessed as bytes through a character type. The
+      backward loop counts `i` from n down to 1 and indexes `i - 1`, so the unsigned index never
+      has to go below zero. I compare the addresses as `uintptr_t` because relational comparison
+      of pointers into different objects is undefined in strict C; a library implementation is
+      allowed to know its platform and compare directly.
+
+      A production version copies a word at a time when both pointers are suitably aligned and
+      handles the unaligned head and tail bytewise, or is written in assembly; I would mention
+      that and not write it on a whiteboard. Tests: disjoint, overlap in both directions, equal
+      pointers, n of 0 and 1, compared against the library function.
+    key_points:
+      - "memcpy has undefined behaviour on overlap; memmove must behave as if via a temporary"
+      - "Direction chosen by comparing addresses: forwards if dst < src, backwards if dst > src"
+      - "Byte access through unsigned char; correct unsigned backward loop"
+      - "Returns dst; handles n == 0 and dst == src"
+      - "Names the test cases, and the pointer-comparison portability caveat is a bonus"
+    follow_ups:
+      - "How would you make it faster, and what must you be careful about when copying words?"
+      - "When do you actually need memmove in firmware?"
+      - "Why might calling memcpy on overlapping buffers appear to work on your PC?"
+    common_mistakes:
+      - "Always copying forwards"
+      - "Writing `for (size_t i = n - 1; i >= 0; i--)`, which never terminates"
+      - "Allocating a temporary buffer with malloc"
+      - "Doing arithmetic on void * (a GNU extension)"
+    references: [tb-1-02-pointers-arrays-strings]
+
+  - id: iq-tb-1-02-pointers-arrays-strings-05
+    question: |
+      What is wrong with `strncpy(dst, src, sizeof dst)`, and what do you use instead?
+    level: new-grad
+    difficulty: 3
+    tags: [strings, strncpy, snprintf, truncation]
+    answer: |
+      Three things. First, if `src` has `sizeof dst` or more characters, `strncpy` fills the
+      destination completely and writes no terminator. The result is not a string, and the
+      overread happens later, in whatever `strlen`, `printf("%s")` or `strcpy` touches it next,
+      often far from the cause. Second, truncation is silent: there is no return value that tells
+      you the name was cut, and a truncated name, path or command can be a different valid one.
+      Third, if the source is shorter, it pads the entire rest of the buffer with zeros, which
+      is wasted work for large buffers. It behaves this way because it was designed for
+      fixed-width, NUL-padded fields, not for strings. Also, `sizeof dst` is only right when
+      `dst` is a real array in scope, not a pointer parameter.
+
+      What I use depends on the policy I want. If truncation is an error:
+      `int n = snprintf(dst, sizeof dst, "%s", src);` and treat `n < 0 || (size_t)n >= sizeof dst`
+      as failure. `snprintf` always terminates and tells me the length that was needed. If I
+      already know the length, I check `len < sizeof dst` first and then `memcpy` and terminate
+      explicitly. In a project I would wrap this once in a small bounded-copy function that
+      always terminates and reports truncation, in the style of BSD `strlcpy` or the kernel's
+      `strscpy`, and ban the raw functions; `strlcpy` itself is not portable to every C library,
+      and C11's Annex K `_s` functions are optional and largely unimplemented.
+    key_points:
+      - "No terminator when the source does not fit"
+      - "Silent truncation, and truncation is a correctness or security problem in itself"
+      - "Zero-pads the whole remainder; designed for fixed-width fields"
+      - "Alternative with an explicit policy: snprintf with return check, or length check plus memcpy, or a project-wide bounded copy"
+    follow_ups:
+      - "Is `strncpy(dst, src, sizeof dst - 1); dst[sizeof dst - 1] = 0;` acceptable?"
+      - "What does strncat's size argument mean?"
+      - "Is there any place where strncpy is the right tool?"
+    common_mistakes:
+      - "Calling strncpy 'the safe strcpy'"
+      - "Recommending strlcpy or strcpy_s without knowing they are not universally available"
+      - "Ignoring the truncation question entirely"
+    references: [tb-1-02-pointers-arrays-strings, tb-1-12-defensive-c-and-coding-standards]
+
+  - id: iq-tb-1-02-pointers-arrays-strings-06
+    question: |
+      Convert a string to an integer robustly. Which failure modes must be detected?
+    level: new-grad
+    difficulty: 3
+    tags: [strtol, parsing, error-handling, overflow]
+    answer: |
+      I would not use `atoi`: it has no way to report an error and its behaviour on overflow is
+      undefined. `sscanf("%d")` has the same overflow problem. The standard tool is `strtol`,
+      checked completely:
+
+      ```c
+      bool parse_int(const char *text, int *out)
+      {
+          char *end;
+          errno = 0;
+          long v = strtol(text, &end, 10);
+
+          if (end == text)                return false;  /* no digits at all          */
+          if (*end != '\0')               return false;  /* trailing characters       */
+          if (errno == ERANGE)            return false;  /* does not fit in long      */
+          if (v < INT_MIN || v > INT_MAX) return false;  /* does not fit in the target */
+          *out = (int)v;
+          return true;
+      }
+      ```
+
+      The failure modes are: empty input or no digits (`end == text`); trailing junk such as
+      `12abc`, which `strtol` happily converts as 12; overflow of `long`, signalled only through
+      `errno`, which must be cleared before the call because a successful call does not reset it;
+      and overflow of the type I actually want, which is my own range check. Depending on the
+      requirements I also reject what `strtol` accepts silently: leading white space, a leading
+      `+`, and, for the unsigned variant, a minus sign, because `strtoul("-1")` returns
+      `ULONG_MAX` without an error. I pass an explicit base; base 0 would read `010` as octal.
+      The output is written only on success.
+
+      If the input is not NUL-terminated, for example a field inside a received frame, `strtol`
+      cannot be used directly: I either copy the field into a small terminated buffer after
+      checking its length, or write the digit loop by hand with the overflow test done before
+      the multiplication, `acc > (MAX - digit) / 10`.
+    key_points:
+      - "Rejects atoi and explains why"
+      - "Checks end == text, *end, errno == ERANGE (with errno cleared first), and the target range"
+      - "Knows strtol's permissive cases: leading white space, sign, base 0, negative input to strtoul"
+      - "Handles unterminated input, and knows the overflow-before-multiply test for a hand-written loop"
+      - "Writes the output only on success"
+    follow_ups:
+      - "Write the hand-rolled version for uint32_t without using a wider type."
+      - "How would you test this function?"
+      - "What changes if the number may be hexadecimal with an optional 0x prefix?"
+    common_mistakes:
+      - "Using atoi or sscanf and calling it done"
+      - "Checking only the return value against 0"
+      - "Forgetting to clear errno before the call"
+      - "Detecting overflow after it has already happened"
+    references: [tb-1-02-pointers-arrays-strings, tb-1-07-undefined-behavior-and-integer-rules]
+
+  - id: iq-tb-1-02-pointers-arrays-strings-07
+    question: |
+      Given `int a[3][4]`, what are the types of `a`, `a[0]`, `&a` and `a + 1`? Why can it not be
+      passed to a function taking `int **`?
+    level: new-grad
+    difficulty: 4
+    tags: [multidimensional-arrays, pointer-to-array, pointer-to-pointer]
+    answer: |
+      `a` is an array of 3 arrays of 4 `int`: 12 `int`s in one contiguous block, row after row.
+      Its type is `int[3][4]`; used as a value it decays to a pointer to its first element, which
+      is a row, so `int (*)[4]`. `a[0]` is the first row, type `int[4]`, decaying to `int *`.
+      `&a` is a pointer to the whole table, `int (*)[3][4]`. `a + 1` has type `int (*)[4]` and
+      points to the second row, 16 bytes further on with 4-byte `int`; `&a + 1` would be 48
+      bytes on. All of `a`, `a[0]`, `&a` and `&a[0][0]` are the same address with different
+      types, and the type decides what `+ 1` means.
+
+      `a[i][j]` is `*(*(a + i) + j)`: step `i` rows, the row decays to a pointer to its first
+      `int`, step `j` elements. The compiler computes the offset `(i * 4 + j) * sizeof(int)`
+      and needs the row length 4 for that, which is why a parameter must be written
+      `int (*p)[4]` or `int p[][4]`.
+
+      An `int **` is a pointer to a pointer. `p[i][j]` with that type first loads a pointer
+      from `p[i]` and then indexes from it: two memory reads through a table of row pointers.
+      Our array contains no pointers at all, so the function would interpret the first `int`
+      values of the table as an address and dereference that. The compiler reports an
+      incompatible pointer type; a cast silences it and does not fix it. Options: declare the
+      parameter as pointer-to-row, pass `&a[0][0]` with the dimensions and index manually over a
+      flat buffer, or build a separate array of row pointers if the callee's interface cannot
+      change.
+    key_points:
+      - "Contiguous row-major storage; a decays to int (*)[4], a[0] to int *, &a is int (*)[3][4]"
+      - "Same address, different types; the type determines the step of + 1"
+      - "int ** implies stored row pointers and a double indirection; a 2-D array has none"
+      - "Correct parameter declaration int (*p)[4], and why the column count is required"
+    follow_ups:
+      - "What is `sizeof a`, `sizeof a[0]`, `sizeof *a`?"
+      - "Is reading `a[0][5]` the same as reading `a[1][1]`?"
+      - "When would you prefer an array of pointers to rows?"
+    common_mistakes:
+      - "Saying `a` is an `int **`"
+      - "Casting to `int **` to make the warning disappear"
+      - "Confusing `int *p[4]` with `int (*p)[4]`"
+    references: [tb-1-02-pointers-arrays-strings]
+
+  - id: iq-tb-1-02-pointers-arrays-strings-08
+    question: |
+      What does `restrict` mean, and what happens if a caller violates it?
+    level: experienced
+    difficulty: 4
+    tags: [restrict, aliasing, optimisation]
+    answer: |
+      `restrict` is a qualifier on a pointer by which the programmer promises the compiler that,
+      for the lifetime of that pointer, any object modified through it is accessed only through
+      it (or pointers derived from it), not through any other pointer in scope. It exists
+      because without it the compiler must assume that two pointers of compatible type may
+      refer to the same memory: after a store through one, any value previously loaded through
+      the other has to be reloaded. With the promise it can keep values in registers, hoist
+      loads out of loops, reorder and vectorise. A small example: in
+      `void f(int *a, int *b, const int *k) { *a += *k; *b += *k; }` the compiler emits two
+      loads of `*k`, because `a` might equal `k`; with `restrict` on the parameters it emits one.
+
+      If a caller violates the promise the behaviour is undefined. Nothing checks it: the
+      compiler diagnoses only trivial cases, and the sanitizers do not see it at all, with the
+      exception that AddressSanitizer intercepts `memcpy` and reports overlapping arguments. In
+      practice the function computes a result based on stale values, and typically only at
+      higher optimisation levels, so the bug appears when the build flags or the compiler
+      version change.
+
+      Its most common role is documentation in library interfaces: `memcpy`'s parameters are
+      `restrict`, `memmove`'s are not, and that difference is the "may not overlap" rule. I
+      would add it to my own code only in measured hot loops such as filters, and write the
+      no-overlap requirement in the function's contract. Note the promise only matters for
+      objects that are modified; two restrict pointers may both read the same object. It is a C
+      feature; C++ has only vendor extensions such as `__restrict`.
+    key_points:
+      - "A promise by the programmer of no aliasing for objects modified through the pointer"
+      - "Enables keeping values in registers, hoisting loads, vectorisation; can give a concrete example"
+      - "Violation is undefined behaviour and is essentially unchecked"
+      - "memcpy versus memmove as the canonical example"
+      - "Read-only sharing is allowed; not standard C++"
+    follow_ups:
+      - "How is this related to the strict aliasing rule?"
+      - "How would you find out whether restrict actually changed the generated code?"
+      - "Is `add(a, a + 4, 4)` a violation when the function touches four elements through each pointer?"
+    common_mistakes:
+      - "Saying the compiler enforces it"
+      - "Saying two restrict pointers may never point into the same array"
+      - "Confusing it with const or volatile"
+    references: [tb-1-02-pointers-arrays-strings, tb-1-07-undefined-behavior-and-integer-rules]
+
+  - id: iq-tb-1-02-pointers-arrays-strings-09
+    question: |
+      A device name is sometimes followed by garbage characters. How do you find the cause?
+    level: new-grad
+    difficulty: 3
+    tags: [debugging, strings, addresssanitizer, methodology]
+    answer: |
+      Garbage after otherwise correct text means something read past the end of the intended
+      string, so my leading hypothesis is a missing terminator; "sometimes" suggests it depends
+      on the input, most likely on the length of the name. I would first make it reproducible:
+      collect the names for which it happens and compare their lengths with the size of the
+      buffer. If it happens exactly when the name is as long as the buffer or longer, that
+      points at a bounded copy that does not terminate, such as `strncpy(dst, src, sizeof dst)`,
+      or `memcpy` of a received field that is not followed by a NUL, or a field that arrived
+      without a terminator and is printed with `%s`.
+
+      Then I look for evidence rather than guessing. Search the code for every place the name is
+      written: `strncpy`, `memcpy`, `strcat`, `sprintf`, manual loops. If the string handling
+      can be built on the host, I run its tests, or a small harness with the failing names,
+      under `-fsanitize=address,undefined`: an unterminated string shows up as a buffer overflow
+      READ inside `strlen` or `printf`, with the buffer named and the stack of the reader. On
+      the target, I put a watchpoint on the last byte of the buffer or dump the buffer in hex
+      next to its size to see whether a zero is present. I would also consider the other
+      candidates and rule them out with the same data: a stale longer name underneath a shorter
+      one copied without its terminator, a struct neighbour overwritten by an overflow from
+      another field, a buffer shared between an interrupt and the main loop that is printed
+      while being updated, or a dangling pointer to a stack buffer.
+
+      The fix is not adding a terminator at the print site. I fix the writer so that the buffer
+      is always a valid string or the over-long name is rejected, decide the truncation policy
+      explicitly, add a test at the boundary lengths (size - 1, size, size + 1), and look for
+      the same pattern elsewhere in the codebase.
+    key_points:
+      - "Forms a hypothesis from the symptom: read past the end, missing NUL, length-dependent"
+      - "Reproduces and correlates with input length before changing code"
+      - "Uses tools: host build under ASan/UBSan, watchpoint or hex dump on target, code search for the writers"
+      - "Considers alternatives: stale data, neighbouring overflow, concurrency, dangling pointer"
+      - "Fixes the root cause with an explicit truncation policy and boundary tests; checks for siblings"
+    follow_ups:
+      - "The string code cannot be built on the host. What now?"
+      - "ASan shows nothing on the host, but the target still misbehaves. What does that tell you?"
+      - "How would you stop this class of bug from being written again?"
+    common_mistakes:
+      - "Jumping to a fix without reproducing"
+      - "Patching the symptom by terminating at the print site"
+      - "Blaming the terminal, baud rate or hardware first, with no evidence"
+      - "Not adding a regression test"
+    references: [tb-1-02-pointers-arrays-strings, tb-3-09-debugging-tools-and-methodology]

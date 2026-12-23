@@ -1,0 +1,100 @@
+deck_id: tb-1-02-pointers-arrays-strings-cards
+source: tb-1-02-pointers-arrays-strings
+title: "Pointers, arrays and strings"
+cards:
+  - id: c01
+    front: "By how many bytes does `p + n` move the address, for `T *p`?"
+    back: "`n * sizeof(T)`. Pointer arithmetic counts elements of the pointed-to type, not bytes."
+    tags: [pointer-arithmetic]
+  - id: c02
+    front: "Which pointer values may `p + n` legally produce when `p` points into an array of N elements?"
+    back: "Pointers to elements 0 … N-1, and the one-past-the-end pointer (element N), which may be compared but not dereferenced. Anything else is undefined, even if never dereferenced."
+    tags: [pointer-arithmetic, undefined-behavior]
+  - id: c03
+    front: "What is the type of the difference of two pointers, and which `printf` conversion prints it?"
+    back: "`ptrdiff_t` (signed, from `<stddef.h>`), counted in elements; print with `%td`."
+    tags: [ptrdiff_t]
+  - id: c04
+    front: "`a[i]` is defined as which pointer expression?"
+    back: "`*(a + i)`. Indexing is pointer arithmetic plus a dereference; that is why `p[-1]` and `i[a]` are valid C."
+    tags: [arrays, pointer-arithmetic]
+  - id: c05
+    front: "Name the three contexts in which an array does NOT decay to a pointer."
+    back: "Operand of `sizeof`; operand of unary `&`; a string literal initialising a character array."
+    tags: [array-decay]
+  - id: c06
+    front: "Inside `void f(int a[10])`, what is the type of `a` and what is `sizeof a`?"
+    back: "`int *`; `sizeof a` is the size of a pointer. The 10 is ignored: array parameters are adjusted to pointers."
+    tags: [array-decay, parameters, sizeof]
+  - id: c07
+    front: "Write the macro that gives the number of elements of a real array, and say where it silently fails."
+    back: "`#define ARRAY_LEN(a) (sizeof(a) / sizeof((a)[0]))`. It gives a wrong number when `a` is a pointer, for example an array parameter."
+    tags: [arrays, sizeof]
+  - id: c08
+    front: "For `int a[5]`, how do `a` and `&a` differ?"
+    back: "Same address, different types: `a` decays to `int *` (so `a + 1` moves 4 bytes); `&a` is `int (*)[5]` (so `&a + 1` moves 20 bytes)."
+    tags: [arrays, pointer-to-array]
+  - id: c09
+    front: "`char a[] = \"hi\";` versus `char *p = \"hi\";` — what does each create?"
+    back: "`a`: a writable array of 3 `char` holding a copy. `p`: a pointer to the literal itself, which must not be modified (undefined behaviour)."
+    tags: [strings, string-literals]
+  - id: c10
+    front: "Byte offset of `t[r][c]` in `T t[R][C]`?"
+    back: "`(r * C + c) * sizeof(T)`. Row-major order; the number of rows R is not needed, the row length C is."
+    tags: [multidimensional-arrays]
+  - id: c11
+    front: "What parameter type receives `int grid[3][4]`, and why not `int **`?"
+    back: "`int (*g)[4]`, a pointer to a row of 4. An `int **` expects stored pointers; a 2-D array contains only `int`s."
+    tags: [multidimensional-arrays, pointer-to-pointer]
+  - id: c12
+    front: "`const char *p` versus `char *const p`?"
+    back: "`const char *p`: the characters cannot be changed through `p`, `p` can be re-aimed. `char *const p`: `p` cannot be re-aimed, the characters can be changed."
+    tags: [const]
+  - id: c13
+    front: "`int *v[8]` versus `int (*v)[8]`?"
+    back: "`int *v[8]`: array of 8 pointers to int. `int (*v)[8]`: one pointer to an array of 8 int. `[]` binds tighter than `*`."
+    tags: [declarations]
+  - id: c14
+    front: "What two things can you not do with a `void *` until it is converted to an object pointer type?"
+    back: "Dereference it, and do arithmetic on it (standard C; GNU C allows arithmetic as an extension)."
+    tags: [void-pointer]
+  - id: c15
+    front: "What is the portable way to read a `uint32_t` from an arbitrary position in a byte buffer?"
+    back: "`memcpy(&value, buf + offset, sizeof value);` — no alignment requirement and no aliasing violation. Do not cast the byte pointer to `uint32_t *`."
+    tags: [alignment, strict-aliasing, memcpy]
+  - id: c16
+    front: "How many bytes does a string of length n need, and what is `sizeof \"abc\"`?"
+    back: "n + 1 (the terminating NUL). `sizeof \"abc\"` is 4."
+    tags: [strings]
+  - id: c17
+    front: "When does `strncpy(dst, src, n)` leave `dst` without a terminator?"
+    back: "Whenever `strlen(src) >= n`. It writes exactly n bytes and adds NULs only when the source is shorter than n."
+    tags: [strings, strncpy]
+  - id: c18
+    front: "What does `snprintf` return, and what test detects truncation?"
+    back: "The length the full output would have had, excluding the NUL (negative on error). Truncated if `ret >= size`."
+    tags: [strings, snprintf]
+  - id: c19
+    front: "Which three conditions must be checked after `strtol(text, &end, base)`?"
+    back: "`end == text` (no digits); `*end != '\\0'` (trailing characters); `errno == ERANGE` (out of range; set `errno = 0` before the call). Then your own range check."
+    tags: [strtol, parsing]
+  - id: c20
+    front: "`memcpy` or `memmove` when source and destination may overlap?"
+    back: "`memmove`. `memcpy` with overlapping regions is undefined behaviour."
+    tags: [memcpy, memmove]
+  - id: c21
+    front: "What does `restrict` on a pointer parameter promise, and who checks it?"
+    back: "That objects modified through this pointer are not accessed through any other pointer during the call. Nobody checks it; a caller who breaks it gets undefined behaviour."
+    tags: [restrict, aliasing]
+  - id: c22
+    front: "Through which pointer types may any object's bytes be legally inspected, regardless of its type?"
+    back: "Character types: `char *`, `unsigned char *`, `signed char *` (the exception in the strict aliasing rule)."
+    tags: [strict-aliasing]
+  - id: c23
+    front: "Why must the argument of `isdigit`, `isspace`, `tolower` be cast to `unsigned char`?"
+    back: "They require a value representable as `unsigned char` (or `EOF`). A plain `char` with the top bit set is negative where `char` is signed: undefined behaviour."
+    tags: [ctype, strings]
+  - id: c24
+    front: "Name two memory bugs AddressSanitizer does not report."
+    back: "Use of an uninitialised pointer or value, and an overflow from one member into another inside the same struct (UBSan's bounds check catches some of the latter)."
+    tags: [addresssanitizer, debugging]

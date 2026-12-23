@@ -7,4 +7,4 @@ Because this repository is public, the snapshot intentionally omits `personal-co
 `flagship-projects/` and `docs/build-briefs/`. Links into those directories will not resolve
 here. The complete tree belongs in a private repository.
 
-Source commit (private history): f3235343a4c344c7067b41ffb0580106bdf377db
+Source commit (private history): 7ff36d99c581ce3bec6ad858ffd2e933e99212ea

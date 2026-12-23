@@ -96,9 +96,11 @@ static void saturating_increment(uint32_t *counter)
 
 #if EOS_MEMPOOL_DOUBLE_FREE_CHECK
 
+/* The (unsigned) casts keep the arithmetic unsigned: an unsigned char operand would otherwise be
+ * promoted to (signed) int before shifting and masking. */
 static bool bitmap_is_allocated(const eos_mempool_t *pool, size_t index)
 {
-    return ((pool->bitmap[index / 8u] >> (index % 8u)) & 1u) != 0u;
+    return (((unsigned)pool->bitmap[index / 8u] >> (index % 8u)) & 1u) != 0u;
 }
 
 static void bitmap_mark_allocated(eos_mempool_t *pool, size_t index)

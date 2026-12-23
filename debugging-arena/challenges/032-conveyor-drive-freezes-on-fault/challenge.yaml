@@ -1,0 +1,26 @@
+id: dbg-032-conveyor-drive-freezes-on-fault
+title: "The conveyor drive that freezes on its first fault"
+kind: debugging
+category: deadlock
+difficulty: 2
+language: c
+estimated_minutes: 35
+tools: [gdb, "thread apply all bt", "print of pthread_mutex_t owner"]
+summary: "A three-belt conveyor controller runs normally until a belt jams; at that moment the control loop and the status display stop for good and the jammed motor stays powered."
+commands:
+  build: "make"
+  run: "make run"
+  test: "make test"
+  clean: "make clean"
+files:
+  editable: [src/drive.c, src/safety.c]
+  readonly: [include/drive.h, include/safety.h, src/main.c, tests/test_drive.c, tests/harness.h, tools/runlimit.c, Makefile]
+hints: hints.md
+solution_dir: solution
+verify:
+  broken_must_fail: true
+  solution_must_pass: true
+  timeout_seconds: 60
+requires: [cc, make]
+platforms: [linux, macos]
+skills: [tb-2-07-concurrency-and-multithreading, tb-1-09-function-pointers-callbacks-state-machines, tb-6-02-processes-and-threads, tb-4-22-firmware-architecture-patterns, tb-3-09-debugging-tools-and-methodology]

@@ -1,0 +1,26 @@
+id: dbg-022-fwinfo-damaged-image
+title: "The image inspector that aborts on a damaged file"
+kind: debugging
+category: use-after-free
+difficulty: 2
+language: c
+estimated_minutes: 30
+tools: [gdb, asan]
+summary: "A firmware package checker used on a flashing station exits with the documented status for truncated files but aborts on a package with a single damaged byte."
+commands:
+  build: "make"
+  run: "make run"
+  test: "make test"
+  clean: "make clean"
+files:
+  editable: [src/fwimage.c, src/fwinfo.c]
+  readonly: [include/fwimage.h, include/crc32.h, src/crc32.c, tests/test_fwimage.c, tests/mkimage.h, tests/mksamples.c, kit/mem.c, kit/mem.h, Makefile]
+hints: hints.md
+solution_dir: solution
+verify:
+  broken_must_fail: true
+  solution_must_pass: true
+  timeout_seconds: 120
+requires: [cc, make]
+platforms: [linux, macos]
+skills: [tb-1-04-dynamic-memory-management, tb-1-12-defensive-c-and-coding-standards, tb-3-09-debugging-tools-and-methodology, tb-4-15-bootloaders]

@@ -1,0 +1,4 @@
+# floor-1
+job floor-1-health every 12h run /opt/site/bin/health --floor 1
+include hall-b/hall.plan
+job floor-1-stats every 12h run /opt/site/bin/stats --floor 1

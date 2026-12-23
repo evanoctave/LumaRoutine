@@ -1,0 +1,7 @@
+# Release manifest for the CTRL-200 controller.
+#   <name> = <file relative to the build output directory> [@ <load address>]
+
+bootloader = boot/bl2.bin             @ 0x08000000
+app        = app/ctrl200.bin          @ 0x08008000
+fpga       = fpga/top_rev_c2.bit                       # loaded by the app, no fixed address
+params     = cfg/factory_defaults.bin @ 0x080E0000

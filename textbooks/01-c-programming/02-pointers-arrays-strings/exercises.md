@@ -347,7 +347,7 @@ int main(void)
 
 Built normally it prints `average = 253` and exits with status 0. Built with
 `gcc -std=c11 -Wall -Wextra -O0 -g -fsanitize=address` (no warnings) it prints this instead
-(start-up frames removed):
+(start-up frames removed, file paths shortened to the file name):
 
 ```text
 ==15921==ERROR: AddressSanitizer: global-buffer-overflow on address 0x55f91d709034 at pc 0x55f91d706256 bp 0x7ffe0b433350 sp 0x7ffe0b433340

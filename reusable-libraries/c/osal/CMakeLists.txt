@@ -12,6 +12,10 @@ target_link_libraries(eos_osal_noos PUBLIC eos_common)
 eos_configure(eos_osal_noos)
 
 eos_add_test(test_osal_noos SOURCES tests/test_osal_noos.c LIBS eos_osal_noos)
+if(EOS_BUILD_TESTS)
+  # A wait that never ends must show up as a failed test, not as a build that never finishes.
+  set_tests_properties(test_osal_noos PROPERTIES TIMEOUT 300)
+endif()
 eos_add_example(osal_noos_superloop SOURCES examples/osal_noos_superloop.c LIBS eos_osal_noos)
 
 # ---- POSIX port: the default target `eos_osal`. Needs pthreads, so it is guarded.
@@ -42,7 +46,5 @@ if(EOS_BUILD_TESTS)
   # not exist (macOS). Forcing it here means that code path is exercised on every host.
   eos_osal_define_posix(eos_osal_realtime_cond EOS_OSAL_POSIX_FORCE_REALTIME_COND=1)
   eos_add_test(test_osal_realtime_cond SOURCES tests/test_osal.c LIBS eos_osal_realtime_cond)
-
-  # A deadlock must show up as a failed test, not as a build that never ends.
-  set_tests_properties(test_osal test_osal_realtime_cond test_osal_noos PROPERTIES TIMEOUT 300)
+  set_tests_properties(test_osal test_osal_realtime_cond PROPERTIES TIMEOUT 300)
 endif()

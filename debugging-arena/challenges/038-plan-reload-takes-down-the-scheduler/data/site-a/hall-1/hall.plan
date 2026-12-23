@@ -1,0 +1,4 @@
+# Hall 1
+job hall1-air-quality every 5m run /opt/site/bin/poll-air --hall 1
+include line-1/line.plan
+include line-2/line.plan

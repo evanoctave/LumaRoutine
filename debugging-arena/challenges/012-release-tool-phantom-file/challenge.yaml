@@ -1,0 +1,26 @@
+id: dbg-012-release-tool-phantom-file
+title: "The release tool that asks for a file nobody built"
+kind: debugging
+category: buffer-overflow
+difficulty: 2
+language: c
+estimated_minutes: 35
+tools: [gdb, "gdb watchpoints", asan, valgrind]
+summary: "A manifest-listing tool in a release pipeline prints a wrong path for some images; which image is affected changes with the name of the output directory, and memory checkers stay silent."
+commands:
+  build: "make"
+  run: "make run"
+  test: "make test"
+  clean: "make clean"
+files:
+  editable: [src/arena.c, src/path.c, src/manifest.c, src/main.c]
+  readonly: [include/arena.h, include/path.h, include/manifest.h, tests/test_relman.c, data/release.manifest, Makefile]
+hints: hints.md
+solution_dir: solution
+verify:
+  broken_must_fail: true
+  solution_must_pass: true
+  timeout_seconds: 60
+requires: [cc, make]
+platforms: [linux, macos]
+skills: [tb-1-02-pointers-arrays-strings, tb-1-04-dynamic-memory-management, tb-3-09-debugging-tools-and-methodology, tb-1-12-defensive-c-and-coding-standards]

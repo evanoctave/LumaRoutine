@@ -1,0 +1,4 @@
+# module-2
+job module-2-health every 2m run /opt/site/bin/health --module 2
+include unit-5/unit.plan
+job module-2-stats every 2m run /opt/site/bin/stats --module 2

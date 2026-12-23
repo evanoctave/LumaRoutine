@@ -1,0 +1,26 @@
+id: dbg-002-hubd-fresh-install-restart-loop
+title: "The daemon that never comes up on a fresh install"
+kind: debugging
+category: segfault
+difficulty: 2
+language: c
+estimated_minutes: 30
+tools: [gdb, "info proc mappings", "AddressSanitizer (make SAN=1)", "readelf -S / objdump -h"]
+summary: "A sensor hub daemon that has run for a year on every existing site is killed by SIGSEGV during start-up on machines installed from the new package."
+commands:
+  build: "make"
+  run: "make run"
+  test: "make test"
+  clean: "make clean"
+files:
+  editable: [src/config.c, src/endpoint.c, src/main.c]
+  readonly: [include/config.h, include/endpoint.h, tests/test_config.c, tests/harness.h, Makefile, conf/minimal.conf, conf/site-lab3.conf]
+hints: hints.md
+solution_dir: solution
+verify:
+  broken_must_fail: true
+  solution_must_pass: true
+  timeout_seconds: 60
+requires: [cc, make]
+platforms: [linux, macos]
+skills: [tb-1-02-pointers-arrays-strings, tb-1-03-memory-model-stack-heap-static, tb-1-08-preprocessor-linkage-and-qualifiers, tb-3-09-debugging-tools-and-methodology]

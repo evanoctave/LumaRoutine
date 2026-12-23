@@ -97,12 +97,12 @@ void dl_init(datalog_t *dl)
 }
 
 int dl_add_channel(datalog_t *dl, const char *name, const char *unit,
-                   int32_t scale_milli, int32_t offset_milli, uint8_t decimals)
+                   int32_t scale_micro, int32_t offset_milli, uint8_t decimals)
 {
     if (dl == NULL || name == NULL || unit == NULL) {
         return DL_ERR_ARG;
     }
-    if (!name_is_legal(name) || scale_milli == 0 || decimals > DL_MAX_DECIMALS) {
+    if (!name_is_legal(name) || scale_micro == 0 || decimals > DL_MAX_DECIMALS) {
         return DL_ERR_ARG;
     }
     if (dl->rows_written != 0u) {
@@ -115,7 +115,7 @@ int dl_add_channel(datalog_t *dl, const char *name, const char *unit,
     dl_channel_t *c = &dl->ch[dl->count];
 
     strncpy(c->name, name, sizeof c->name);
-    c->scale_milli = scale_milli;
+    c->scale_micro = scale_micro;
     c->offset_milli = offset_milli;
 
     size_t i = 0;
@@ -178,7 +178,7 @@ int dl_format_row(datalog_t *dl, uint32_t t_ms, const int32_t *raw, char *out, s
     sb_put_u64(&sb, t_ms, 1);
     for (size_t i = 0; i < dl->count; i++) {
         const dl_channel_t *c = &dl->ch[i];
-        int64_t milli = (int64_t)raw[i] * c->scale_milli / 1000 + c->offset_milli;
+        int64_t milli = (int64_t)raw[i] * c->scale_micro / 1000 + c->offset_milli;
         sb_putc(&sb, ',');
         sb_put_milli(&sb, milli, c->decimals);
     }

@@ -110,8 +110,10 @@ TEST(init_rejects_a_buffer_too_small_for_one_block)
     EXPECT_EQ_INT(EOS_OK, eos_mempool_init(&pool, g_storage, one, 1u));
     EXPECT_EQ_UINT(1u, eos_mempool_capacity(&pool));
 
-    /* A misaligned buffer shorter than its own padding has no usable byte at all. */
-    EXPECT_EQ_INT(EOS_ERR_NOMEM, eos_mempool_init(&pool, g_storage + 1u, ALIGN - 1u, 1u));
+    /* A misaligned buffer no longer than its own padding has no usable byte at all. */
+    for (size_t bytes = 1u; bytes < ALIGN; bytes++) {
+        EXPECT_EQ_INT(EOS_ERR_NOMEM, eos_mempool_init(&pool, g_storage + 1u, bytes, 1u));
+    }
     /* ...and the same buffer size that worked above is one block short when misaligned. */
     EXPECT_EQ_INT(EOS_ERR_NOMEM, eos_mempool_init(&pool, g_storage + 1u, one, 1u));
 }
@@ -373,17 +375,39 @@ TEST(high_water_mark_tracks_the_peak_and_can_be_reset)
     EXPECT_EQ_UINT(2u, stats_of(&pool).in_use);
     EXPECT_EQ_UINT(4u, stats_of(&pool).high_water); /* the peak, not the current level */
 
-    EXPECT_EQ_INT(EOS_ERR_ARG, eos_mempool_free(&pool, NULL)); /* one free error to reset */
     EXPECT_EQ_INT(EOS_OK, eos_mempool_reset_stats(&pool));
     eos_mempool_stats_t s = stats_of(&pool);
     EXPECT_EQ_UINT(5u, s.capacity);
     EXPECT_EQ_UINT(2u, s.in_use);
-    EXPECT_EQ_UINT(2u, s.high_water);
-    EXPECT_EQ_UINT(0u, s.alloc_failures);
-    EXPECT_EQ_UINT(0u, s.free_errors);
+    EXPECT_EQ_UINT(2u, s.high_water); /* a new measurement period starts at the current level */
 
     p[2] = eos_mempool_alloc(&pool);
     EXPECT_EQ_UINT(3u, stats_of(&pool).high_water);
+}
+
+TEST(reset_stats_clears_the_error_counters_only)
+{
+    eos_mempool_t pool;
+    ASSERT_EQ_INT(EOS_OK, eos_mempool_init(&pool, g_storage, EOS_MEMPOOL_BUFFER_SIZE(16u, 1u), 16u));
+
+    ASSERT_NOT_NULL(eos_mempool_alloc(&pool));
+    EXPECT_NULL(eos_mempool_alloc(&pool));                     /* one failed allocation */
+    EXPECT_EQ_INT(EOS_ERR_ARG, eos_mempool_free(&pool, NULL)); /* one rejected free */
+    pool.stats.corruptions = 3u; /* only poison builds can produce these; preset the counter */
+
+    eos_mempool_stats_t s = stats_of(&pool);
+    EXPECT_EQ_UINT(1u, s.alloc_failures);
+    EXPECT_EQ_UINT(1u, s.free_errors);
+    EXPECT_EQ_UINT(3u, s.corruptions);
+
+    EXPECT_EQ_INT(EOS_OK, eos_mempool_reset_stats(&pool));
+    s = stats_of(&pool);
+    EXPECT_EQ_UINT(0u, s.alloc_failures);
+    EXPECT_EQ_UINT(0u, s.free_errors);
+    EXPECT_EQ_UINT(0u, s.corruptions);
+    EXPECT_EQ_UINT(1u, s.capacity);
+    EXPECT_EQ_UINT(1u, s.in_use);
+    EXPECT_EQ_UINT(1u, s.high_water);
 }
 
 TEST(error_counters_saturate_instead_of_wrapping)
@@ -799,9 +823,15 @@ TEST(check_detects_counter_and_list_damage)
     EXPECT_EQ_INT(EOS_OK, eos_mempool_check(&pool));
 
 #if CHECKED
-    pool.bitmap[0] ^= 0x08u; /* block 3 marked allocated while it sits on the free list */
+    unsigned char bits = pool.bitmap[0]; /* 0x01: block 0 allocated, blocks 1..3 free */
+    EXPECT_EQ_UINT(0x01u, bits);
+    pool.bitmap[0] = 0x09u; /* block 3 marked allocated while it sits on the free list */
     EXPECT_EQ_INT(EOS_ERR_INTERNAL, eos_mempool_check(&pool));
-    pool.bitmap[0] ^= 0x08u;
+    pool.bitmap[0] = 0x08u; /* right number of allocated bits, wrong block */
+    EXPECT_EQ_INT(EOS_ERR_INTERNAL, eos_mempool_check(&pool));
+    pool.bitmap[0] = 0x00u; /* an allocated block marked free */
+    EXPECT_EQ_INT(EOS_ERR_INTERNAL, eos_mempool_check(&pool));
+    pool.bitmap[0] = bits;
     EXPECT_EQ_INT(EOS_OK, eos_mempool_check(&pool));
 #endif
     EXPECT_EQ_INT(EOS_OK, eos_mempool_free(&pool, a));
@@ -919,6 +949,7 @@ int main(void)
     RUN_TEST(pool_with_a_single_block);
     RUN_TEST(blocks_keep_their_contents_while_allocated);
     RUN_TEST(high_water_mark_tracks_the_peak_and_can_be_reset);
+    RUN_TEST(reset_stats_clears_the_error_counters_only);
     RUN_TEST(error_counters_saturate_instead_of_wrapping);
     RUN_TEST(free_rejects_null_foreign_and_interior_pointers);
     RUN_TEST(owns_recognizes_block_start_addresses_only);

@@ -1,0 +1,4 @@
+# drive-1
+job drive-1-health every 20s run /opt/site/bin/health --drive 1
+include sensor-3/sensor.plan
+job drive-1-stats every 20s run /opt/site/bin/stats --drive 1

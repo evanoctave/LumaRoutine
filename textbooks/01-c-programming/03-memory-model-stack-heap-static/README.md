@@ -883,11 +883,11 @@ shortened):
 
 ```text
 Program received signal SIGSEGV, Segmentation fault.
-0x00005555555551b8 in dive (depth=<error reading variable: Cannot access memory at address 0x7fffff7fed18>, ...) at bug_stack_overflow.c:26
-#7694 0x000055555555529f in dive (depth=3, max_depth=100000000) at bug_stack_overflow.c:41
-#7695 0x000055555555529f in dive (depth=2, max_depth=100000000) at bug_stack_overflow.c:41
-#7696 0x000055555555529f in dive (depth=1, max_depth=100000000) at bug_stack_overflow.c:41
-#7697 0x000055555555531d in main (argc=1, argv=0x7fffffffb698) at bug_stack_overflow.c:54
+0x00005555555551b8 in dive (depth=<error reading variable: Cannot access memory at address 0x7fffff7fed18>, ...) at bug_stack_overflow.c:29
+#7694 0x00005555555552cd in dive (depth=3, max_depth=100000000) at bug_stack_overflow.c:46
+#7695 0x00005555555552cd in dive (depth=2, max_depth=100000000) at bug_stack_overflow.c:46
+#7696 0x00005555555552cd in dive (depth=1, max_depth=100000000) at bug_stack_overflow.c:46
+#7697 0x000055555555534b in main (argc=1, argv=0x7fffffffb698) at bug_stack_overflow.c:59
 ```
 
 It died entering frame 7697, 13 short of the estimate: the stack also holds environment
@@ -1003,20 +1003,17 @@ normal build; hunt bugs in a sanitizer build.
 - **RTOS task stacks.** Every RTOS task has its own fixed stack, so "how big?" is asked
   per task. FreeRTOS fills each stack with a known byte at creation, reports the remaining
   margin through `uxTaskGetStackHighWaterMark()`, and can call an overflow hook
-  (`configCHECK_FOR_STACK_OVERFLOW`). Zephyr has equivalent facilities. See
+  (`configCHECK_FOR_STACK_OVERFLOW`). See
   [chapter 4.17](../../04-embedded-systems/17-rtos-fundamentals-and-freertos/README.md).
 - **Coding standards encode this chapter.** MISRA C:2012 forbids recursion (Rule 17.2),
   VLAs (18.8), `<stdlib.h>` allocation (21.3) and copying the address of an automatic
   object to anything that outlives it (18.6), and asks for internal linkage and block
-  scope wherever possible (8.7–8.9). Each targets a failure that a small target cannot
-  detect at run time.
+  scope wherever possible (8.7–8.9).
 - **The Linux kernel** runs each thread on a fixed 16 KiB stack (x86-64), bans VLAs and
   ships `scripts/checkstack.pl` to list the largest frames.
 - **Certified software must demonstrate a stack bound.** Tools combine frame sizes with
   the call graph: gcc's `-fstack-usage` and `-fcallgraph-info`, the open-source
   `puncover`, commercial analysers. The lab builds the core of one.
-- **Sanitizers in CI.** Host tests built with `-fsanitize=address,undefined` are the
-  cheapest detector of the bugs in section 9.
 
 ## Reading the documentation
 
@@ -1062,7 +1059,7 @@ each exercise before opening that directory.
 
 ## Knowledge check
 
-[`quiz.yaml`](quiz.yaml) — 14 questions. Run `eng quiz tb-1-03-memory-model-stack-heap-static`.
+[`quiz.yaml`](quiz.yaml) — 15 questions. Run `eng quiz tb-1-03-memory-model-stack-heap-static`.
 Flashcards are in [`flashcards.yaml`](flashcards.yaml).
 
 ## Interview questions

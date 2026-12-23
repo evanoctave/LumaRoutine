@@ -1,0 +1,320 @@
+quiz_id: tb-1-03-memory-model-stack-heap-static-quiz
+source: tb-1-03-memory-model-stack-heap-static
+title: "The memory model: stack, heap and static storage — knowledge check"
+questions:
+  - id: q01
+    type: mcq
+    prompt: |
+      On a microcontroller, which file-scope definition adds 1,024 bytes to RAM use but
+      **nothing** to the flash image?
+    choices:
+      - "`static const uint8_t t[1024] = {1};`"
+      - "`static uint8_t t[1024] = {1};`"
+      - "`static uint8_t t[1024];`"
+      - "`const uint8_t t[1024] = {0};`"
+    answer: 2
+    explanation: |
+      An uninitialised static object goes to `.bss`: RAM only, zero-filled by startup code,
+      no bytes stored in the image. The initialised non-const array is `.data` and costs
+      1,024 bytes of flash (initial values) *and* 1,024 bytes of RAM. Both `const` arrays
+      are `.rodata`: flash only, no RAM. The last choice is the trap: its initialiser is
+      zero, but it is `const`, so it is read-only data in flash, not `.bss`.
+    tags: [sections, bss, data, rodata]
+    difficulty: 2
+
+  - id: q02
+    type: mcq
+    prompt: |
+      What does this program print?
+
+      ```c
+      #include <stdio.h>
+
+      static int f(void)
+      {
+          static int n = 3;
+          return n++;
+      }
+
+      int main(void)
+      {
+          int a = f();
+          int b = f();
+          int c = f();
+          printf("%d %d %d\n", a, b, c);
+          return 0;
+      }
+      ```
+    choices:
+      - "`3 3 3`"
+      - "`3 4 5`"
+      - "`4 5 6`"
+      - "Unspecified: it depends on the compiler"
+    answer: 1
+    explanation: |
+      `n` has static storage duration: it is initialised to 3 once, before `main`, and
+      keeps its value between calls. `n++` returns the old value, so the calls return 3, 4
+      and 5. `3 3 3` would be right for an automatic `n`. `4 5 6` confuses `n++` with
+      `++n`. The result is fully specified here because the three calls are in separate
+      statements; it would be unspecified only if they were all arguments of one call.
+    tags: [static-local, storage-duration]
+    difficulty: 1
+
+  - id: q03
+    type: numeric
+    prompt: |
+      `arm-none-eabi-size` reports
+
+      ```text
+         text    data     bss
+        20000    1200    3000
+      ```
+
+      How many bytes of flash does this image occupy?
+    answer: 21200
+    tolerance: 0
+    explanation: |
+      Flash holds everything that has stored bytes: `text` (code and read-only data) plus
+      the initial values of `data`: 20000 + 1200 = 21200. `bss` stores nothing. The usual
+      wrong answers are 20000 (forgetting that `.data` initial values live in flash) and
+      24200 (adding `bss`). Static RAM for the same image is data + bss = 4200.
+    tags: [size, flash, ram]
+    difficulty: 2
+
+  - id: q04
+    type: numeric
+    prompt: |
+      A linker places a section after 37 bytes of earlier content and the section requires
+      8-byte alignment. At which offset does it start? (Evaluate `(37 + 7) & ~7`.)
+    answer: 40
+    tolerance: 0
+    explanation: |
+      Rounding up to a multiple of a power of two a is `(n + a - 1) & ~(a - 1)`:
+      37 + 7 = 44 = 0b101100, and clearing the low three bits gives 0b101000 = 40. Three
+      bytes of padding are inserted. 32 would be rounding *down*, which would overlap the
+      earlier content; 44 forgets the mask.
+    tags: [alignment]
+    difficulty: 1
+
+  - id: q05
+    type: mcq
+    prompt: |
+      A function returns the address of one of its local arrays and the caller prints the
+      string immediately. Which statement is correct?
+    choices:
+      - "The memory is zeroed when the function returns, so the caller always prints an empty string."
+      - "The pointer is indeterminate as soon as the function returns; the bytes are unchanged until another frame overwrites them, so it may appear to work."
+      - "The array stays valid until the *caller* returns, because the caller's frame still exists."
+      - "It is a constraint violation, so every conforming compiler must refuse to compile it."
+    answer: 1
+    explanation: |
+      Returning only moves the stack pointer; nothing is erased. The object's lifetime has
+      ended, so any use is undefined behaviour, but the old bytes usually survive until
+      the next call lays a frame over them, which is why the bug hides. Nothing zeroes
+      the memory. The callee's frame, not the caller's, held the array. Compilers warn
+      about the direct form but are not required to reject it, and indirect forms are
+      often not diagnosed at all.
+    tags: [lifetime, dangling-pointer]
+    difficulty: 2
+
+  - id: q06
+    type: truefalse
+    prompt: |
+      In C, a `static` local variable with an initialiser is initialised the first time
+      its function is called.
+    answer: false
+    explanation: |
+      Every object with static storage duration is initialised before program startup,
+      from a constant expression. No initialisation code runs at the first call (that is
+      C++ behaviour for locals with non-constant initialisers). On a microcontroller the
+      value is put in place by the startup code's `.data` copy or `.bss` zeroing.
+    tags: [static-local, initialization]
+    difficulty: 2
+
+  - id: q07
+    type: mcq
+    prompt: |
+      A bare-metal firmware image is built with a startup file whose loop that copies
+      `.data` from flash to RAM was accidentally deleted. The `.bss` loop is intact. What
+      is the symptom?
+    choices:
+      - "The linker reports undefined references to `_sdata` and `_edata`."
+      - "Non-const globals with non-zero initialisers hold arbitrary values; code, `const` tables and zero-initialised globals behave normally."
+      - "`const` lookup tables read back as zeros."
+      - "The CPU takes a HardFault at reset before any code runs."
+    answer: 1
+    explanation: |
+      `.data` has its initial values at a load address in flash and is used at a run
+      address in RAM. Without the copy, the RAM holds whatever was there at power-on.
+      Code and `.rodata` are used in place in flash and are unaffected; `.bss` is still
+      zeroed. The link succeeds because nothing needs to reference the symbols, and the
+      CPU starts normally because the vector table is in flash. This is why the bug is
+      nasty: the program runs.
+    tags: [startup, lma-vma, data]
+    difficulty: 3
+
+  - id: q08
+    type: numeric
+    prompt: |
+      A bare-metal stack is 2,048 bytes. The frames on the path into a recursive function
+      total 96 bytes, each recursive frame is 40 bytes, and you must reserve room for one
+      interrupt at any time: 36 bytes of exception frame plus a 60-byte handler chain.
+      What is the deepest recursion (number of recursive frames) that is safe?
+    answer: 46
+    tolerance: 0
+    explanation: |
+      Available for recursion: 2048 - 96 - (36 + 60) = 1856 bytes. 1856 / 40 = 46.4, and
+      a partial frame does not fit, so 46. Forgetting the interrupt gives 48; rounding up
+      gives 47, which overflows by 24 bytes when the interrupt arrives at the deepest
+      point.
+    tags: [stack-depth, interrupts]
+    difficulty: 3
+
+  - id: q09
+    type: mcq
+    prompt: |
+      A painted stack is examined to find the high-water mark. Why must the scan start at
+      the **lowest** address and move up until the first changed byte, instead of starting
+      at the top and moving down until the first byte that still holds the pattern?
+    choices:
+      - "Scanning upward is faster because of the CPU's cache prefetcher."
+      - "A frame does not write every byte it owns, so painted bytes can survive inside used stack; only the bytes below the deepest write are guaranteed untouched."
+      - "The top of the stack is not readable while the program is running."
+      - "The pattern is only written at the lowest address."
+    answer: 1
+    explanation: |
+      Uninitialised buffers, padding and unused slots inside frames keep their paint even
+      though the stack pointer went past them. A downward scan stops at the first such
+      gap and badly under-reports. From the bottom, the first non-pattern byte marks the
+      deepest write. Speed is irrelevant, the whole region is ordinary readable RAM, and
+      painting covers all the unused stack.
+    tags: [watermark, stack-usage]
+    difficulty: 3
+
+  - id: q10
+    type: multi
+    prompt: |
+      Which statements about the `.bss` section are true? (Select all that apply.)
+    choices:
+      - "It occupies no bytes in the executable file or flash image; only its size is recorded."
+      - "On bare metal, startup code must fill it with zeros before `main`."
+      - "`static const int limit = 0;` is placed in it because the initialiser is zero."
+      - "Its size counts toward the RAM the program needs."
+      - "`static int count = 0;` is normally placed in it."
+    answer: [0, 1, 3, 4]
+    explanation: |
+      `.bss` is zero-initialised writable static data: a size with no stored contents,
+      zeroed by the loader (hosted) or by startup code (bare metal), and it needs RAM.
+      Compilers put explicitly zero-initialised writable statics there as well, since
+      storing zeros would be wasteful. A `const` object is read-only data (`.rodata`)
+      whatever its value: placement depends on writability first, value second.
+    tags: [bss, sections]
+    difficulty: 2
+
+  - id: q11
+    type: mcq
+    prompt: |
+      A recursive function overflows its stack. On Linux the process is killed by
+      `SIGSEGV`. The same code runs on a Cortex-M4 whose linker script places the stack
+      directly above `.bss`, with no MPU configured. What is the most likely first
+      consequence there?
+    choices:
+      - "A HardFault at the instruction that crosses the stack limit."
+      - "A global variable silently changes value; execution continues normally for now."
+      - "The CPU resets because the watchdog detects the overflow."
+      - "The recursion stops because the stack pointer saturates at the bottom of the stack."
+    answer: 1
+    explanation: |
+      Linux faults because the memory below the stack is unmapped and the MMU traps the
+      access. On the MCU the memory below the stack is valid RAM holding `.bss`, so the
+      push succeeds and overwrites a variable. No hardware knows where the stack is
+      supposed to end (on Armv7-M without an MPU region). A watchdog detects a program
+      that stops servicing it, not an overflow. Stack pointers do not saturate.
+    tags: [stack-overflow, mcu]
+    difficulty: 2
+
+  - id: q12
+    type: mcq
+    prompt: |
+      A `.su` file produced by `-fstack-usage` contains the line
+
+      ```text
+      net.c:41:6:handle_packet	80	dynamic
+      ```
+
+      What does it tell you?
+    choices:
+      - "The function never uses more than 80 bytes of stack."
+      - "The function allocates 80 bytes on the heap."
+      - "The frame has a part whose size is decided at run time (a VLA or `alloca`); 80 bytes is only the fixed part, and no upper bound is known."
+      - "The function uses between 0 and 80 bytes depending on the path taken."
+    answer: 2
+    explanation: |
+      `dynamic` means the stack pointer is adjusted by a run-time amount, so the number
+      is a floor, not a ceiling. A worst-case calculation that reaches this function has
+      no finite answer. "Never more than" is what `dynamic,bounded` means. `.su` files
+      say nothing about the heap.
+    tags: [stack-usage, vla]
+    difficulty: 3
+
+  - id: q13
+    type: mcq
+    prompt: |
+      A program is built from three files. `a.c` and `b.c` each contain the file-scope
+      line `static int count;`. `c.c` contains the file-scope line `int count;`. How many
+      distinct objects named `count` does the linked program contain?
+    choices:
+      - "1"
+      - "2"
+      - "3"
+      - "None: the link fails with a multiple-definition error"
+    answer: 2
+    explanation: |
+      Three objects. File-scope `static` gives internal linkage: the name is private to
+      its translation unit, so `a.c` and `b.c` each get their own object and neither
+      clashes with anything. `c.c` defines one object with external linkage. A
+      multiple-definition error would need two *external* definitions of the same name.
+    tags: [linkage, static]
+    difficulty: 2
+
+  - id: q14
+    type: multi
+    prompt: |
+      A function passes the address of one of its locals to a module that stores the
+      pointer and uses it after the function has returned. Which of these can detect the
+      bug? (Select all that apply.)
+    choices:
+      - "AddressSanitizer with stack-use-after-return detection enabled"
+      - "`-fstack-protector-strong`"
+      - "gcc at `-O2` with `-Wall`, when it can inline enough to see both the store and the later use"
+      - "The `size` report"
+      - "A code review rule: any `&local` stored in something that outlives the block is a defect"
+    answer: [0, 2, 4]
+    explanation: |
+      AddressSanitizer moves address-taken locals to a fake stack and poisons them on
+      return, so the later read is reported. gcc's `-Wdangling-pointer` (part of `-Wall`)
+      catches some indirect cases once inlining exposes them, which is a reason to build
+      with optimisation in CI. Review catches what tools miss. A stack protector checks a
+      canary for buffer overruns inside a frame, a different bug. `size` reports static
+      section sizes and knows nothing about lifetimes.
+    tags: [lifetime, tools, sanitizers]
+    difficulty: 3
+
+  - id: q15
+    type: mcq
+    prompt: |
+      On a Cortex-M (Arm AAPCS), `main` executes `bl leaf`, where `leaf` calls no other
+      function. Where is the return address while `leaf` runs?
+    choices:
+      - "On the stack: `bl` pushes it, exactly as `call` does on x86-64."
+      - "In the link register `lr`; it is saved to the stack only by functions that go on to make calls themselves."
+      - "In `r0`, the first argument register."
+      - "In the vector table."
+    answer: 1
+    explanation: |
+      `bl` writes the return address into `lr` and touches no memory. A leaf function can
+      return with it directly and may need no stack frame at all. A non-leaf function
+      must push `lr` because its own `bl` would overwrite it. On x86-64, by contrast,
+      `call` always pushes the return address onto the stack.
+    tags: [calling-convention, aapcs, stack-frame]
+    difficulty: 2

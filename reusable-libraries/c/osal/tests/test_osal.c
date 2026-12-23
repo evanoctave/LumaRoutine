@@ -19,6 +19,21 @@
 #include "eos/osal.h"
 #include "utest.h"
 
+/* ThreadSanitizer watches pthread mutexes itself: an unlock by a thread that does not hold the
+ * mutex makes it print "unlock of an unlocked mutex (or by a wrong thread)" and fail the run -
+ * the tool confirming the very misuse these checks provoke on purpose. Under TSan those few
+ * deliberate-misuse calls are therefore skipped; every other build makes them. */
+#if defined(__SANITIZE_THREAD__) /* gcc */
+#define UNDER_TSAN 1
+#elif defined(__has_feature) /* clang */
+#if __has_feature(thread_sanitizer)
+#define UNDER_TSAN 1
+#endif
+#endif
+#ifndef UNDER_TSAN
+#define UNDER_TSAN 0
+#endif
+
 enum {
     WORKERS = 4,
     ITERATIONS = 20000,
@@ -44,7 +59,9 @@ TEST(mutex_lock_unlock_and_misuse_is_reported)
     eos_osal_mutex_t m;
     ASSERT_EQ_INT(EOS_OK, eos_osal_mutex_init(&m));
 
-    EXPECT_EQ_INT(EOS_ERR_STATE, eos_osal_mutex_unlock(&m)); /* not locked at all */
+    if (!UNDER_TSAN) {
+        EXPECT_EQ_INT(EOS_ERR_STATE, eos_osal_mutex_unlock(&m)); /* not locked at all */
+    }
 
     EXPECT_EQ_INT(EOS_OK, eos_osal_mutex_lock(&m));
     EXPECT_EQ_INT(EOS_ERR_STATE, eos_osal_mutex_lock(&m));   /* self-deadlock prevented */
@@ -53,7 +70,9 @@ TEST(mutex_lock_unlock_and_misuse_is_reported)
 
     EXPECT_EQ_INT(EOS_OK, eos_osal_mutex_trylock(&m));
     EXPECT_EQ_INT(EOS_OK, eos_osal_mutex_unlock(&m));
-    EXPECT_EQ_INT(EOS_ERR_STATE, eos_osal_mutex_unlock(&m)); /* one unlock too many */
+    if (!UNDER_TSAN) {
+        EXPECT_EQ_INT(EOS_ERR_STATE, eos_osal_mutex_unlock(&m)); /* one unlock too many */
+    }
 
     EXPECT_EQ_INT(EOS_OK, eos_osal_mutex_destroy(&m));
 }
@@ -68,7 +87,8 @@ static void foreign_thread(void *arg)
 {
     struct foreign_ctx *ctx = (struct foreign_ctx *)arg;
     ctx->trylock_status = eos_osal_mutex_trylock(ctx->mutex);
-    ctx->unlock_status = eos_osal_mutex_unlock(ctx->mutex);
+    /* Unlocking somebody else's mutex: see UNDER_TSAN above for why TSan builds skip it. */
+    ctx->unlock_status = UNDER_TSAN ? EOS_ERR_STATE : eos_osal_mutex_unlock(ctx->mutex);
 }
 
 TEST(mutex_held_by_another_thread_is_busy_and_cannot_be_unlocked)

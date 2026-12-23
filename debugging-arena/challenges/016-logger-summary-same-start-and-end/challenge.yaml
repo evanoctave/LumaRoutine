@@ -1,0 +1,26 @@
+id: dbg-016-logger-summary-same-start-and-end
+title: "The session summary where every run ends when it starts"
+kind: debugging
+category: dangling-pointer
+difficulty: 1
+language: c
+estimated_minutes: 20
+tools: [gdb, printf, "gcc and clang side by side"]
+summary: "A data-logger report tool prints the same time in the start and end columns of every session, although span, counts and temperatures are right."
+commands:
+  build: "make"
+  run: "make run"
+  test: "make test"
+  clean: "make clean"
+files:
+  editable: [src/timefmt.c, src/report.c, include/timefmt.h]
+  readonly: [tests/test_report.c, Makefile, src/session.c, src/main.c, include/session.h, include/report.h, data/bench_0412.log]
+hints: hints.md
+solution_dir: solution
+verify:
+  broken_must_fail: true
+  solution_must_pass: true
+  timeout_seconds: 60
+requires: [cc, make]
+platforms: [linux, macos]
+skills: [tb-1-03-memory-model-stack-heap-static, tb-1-02-pointers-arrays-strings, tb-1-07-undefined-behavior-and-integer-rules, tb-3-09-debugging-tools-and-methodology]

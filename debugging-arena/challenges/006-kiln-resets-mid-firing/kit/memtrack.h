@@ -9,7 +9,9 @@
  * gives back everything it took.
  *
  * The blocks come from the normal C heap, so AddressSanitizer, LeakSanitizer and Valgrind
- * still see every allocation (with memtrack one frame up the stack).
+ * still see every allocation (with memtrack one frame up the stack), and a block that the
+ * program forgot is reported by them as lost: memtrack's own bookkeeping does not keep it
+ * "reachable".
  *
  * Not thread-safe: call from one thread only.
  *

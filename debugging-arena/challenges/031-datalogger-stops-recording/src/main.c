@@ -7,12 +7,12 @@
  *   usage: logger [BUSY_AT]
  *     BUSY_AT  which block write reports "card busy" once (default 60, 0 = never)
  */
-#define _POSIX_C_SOURCE 200809L
 #include "reclog.h"
 #include "storage.h"
 
 #include <pthread.h>
 #include <stdatomic.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>

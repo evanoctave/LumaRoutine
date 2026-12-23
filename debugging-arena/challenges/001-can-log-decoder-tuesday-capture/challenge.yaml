@@ -1,0 +1,26 @@
+id: dbg-001-can-log-decoder-tuesday-capture
+title: "The CAN log decoder that dies on Tuesday's capture"
+kind: debugging
+category: segfault
+difficulty: 1
+language: c
+estimated_minutes: 20
+tools: [gdb, "AddressSanitizer (make SAN=1)"]
+summary: "A small tool that decodes candump logs has worked for weeks on rig A; on the first capture from rig B it prints a dozen lines and is killed by SIGSEGV."
+commands:
+  build: "make"
+  run: "make run"
+  test: "make test"
+  clean: "make clean"
+files:
+  editable: [src/decode.c, src/msgdb.c, src/candump.c, src/main.c]
+  readonly: [include/candump.h, include/msgdb.h, include/decode.h, tests/test_decode.c, tests/harness.h, Makefile, data/rigA-2026-11-24.log, data/rigB-2026-12-01.log]
+hints: hints.md
+solution_dir: solution
+verify:
+  broken_must_fail: true
+  solution_must_pass: true
+  timeout_seconds: 60
+requires: [cc, make]
+platforms: [linux, macos]
+skills: [tb-1-02-pointers-arrays-strings, tb-3-09-debugging-tools-and-methodology, tb-1-12-defensive-c-and-coding-standards]

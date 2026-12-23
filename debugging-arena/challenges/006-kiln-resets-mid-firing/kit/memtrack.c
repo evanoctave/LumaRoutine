@@ -14,9 +14,17 @@
 #define MT_MAGIC_LIVE 0x4D54524BUL /* "MTRK" */
 #define MT_MAGIC_DEAD 0xDEADB10CUL
 
+/*
+ * The list links are stored XOR-ed with a constant instead of as plain pointers. A leak
+ * checker (LeakSanitizer, Valgrind) decides that a block is leaked when it finds no pointer to
+ * it anywhere; plain links would make every forgotten block "still reachable" through this
+ * list and hide the very leaks one is looking for.
+ */
+#define MT_LINK_MASK ((uintptr_t)0x5A5A5A5A5A5A5A5AULL)
+
 struct mt_node {
-    struct mt_node *prev;
-    struct mt_node *next;
+    uintptr_t prev; /* disguised struct mt_node * */
+    uintptr_t next; /* disguised struct mt_node * */
     size_t size;
     unsigned long serial;
     unsigned long magic;
@@ -29,8 +37,8 @@ union mt_header {
     max_align_t align;
 };
 
-static struct mt_node *g_head; /* oldest live block */
-static struct mt_node *g_tail; /* newest live block */
+static uintptr_t g_head = MT_LINK_MASK; /* oldest live block, disguised */
+static uintptr_t g_tail = MT_LINK_MASK; /* newest live block, disguised */
 static size_t g_live_blocks;
 static size_t g_live_bytes;
 static size_t g_peak_bytes;
@@ -39,6 +47,16 @@ static long g_fail_countdown = -1;
 static size_t g_quota;
 static unsigned long g_break_serial;
 static int g_env_checked;
+
+static uintptr_t hide(struct mt_node *node)
+{
+    return (uintptr_t)node ^ MT_LINK_MASK;
+}
+
+static struct mt_node *reveal(uintptr_t link)
+{
+    return (struct mt_node *)(link ^ MT_LINK_MASK);
+}
 
 void mt_breakpoint(void)
 {
@@ -80,14 +98,14 @@ static void link_block(struct mt_node *node, size_t size)
     node->size = size;
     node->serial = ++g_total_allocs;
     node->magic = MT_MAGIC_LIVE;
-    node->next = NULL;
+    node->next = hide(NULL);
     node->prev = g_tail;
-    if (g_tail != NULL) {
-        g_tail->next = node;
+    if (reveal(g_tail) != NULL) {
+        reveal(g_tail)->next = hide(node);
     } else {
-        g_head = node;
+        g_head = hide(node);
     }
-    g_tail = node;
+    g_tail = hide(node);
     g_live_blocks++;
     g_live_bytes += size;
     if (g_live_bytes > g_peak_bytes) {
@@ -100,13 +118,13 @@ static void link_block(struct mt_node *node, size_t size)
 
 static void unlink_block(struct mt_node *node)
 {
-    if (node->prev != NULL) {
-        node->prev->next = node->next;
+    if (reveal(node->prev) != NULL) {
+        reveal(node->prev)->next = node->next;
     } else {
         g_head = node->next;
     }
-    if (node->next != NULL) {
-        node->next->prev = node->prev;
+    if (reveal(node->next) != NULL) {
+        reveal(node->next)->prev = node->prev;
     } else {
         g_tail = node->prev;
     }
@@ -249,7 +267,7 @@ void mt_dump_live(FILE *out)
 {
     fprintf(out, "memtrack: %lu live block(s), %lu byte(s)\n", (unsigned long)g_live_blocks,
             (unsigned long)g_live_bytes);
-    for (const struct mt_node *node = g_head; node != NULL; node = node->next) {
+    for (const struct mt_node *node = reveal(g_head); node != NULL; node = reveal(node->next)) {
         const unsigned char *bytes =
             (const unsigned char *)((const union mt_header *)(const void *)node + 1);
         size_t shown = node->size < 24 ? node->size : 24;

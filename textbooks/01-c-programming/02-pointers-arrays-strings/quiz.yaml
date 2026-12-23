@@ -1,0 +1,339 @@
+quiz_id: tb-1-02-pointers-arrays-strings-quiz
+source: tb-1-02-pointers-arrays-strings
+title: "Pointers, arrays and strings — knowledge check"
+questions:
+  - id: q01
+    type: mcq
+    prompt: |
+      On a platform where `int` is 4 bytes:
+
+      ```c
+      int  a[10];
+      int *p = a + 3;
+      int *q = &a[8];
+      ```
+
+      What are the values of `q - p` and of `(char *)q - (char *)p`?
+    choices:
+      - "5 and 5"
+      - "5 and 20"
+      - "20 and 20"
+      - "20 and 5"
+    answer: 1
+    explanation: |
+      Subtracting two pointers into the same array gives the distance in **elements of the
+      pointed-to type**: indices 8 and 3 are 5 `int`s apart. After the casts the element type is
+      `char`, whose size is 1, so the same distance is 5 * 4 = 20. "20 and 20" is the answer of
+      someone who thinks pointer subtraction is address subtraction; "5 and 5" forgets that the
+      cast changes the unit.
+    tags: [pointer-arithmetic, ptrdiff_t]
+    difficulty: 2
+
+  - id: q02
+    type: numeric
+    prompt: |
+      `int16_t t[4][6];` is stored at some address `B`. How many **bytes** after `B` does the
+      element `t[2][3]` begin?
+    answer: 30
+    tolerance: 0
+    explanation: |
+      Arrays of arrays are stored row by row (row-major) with no gaps. Element `t[r][c]` of a
+      table with `C` columns is at byte offset `(r * C + c) * sizeof(element)` =
+      `(2 * 6 + 3) * 2` = 30. Using the number of rows (4) instead of the row length (6) gives
+      22, the usual slip; forgetting the element size gives 15.
+    tags: [multidimensional-arrays, layout]
+    difficulty: 2
+
+  - id: q03
+    type: mcq
+    prompt: |
+      On a 64-bit host, what does this print when called as `show(buffer)` with
+      `uint8_t buffer[32];`?
+
+      ```c
+      void show(uint8_t buf[32])
+      {
+          printf("%zu\n", sizeof buf);
+      }
+      ```
+    choices:
+      - "32"
+      - "1"
+      - "8"
+      - "It does not compile: an array cannot be passed by value"
+    answer: 2
+    explanation: |
+      A parameter declared with array type is adjusted to a pointer: `uint8_t buf[32]` in a
+      parameter list means `uint8_t *buf`, and the 32 is ignored. `sizeof buf` is therefore the
+      size of a pointer, 8 on a 64-bit host. 32 is what the declaration appears to promise, and
+      is what `sizeof buffer` gives in the caller. It compiles (gcc and clang warn with
+      `-Wsizeof-array-argument`); what is passed is the address of the first element.
+    tags: [array-decay, sizeof, parameters]
+    difficulty: 2
+
+  - id: q04
+    type: multi
+    prompt: |
+      In which of these contexts does an expression of array type **not** convert ("decay") to a
+      pointer to its first element? Select all that apply.
+    choices:
+      - "As the operand of `sizeof`"
+      - "As the operand of unary `&`"
+      - "A string literal used to initialise a `char` array"
+      - "As an argument in a function call"
+      - "As the left operand of binary `+`"
+    answer: [0, 1, 2]
+    explanation: |
+      These are the three exceptions of C11 6.3.2.1p3: `sizeof arr` is the size of the whole
+      array, `&arr` is a pointer to the whole array, and `char s[] = "text"` copies the literal
+      into the array. Everywhere else the array becomes a pointer, including as a function
+      argument (which is why the callee cannot recover the length) and in `arr + 1`.
+    tags: [array-decay]
+    difficulty: 2
+
+  - id: q05
+    type: mcq
+    prompt: |
+      ```c
+      char  a[] = "node";
+      char *p   = "node";
+      ```
+
+      Which statement is correct?
+    choices:
+      - "Both `a[0] = 'm';` and `p[0] = 'm';` are well-defined, because both objects have type `char`."
+      - "`a[0] = 'm';` is well-defined; `p[0] = 'm';` compiles but has undefined behaviour."
+      - "`p[0] = 'm';` is rejected by the compiler because string literals are `const`."
+      - "`a = \"mode\";` and `p = \"mode\";` both re-point the name at another literal."
+    answer: 1
+    explanation: |
+      `a` is an array of 5 `char` initialised with a copy of the literal; it is ordinary writable
+      storage. `p` holds the address of the literal itself, and modifying a string literal is
+      undefined (typically a crash on a hosted system, because literals are in read-only memory).
+      The compiler accepts the write because in C a literal has type `char[N]`, not
+      `const char[N]`; declare such pointers `const char *` so that it is rejected. An array
+      cannot be assigned, so `a = "mode"` does not compile, while `p = "mode"` is fine.
+    tags: [strings, string-literals, arrays-vs-pointers]
+    difficulty: 2
+
+  - id: q06
+    type: mcq
+    prompt: |
+      What does this declare?
+
+      ```c
+      const char *const names[4];
+      ```
+    choices:
+      - "A const pointer to an array of 4 const `char`"
+      - "An array of 4 pointers to const `char`; the pointers themselves can be changed"
+      - "An array of 4 const pointers to const `char`"
+      - "A pointer to an array of 4 const pointers to `char`"
+    answer: 2
+    explanation: |
+      Start at the name and go right first: `names[4]` is an array of 4; then left: `*const`,
+      const pointers; then `const char`, to const `char`. Neither the pointers nor the characters
+      can be modified through `names`, so the whole table can be placed in flash. Without the
+      second `const` it would be an array of changeable pointers to const `char`: the characters are protected but the
+      pointers are writable and occupy RAM. A pointer to an array needs parentheses,
+      `(*names)[4]`.
+    tags: [const, declarations]
+    difficulty: 3
+
+  - id: q07
+    type: truefalse
+    prompt: |
+      Given `int grid[3][4];` and `void fill(int **g);`, the call `fill((int **)grid);` is a
+      legitimate way to pass the table: inside `fill`, `g[1][2]` refers to `grid[1][2]`.
+    answer: false
+    explanation: |
+      `grid` is 12 `int`s in one block; there are no pointers stored anywhere in it. `g[1]` with
+      `g` of type `int **` loads a *pointer* from memory, so it reinterprets some of the table's
+      `int` values as an address and then dereferences that. The cast only silences the
+      incompatible-pointer-type diagnostic. The matching parameter type is `int (*g)[4]`,
+      a pointer to a row.
+    tags: [multidimensional-arrays, pointer-to-pointer]
+    difficulty: 3
+
+  - id: q08
+    type: mcq
+    prompt: |
+      ```c
+      char id[4];
+      strncpy(id, "ABCD", sizeof id);
+      printf("%s\n", id);
+      ```
+
+      What is true of this fragment?
+    choices:
+      - "`strncpy` writes `A B C \\0`: it always leaves room for the terminator."
+      - "`strncpy` writes `A B C D` and no terminator; the `printf` then reads past the array (undefined behaviour)."
+      - "`strncpy` writes five bytes, overflowing `id` by one."
+      - "The compiler rejects it because the literal is longer than the array."
+    answer: 1
+    explanation: |
+      `strncpy` writes exactly `n` bytes: characters from the source, padded with NULs only if
+      the source is *shorter* than `n`. Here the source has 4 characters, so all 4 bytes are
+      characters and no terminator is stored. `id` is not a string, and `%s` reads on until it
+      happens to meet a zero byte. `strncpy` never writes more than `n` bytes, so there is no
+      overflow by the call itself; the damage is done by the next function that trusts the
+      terminator. Use `snprintf(id, sizeof id, "%s", src)` and check its result.
+    tags: [strings, strncpy]
+    difficulty: 3
+
+  - id: q09
+    type: mcq
+    prompt: |
+      ```c
+      char line[32];
+      int  n = snprintf(line, sizeof line, "id=%s seq=%u", name, seq);
+      ```
+
+      Which test correctly detects that the output did **not** fit completely?
+    choices:
+      - "`n == (int)sizeof line`"
+      - "`strlen(line) == sizeof line`"
+      - "`line[sizeof line - 1] != '\\0'`"
+      - "`n < 0 || (size_t)n >= sizeof line`"
+    answer: 3
+    explanation: |
+      `snprintf` returns the number of characters the complete output *would have needed*, not
+      counting the terminator (or a negative value on an encoding error). It fitted only if that
+      number is strictly less than the buffer size, because one byte is needed for the
+      terminator. `n == size` misses every longer output. The last byte of the buffer is not a
+      truncation indicator: `snprintf` always terminates, so `line[31]` is `'\0'` after a
+      truncation and may be stale garbage after a short output. `strlen(line)` can be at most
+      `sizeof line - 1`.
+    tags: [strings, snprintf, truncation]
+    difficulty: 3
+
+  - id: q10
+    type: mcq
+    prompt: |
+      ```c
+      char *end;
+      errno = 0;
+      long v = strtol("12abc", &end, 10);
+      ```
+
+      After this call, which single check reveals that the text was not a clean number?
+    choices:
+      - "`v == 0`"
+      - "`errno == ERANGE`"
+      - "`*end != '\\0'`"
+      - "`end == NULL`"
+    answer: 2
+    explanation: |
+      `strtol` converts the longest valid prefix, `12`, returns 12 and sets `end` to point at the
+      first unconsumed character, `'a'`. That is not an error as far as `strtol` is concerned, so
+      `errno` stays 0 and the return value is a perfectly plausible 12. Only inspecting `*end`
+      shows the trailing junk. Complete checking needs three tests: `end == text` (no digits at
+      all), `*end != '\0'` (trailing characters) and `errno == ERANGE` (out of range), plus your
+      own range check. `end` is never set to `NULL`.
+    tags: [strtol, parsing, error-handling]
+    difficulty: 3
+
+  - id: q11
+    type: mcq
+    prompt: |
+      A receive buffer `uint8_t rx[64]` holds 10 valid bytes. The first 3 have been processed and
+      the remaining 7 must be moved to the front. Which call is correct?
+    choices:
+      - "`memmove(rx, rx + 3, 7);`"
+      - "`memcpy(rx, rx + 3, 7);`"
+      - "`memmove(rx + 3, rx, 7);`"
+      - "`memcpy(rx, rx + 3, 10);`"
+    answer: 0
+    explanation: |
+      Source `rx[3..9]` and destination `rx[0..6]` overlap in `rx[3..6]`. `memcpy` requires that
+      the regions do not overlap (its parameters are `restrict`-qualified); with overlap its
+      behaviour is undefined, even if a particular library happens to copy low-to-high and
+      produce the right bytes today. `memmove` is defined for overlap. `memmove(rx + 3, rx, 7)`
+      moves the data in the wrong direction; the last choice also has the wrong count.
+    tags: [memcpy, memmove, overlap]
+    difficulty: 2
+
+  - id: q12
+    type: multi
+    prompt: |
+      Assume `int a[4];` and `uint8_t rx[8];` are fully initialised, and `uint32_t v;`. Which of
+      these lines have **defined** behaviour? Select all that apply.
+    choices:
+      - "`int *e = a + 4;`"
+      - "`int x = *(a + 4);`"
+      - "`int *b = a - 1;`"
+      - "`memcpy(&v, rx + 1, sizeof v);`"
+      - "`v = *(uint32_t *)(rx + 1);`"
+    answer: [0, 3]
+    explanation: |
+      A pointer one past the last element may be formed and compared, so `a + 4` is fine;
+      dereferencing it is not. `a - 1` is undefined at the arithmetic itself: the only pointer
+      outside the array that may be formed is the one-past-the-end pointer. Copying bytes with
+      `memcpy` is defined for any alignment, which makes it the portable way to read a typed
+      value out of a byte buffer. The cast version creates a possibly misaligned `uint32_t *`
+      (undefined on conversion, a fault on some Cortex-M cores) and also reads `uint8_t` objects
+      through a `uint32_t` lvalue, which breaks the strict aliasing rule.
+    tags: [pointer-arithmetic, alignment, strict-aliasing, undefined-behavior]
+    difficulty: 4
+
+  - id: q13
+    type: mcq
+    prompt: |
+      A test run prints (addresses shortened):
+
+      ```text
+      ERROR: AddressSanitizer: heap-buffer-overflow on address 0x…038
+      READ of size 4 at 0x…038 thread T0
+          #0 0x… in main h.c:3
+      0x…038 is located 0 bytes after 40-byte region [0x…010,0x…038)
+      ```
+
+      The region was allocated as `int *a = malloc(10 * sizeof *a);` with 4-byte `int`. Which
+      access is the report describing?
+    choices:
+      - "A write to `a[10]`"
+      - "A read of `a[40]`"
+      - "A read of `a[9]` after `free(a)`"
+      - "A read of `a[10]`"
+    answer: 3
+    explanation: |
+      `READ of size 4` is one `int` being read. The region `[0x…010, 0x…038)` is half-open and
+      40 bytes long, so `0x…038` is the first byte after it; "0 bytes after" says the same. The
+      offset from the start is `0x28` = 40 bytes = 10 elements: index 10, the classic `<=`
+      instead of `<`. A write would say `WRITE`; a use after free is reported as
+      `heap-use-after-free` and "inside" the region; `a[40]` would be 120 bytes after the region.
+    tags: [addresssanitizer, off-by-one, debugging]
+    difficulty: 3
+
+  - id: q14
+    type: mcq
+    prompt: |
+      ```c
+      void add(int *restrict dst, const int *restrict src, size_t n)
+      {
+          for (size_t i = 0; i < n; i++) {
+              dst[i] += src[i];
+          }
+      }
+
+      int a[8], b[8];
+      ```
+
+      Which statement about calling `add` is correct?
+    choices:
+      - "`add(a, a + 1, 4)` is fine, because each iteration reads `src[i]` before a later iteration overwrites it."
+      - "`add(a, a + 4, 4)` breaks the promise, because both pointers point into the same array."
+      - "`add(a, a + 1, 4)` breaks the promise and has undefined behaviour; the compiler is not required to diagnose it."
+      - "Any call that breaks the promise is caught by AddressSanitizer at run time."
+    answer: 2
+    explanation: |
+      `restrict` promises that an object modified through one of the pointers is not accessed
+      through the other. `add(a, a + 1, 4)` modifies `a[0..3]` through `dst` and reads `a[1..4]`
+      through `src`: `a[1..3]` are in both sets. Whether a naive loop would "happen to work" is
+      irrelevant; the compiler may reorder or vectorise on the strength of the promise.
+      `add(a, a + 4, 4)` is fine: the promise is about the objects actually accessed
+      (`a[0..3]` and `a[4..7]`), not about which array they belong to. Nothing checks the
+      promise: not the compiler in general (gcc's `-Wrestrict` sees only obvious cases) and not
+      the sanitizers.
+    tags: [restrict, aliasing]
+    difficulty: 4

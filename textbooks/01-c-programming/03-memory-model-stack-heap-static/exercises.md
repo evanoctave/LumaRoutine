@@ -157,7 +157,7 @@ static const char *ip_str(uint32_t ip)
 }
 
 /* ... */
-printf("%s -> %s\n", ip_str(0x0A000001u), ip_str(0x0A0000FEu));
+printf("%s -> %s\n", ip_str(0xC0000201u), ip_str(0xC00002FEu));
 ```
 
 1. List every output a conforming implementation may produce for the `printf` line, and

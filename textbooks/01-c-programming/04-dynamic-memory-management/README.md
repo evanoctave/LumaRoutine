@@ -15,13 +15,12 @@ updated: 2026-12-22
 # 1.04 — Dynamic memory management
 
 > **Why this matters**
-> Most of the memory bugs that crash servers, brick devices and become security advisories are
+> Many of the memory bugs that crash servers, brick devices and become security advisories are
 > heap bugs: a block freed twice, used after it was freed, or written one byte too far. To
-> avoid them you need to know what `malloc` promises, what the allocator behind it actually does
-> with your bytes, and who is responsible for giving them back. In firmware the question is
-> sharper still: a general-purpose heap can fail after months of uptime for reasons no test on
-> your desk will show, which is why most embedded teams restrict it and why you must be able to
-> build the alternatives yourself.
+> avoid them you need to know what `malloc` promises, what the allocator behind it does with
+> your bytes, and who must give them back. In firmware the question is sharper: a
+> general-purpose heap can fail after months of uptime for reasons no bench test shows, which
+> is why embedded teams restrict it and why you must be able to build the alternatives.
 
 ## Learning objectives
 
@@ -29,18 +28,15 @@ After this chapter you can:
 
 - state the exact contract of `malloc`, `calloc`, `realloc`, `free` and `aligned_alloc`,
   including zero-size requests, failure, and what is indeterminate afterwards;
-- write a `realloc` call that cannot leak, and an allocation size that cannot overflow;
+- write a `realloc` call that cannot leak and a size computation that cannot overflow;
 - explain how an allocator works inside: headers, free lists, splitting, coalescing;
 - distinguish internal from external fragmentation and compute both for a given heap state;
-- explain where heap memory comes from on Linux (`brk`, `mmap`) and why `free` rarely lowers a
-  process's memory use;
-- design an API whose ownership rules are unambiguous, and implement its failure paths with
-  the goto-cleanup pattern;
+- explain where heap memory comes from on Linux and why `free` rarely lowers memory use;
+- design an API with unambiguous ownership and implement its failure paths with goto-cleanup;
 - recognise the six heap bug classes, read an AddressSanitizer or Valgrind report for each,
   and test for leaks on any platform by counting allocations;
-- choose between a general heap, an arena, a fixed-block pool and static allocation, and
-  justify the choice by determinism and fragmentation;
-- explain where the heap of a microcontroller lives, what `_sbrk` does, and how a heap–stack
+- choose between a general heap, an arena, a fixed-block pool and static allocation;
+- explain where a microcontroller's heap lives, what `_sbrk` does, and how a heap–stack
   collision happens.
 
 ## Prerequisites and where this leads
@@ -50,46 +46,45 @@ You need pointers and pointer arithmetic
 storage durations with the layout of a process's address space
 ([1.03 The memory model](../03-memory-model-stack-heap-static/README.md)). The C++
 `new`/`delete` you know from CPSC 131 sit on top of the allocator described here; C has no
-destructors or smart pointers, so what those do for you is done by hand in this chapter.
+destructors or smart pointers, so here their work is done by hand.
 
 This chapter leads to:
 
 - [1.05 Structs, unions, layout and endianness](../05-structs-unions-layout-endianness/README.md)
-  — alignment and padding;
-- [1.07 Undefined behavior and the integer rules](../07-undefined-behavior-and-integer-rules/README.md)
-  — what "undefined" licenses the compiler to do;
-- [1.10 Data structures in C](../10-data-structures-in-c/README.md) — lists, trees and hash
-  tables built from these allocation patterns;
-- [2.02 RAII and resource management](../../02-modern-cpp/02-raii-and-resource-management/README.md)
-  — the C++ answer to the ownership problem;
+  (alignment and padding) and
+  [1.07 Undefined behavior and the integer rules](../07-undefined-behavior-and-integer-rules/README.md);
+- [1.10 Data structures in C](../10-data-structures-in-c/README.md), built from these
+  allocation patterns;
+- [2.02 RAII and resource management](../../02-modern-cpp/02-raii-and-resource-management/README.md),
+  the C++ answer to the ownership problem;
 - [3.09 Debugging tools and methodology](../../03-machine-level/09-debugging-tools-and-methodology/README.md)
-  — the sanitizers and Valgrind in depth;
+  for the sanitizers in depth;
 - [4.02 Bare-metal programming and startup](../../04-embedded-systems/02-bare-metal-programming-and-startup/README.md)
   and [4.17 RTOS fundamentals and FreeRTOS](../../04-embedded-systems/17-rtos-fundamentals-and-freertos/README.md)
-  — linker scripts, `_sbrk`, and the FreeRTOS heap implementations;
-- [6.04 Virtual memory](../../06-linux-networking-systems/04-virtual-memory/README.md) — what
+  for linker scripts, `_sbrk` and the FreeRTOS heaps;
+- [6.04 Virtual memory](../../06-linux-networking-systems/04-virtual-memory/README.md) for what
   `brk` and `mmap` do underneath.
 
 ## 1. The problem the heap solves, and what it costs
 
 Chapter 1.03 gave you two kinds of storage whose lifetime the compiler manages: automatic
 variables, which live as long as their block, and static objects, which live for the whole
-run and have a size fixed at build time. Neither fits an object whose size is only known at
-run time, or which must outlive the function that creates it without living forever: a line
-read from a file, a node added to a list, a packet waiting in a queue.
+run with a size fixed at build time. Neither fits an object whose size is known only at run
+time, or which must outlive the function that creates it without living forever: a line read
+from a file, a node in a list, a packet waiting in a queue.
 
-The **heap** (the C standard calls it *allocated storage*) is the answer: a region of memory
-managed by a library, the **allocator**, from which a program requests a block of any size at
-any time and returns it at any later time, in any order. That freedom has three costs, and
-the rest of the chapter is about them.
+The **heap** (the C standard says *allocated storage*) is the answer: memory managed by a
+library, the **allocator**, from which a program requests a block of any size at any time and
+returns it at any later time, in any order. That freedom has three costs, and they are the
+subject of this chapter.
 
-1. **Time.** Stack allocation is one subtraction from the stack pointer. A heap allocation is
-   a search through a data structure whose shape depends on the entire history of the
-   program. It is usually fast; it is not bounded.
-2. **Space.** Every block carries bookkeeping, sizes are rounded up, and the free memory ends
-   up scattered in pieces that may each be too small to use. This is *fragmentation*.
-3. **Correctness.** The compiler no longer ends lifetimes for you. Every block must be
-   released exactly once, by somebody, after its last use. C checks none of this.
+1. **Time.** Stack allocation is one subtraction from the stack pointer. A heap allocation
+   searches a data structure shaped by the program's entire history: usually fast, never
+   bounded.
+2. **Space.** Every block carries bookkeeping, sizes are rounded up, and free memory ends up
+   in pieces that may each be too small to use: *fragmentation*.
+3. **Correctness.** Every block must be released exactly once, after its last use, and C
+   checks none of this.
 
 ## 2. The four functions: exact contracts
 
@@ -101,11 +96,10 @@ section 7.22.3; where C17 or C23 changed something, it is noted.
 `void *malloc(size_t size)` returns a pointer to a block of at least `size` bytes, or `NULL`
 if it cannot. Three properties matter:
 
-- **The contents are indeterminate.** Not zero: whatever bytes the previous user of that
-  memory left there. Reading them before writing is a bug (section 5).
-- **The pointer is aligned for any object type with fundamental alignment** (section 2.6), so
-  you may store an `int`, a `double`, a struct or an array of them in it.
-- **You get no way to ask how big the block is.** The size is your responsibility to remember.
+- **The contents are indeterminate.** Not zero: whatever the previous user of that memory
+  left there. Reading before writing is a bug (section 5).
+- **The pointer is aligned for any ordinary object type** (section 2.6).
+- **There is no way to ask how big the block is.** Remembering the size is your job.
 
 The idiom that makes the size hard to get wrong derives it from the pointer being assigned:
 
@@ -116,7 +110,7 @@ if (s == NULL) { /* handle the failure */ }
 
 `sizeof *s` stays correct if the type of `s` changes, and `sizeof` does not evaluate its
 operand, so the dereference is harmless. Do not cast the result in C: `void *` converts
-implicitly, and a cast is one more place to get the type wrong. (C++ requires the cast.)
+implicitly. (C++ requires the cast.)
 
 The product `n * sizeof *s` is computed in `size_t` and **wraps on overflow**. If a corrupt
 file or an attacker controls `n`, the product can wrap to a small number: `malloc` succeeds
@@ -128,12 +122,9 @@ with a tiny block and the loop that fills "n elements" writes far past it. Check
 `void *calloc(size_t count, size_t size)` allocates room for `count` objects of `size` bytes
 each and sets **all bits to zero**. Because it receives the two factors separately, the
 library does the overflow check: a conforming `calloc` fails rather than return a block that
-is too small. Zeroing can also be free, because memory just obtained from the operating
-system is already zero-filled and `calloc` knows that.
-
-All-bits-zero is `0` for every integer type. The standard does not promise that it is a null
-pointer or the floating-point value `0.0`, although on every platform in this repository it
-is both.
+is too small. All-bits-zero is `0` for every integer type; the standard does not promise that
+it is a null pointer or floating-point `0.0`, although on every platform in this repository
+it is both.
 
 ### 2.3 `realloc`
 
@@ -171,25 +162,25 @@ The success row has its own trap: **every other pointer into the old block is no
 If you kept `int *first = &v->data[0]` and then pushed an element that triggered a `realloc`,
 `first` points into freed memory. Section 5 shows this bug being caught.
 
-How much to grow by matters. Growing a 1,000-element array four elements at a time needs 250
-calls and, if every call moves the block, copies $4 + 8 + \dots + 996 = 124{,}500$ elements.
-Doubling the capacity (4, 8, …, 1024) needs 8 resizes and copies at most
-$4 + 8 + \dots + 512 = 1020$. In general, doubling to reach $n$ elements copies fewer than
+How much to grow by matters. Growing a 1,000-element array four elements at a time takes 250
+calls and, if each moves the block, copies $4 + 8 + \dots + 996 = 124{,}500$ elements.
+Doubling (4, 8, …, 1024) takes 8 resizes and copies at most $4 + 8 + \dots + 512 = 1020$.
+In general, doubling up to $n$ elements copies fewer than
 
 $$\sum_{k=0}^{\lceil \log_2 n \rceil - 1} 2^k \;<\; 2n$$
 
-elements in total, so the *average* (amortised) cost per append is constant. For real-time
-code the same figure is a warning: one unlucky append costs $O(n)$.
+elements, so the *amortised* cost per append is constant. For real-time code that is also a
+warning: one unlucky append costs $O(n)$.
 
 ### 2.4 `free`
 
 `void free(void *ptr)` returns a block to the allocator. The complete rules:
 
 - `free(NULL)` does nothing. You never need `if (p) free(p);`.
-- Otherwise `ptr` must be **exactly** a value returned by `malloc`, `calloc`, `realloc` or
-  `aligned_alloc` and not yet freed. A pointer into the middle of a block, a pointer to a
-  local or static object, or a pointer already freed are all undefined behaviour.
-- After `free(p)` the *value* of `p` is indeterminate. Dereferencing it is undefined, and so,
+- Otherwise `ptr` must be **exactly** a value returned by an allocation function and not yet
+  freed. A pointer into the middle of a block, a pointer to a local or static object, and a
+  pointer already freed are all undefined behaviour.
+- After `free(p)` the *value* of `p` is indeterminate: dereferencing it is undefined, and so,
   strictly, is comparing it.
 
 `free` takes no size and returns no status: the allocator finds the size in its own
@@ -198,20 +189,18 @@ bookkeeping (section 3) and has no way to report misuse.
 ### 2.5 Failure and zero-size requests
 
 **Failure.** Allocation functions report failure by returning `NULL` (POSIX also sets `errno`
-to `ENOMEM`). What that looks like in practice depends on the platform:
+to `ENOMEM`). What that means in practice depends on the platform:
 
 - On a **microcontroller** failure is ordinary: the heap is a few kilobytes, and `NULL` comes
   back as soon as it is full or fragmented (section 7).
 - On **Linux** the default policy is *overcommit*: `malloc` hands out address space, and
   physical memory is attached only when a page is first written. A large request can succeed
   and the process be killed later by the kernel's out-of-memory killer (NOTES section of
-  `malloc(3)`). `NULL` still occurs (address-space exhaustion, resource limits, 32-bit
-  targets), but a non-NULL result does not prove the memory exists.
+  `malloc(3)`). A non-NULL result does not prove the memory exists.
 
-Every call must be checked, and then there are few honest options: propagate an error to the
-caller (libraries must), release a cache and retry, or stop in a controlled way.
-Dereferencing `NULL` is not one of them: on a Cortex-M, address 0 is usually readable flash,
-so the "crash" may never come.
+Check every call. The honest responses are few: propagate an error to the caller (libraries
+must), release a cache and retry, or stop in a controlled way. Dereferencing `NULL` is not
+one: on a Cortex-M, address 0 is usually readable flash, so the "crash" may never come.
 
 **Zero size.** `malloc(0)` is implementation-defined: it returns either `NULL` or a unique
 pointer that must not be dereferenced and must still be freed. Correct code works with both;
@@ -231,13 +220,12 @@ adds
 void *line = aligned_alloc(64, 128);    /* alignment, then size */
 ```
 
-The alignment must be one the implementation supports (in practice a power of two). C11
-requires `size` to be a multiple of `alignment`; C17 relaxed the wording, but pass a multiple
-anyway. The result is released with ordinary `free`. POSIX has the older `posix_memalign`;
-exercise 8 has you build the mechanism on top of plain `malloc`, a classic interview
-question.
+The alignment must be supported by the implementation (in practice a power of two). C11
+requires `size` to be a multiple of `alignment`; C17 relaxed that, but pass a multiple
+anyway. Release the result with ordinary `free`. Exercise 8 has you build the mechanism on
+top of plain `malloc`, a classic interview question.
 
-`examples/01_alloc_basics.c` runs every contract in this section; lines marked `[impl]` print
+`examples/01_alloc_basics.c` runs the contracts of this section; `[impl]` marks
 implementation-defined values:
 
 ```text
@@ -254,10 +242,10 @@ align  : malloc result % alignof(max_align_t) = 0
 align  : aligned_alloc(64, 128) % 64 = 0
 ```
 
-Look again at "moved 0 time(s)". On this run glibc extended the block in place every time,
-because nothing had been allocated after it. The same program built with `make SAN=1` prints
-`moved 8 time(s)`: AddressSanitizer's allocator never resizes in place. A stale pointer into
-the vector would have "worked" in the first build and failed in the second.
+Look again at "moved 0 time(s)": glibc extended the block in place every time, because
+nothing had been allocated after it. Built with `make SAN=1` the program prints
+`moved 8 time(s)`. A stale pointer into the vector would have "worked" in the first build and
+failed in the second.
 
 ## 3. Inside an allocator
 
@@ -266,19 +254,19 @@ the symptoms in section 5.
 
 ### 3.1 Where the memory comes from
 
-The allocator does not own memory; it obtains large regions from the operating system and
-subdivides them. On Linux there are two sources:
+The allocator obtains large regions from the operating system and subdivides them. On Linux
+there are two sources:
 
-- **The program break.** The kernel keeps, per process, the end address of the data segment.
-  The `brk`/`sbrk` system calls move it up (more heap) or down. This gives one contiguous
-  region that can only grow and shrink at its top end.
+- **The program break.** The kernel keeps, per process, the end address of the data segment;
+  the `brk`/`sbrk` system calls move it. This gives one contiguous region that can only grow
+  and shrink at its top end.
 - **Anonymous `mmap`.** Asks the kernel for a fresh, zero-filled, page-aligned region anywhere
   in the address space, which can be returned independently with `munmap`.
 
-glibc serves small requests from the break region and gives each large request (by default
-128 KiB or more: `M_MMAP_THRESHOLD` in `mallopt(3)`, adjusted upward at run time) its own
-mapping. On this chapter's test machine a 100 KiB `malloc` returned an address just below the
-break and a 200 KiB one an address in the `mmap` area, as predicted.
+glibc serves small requests from the break region and gives each large one (by default
+128 KiB or more: `M_MMAP_THRESHOLD` in `mallopt(3)`) its own mapping. On the test machine a
+100 KiB `malloc` returned an address just below the break and a 200 KiB one an address in the
+`mmap` area.
 
 ```mermaid
 flowchart TD
@@ -294,9 +282,8 @@ flowchart TD
     E --> I
 ```
 
-`sbrk` is deprecated on macOS, whose allocator obtains its regions by mapping; the principle
-is the same. On a microcontroller there is no operating system to ask: section 7 shows what
-plays the role of `sbrk` there.
+macOS obtains its regions by mapping only (`sbrk` is deprecated there); the principle is the
+same. On a microcontroller there is no operating system to ask (section 7).
 
 ### 3.2 The block header
 
@@ -313,20 +300,18 @@ that in a small **header** immediately in front of the address it gave you:
   ^ block start                                      ^ next block = block start + size
 ```
 
-Three consequences follow directly from this picture:
+Three consequences follow from this picture:
 
-- **Overhead per block.** On 64-bit glibc the header is 8 bytes and the smallest block is 32
-  bytes: measured on the test machine, `malloc(1)` through `malloc(24)` all yield 24 usable
-  bytes, `malloc(25)` yields 40. A million 16-byte list nodes therefore occupy 32 MB, not 16.
-- **Why overflows are so destructive.** Writing one byte past your payload writes into the
-  *next block's header*. Nothing fails at that moment; the allocator trips over the corrupted
-  size much later, inside an unrelated `malloc` or `free`.
+- **Overhead per block.** On 64-bit glibc the header is 8 bytes and the smallest block 32:
+  measured on the test machine, `malloc(1)` through `malloc(24)` all yield 24 usable bytes and
+  `malloc(25)` yields 40. A million 16-byte list nodes occupy 32 MB, not 16.
+- **Why overflows are so destructive.** One byte past your payload is the *next block's
+  header*. Nothing fails then; the allocator trips over it later, in an unrelated call.
 - **Why `free` needs the exact pointer.** It subtracts the header size from the address you
-  pass and trusts whatever it finds there.
+  pass and trusts what it finds there.
 
-Because block sizes are multiples of the alignment (8 or 16), the low bits of the size field
-are always zero, and allocators reuse them as flags. The teaching allocator in
-[`examples/ffalloc.c`](examples/ffalloc.c) does exactly this:
+Block sizes are multiples of the alignment, so the low bits of the size field are always zero
+and allocators reuse them as flags, as [`examples/ffalloc.c`](examples/ffalloc.c) does:
 
 ```c
 /* examples/ffalloc.c (excerpt; comments abridged) */
@@ -340,23 +325,23 @@ struct ff_block {
 
 ### 3.3 The free list and placement policy
 
-The allocator must find a free block quickly. The simplest structure is a **free list**: a
-linked list of the free blocks, with the links stored inside the free blocks themselves (they
-are free, so nobody else is using those bytes). Allocation walks the list for a block that is
-big enough. Which one it takes is the *placement policy*:
+The simplest way to find a free block is a **free list**: a linked list of the free blocks,
+with the links stored inside the free blocks themselves (nobody else is using those bytes).
+Allocation walks the list for a block that is big enough; which one it takes is the
+*placement policy*:
 
-- **First fit** takes the first block that is large enough. Fast, and with an address-ordered
-  list it tends to keep large blocks intact at the high end.
-- **Best fit** takes the smallest block that is large enough. It wastes least per allocation
-  but examines the whole list and leaves many tiny slivers.
-- **Segregated fits** keep a separate list per size class ("bin"), so the search starts where
-  every block fits. Production allocators (glibc, jemalloc, TLSF) are variations of this.
+- **First fit** takes the first block that is large enough: fast, and with an address-ordered
+  list large blocks tend to survive at the high end.
+- **Best fit** takes the smallest block that is large enough: least waste per allocation, but
+  it examines the whole list and leaves tiny slivers.
+- **Segregated fits** keep one list per size class ("bin"), so the search starts where every
+  block fits. Production allocators (glibc, jemalloc, TLSF) are variations of this.
 
 ### 3.4 Splitting and coalescing
 
 If the chosen block is larger than needed, the allocator **splits** it: the front becomes the
-allocation and the remainder stays free. If the remainder would be too small to hold a header
-plus a minimal payload, splitting is skipped and the caller silently gets the extra bytes.
+allocation and the remainder stays free. A remainder too small to hold a header plus a minimal
+payload is not split off; the caller silently gets the extra bytes.
 
 ```c
 /* examples/ffalloc.c (excerpt from ff_alloc; comments abridged) */
@@ -371,10 +356,10 @@ if (b->size - need >= FF_MIN_BLOCK) {
 }
 ```
 
-Splitting alone would grind the heap into ever smaller pieces. The inverse operation,
-**coalescing**, merges a freed block with any free block that is physically adjacent to it.
-With an address-ordered free list the neighbours are easy to find: walk the list to the
-position where the freed block belongs, then compare addresses.
+Splitting alone would grind the heap into ever smaller pieces. **Coalescing** is the inverse:
+merge a freed block with any free block physically adjacent to it. With an address-ordered
+free list the neighbours are found by walking to the freed block's position and comparing
+addresses.
 
 ```c
 /* examples/ffalloc.c (excerpt from ff_free; comments abridged): prev < b < next by address */
@@ -396,12 +381,12 @@ the size at the end of each block.
 ### 3.5 Fragmentation
 
 **Internal fragmentation** is memory inside allocated blocks that the program did not ask
-for: headers, rounding, and unsplit remainders. In the teaching allocator on a 64-bit host a
-1-byte request consumes a 32-byte block: 16 bytes of header and 15 of padding.
+for: headers, rounding, unsplit remainders. In the teaching allocator on a 64-bit host a
+1-byte request consumes a 32-byte block.
 
-**External fragmentation** is free memory that exists but is unusable because it is in pieces
-each smaller than the request. It is the dangerous kind, because it depends on history. A
-useful single number is
+**External fragmentation** is free memory that is unusable because it is in pieces each
+smaller than the request. It is the dangerous kind, because it depends on history. A useful
+single number is
 
 $$F = 1 - \frac{L}{T}$$
 
@@ -411,20 +396,18 @@ state with $T = 192$ bytes free in blocks of 128 and 64, so $F = 1 - 128/192 = 0
 request that needs a 176-byte block fails with 192 bytes free.
 
 A C allocator **cannot fix this by moving blocks**: your program holds raw pointers to them
-and the allocator has no way to find and update those pointers. For any allocator that does
-not move blocks there are request sequences that waste a large fraction of the heap, so the
-only complete defence is to restrict what the program may request (section 6).
+and the allocator cannot find and update those. The only complete defence is to restrict what
+the program may request (section 6).
 
 ### 3.6 Why `free` rarely gives memory back to the OS
 
-`free` returns a block to the *allocator*, not to the operating system. The break region can
-only shrink from its top, so glibc lowers the break only when the topmost block is free and
+`free` returns a block to the *allocator*, not to the operating system. The break region
+shrinks only from its top, so glibc lowers the break only when the topmost block is free and
 larger than `M_TRIM_THRESHOLD` (128 KiB by default). One small live block near the top pins
-everything below it: a server that allocates a gigabyte of small objects and frees nearly all
-of them typically still shows a gigabyte of resident memory, and that is not a leak. Blocks
-that were individually `mmap`-ed are the exception: freeing one unmaps it at once. Judge
-leaks by whether memory use grows without bound under a steady workload, not by whether it
-falls after a peak.
+everything below it: a server that frees nearly all of a gigabyte of small objects typically
+still shows a gigabyte resident, and that is not a leak. (Individually `mmap`-ed blocks are
+unmapped at once.) Judge leaks by whether memory grows without bound under a steady workload,
+not by whether it falls after a peak.
 
 ## 4. Ownership
 
@@ -432,13 +415,13 @@ The bugs you will actually write are *ownership* bugs: two parts of a program di
 who must free a block. C has no language support for ownership, so it is handled by
 convention, and the convention must be written down.
 
-**The rule.** At every moment each live block has exactly one **owner**: the piece of code
-responsible for eventually freeing it. Other code may *borrow* the pointer, using it for a
-bounded time without freeing or keeping it. Ownership can be *transferred*, at which point
-the previous owner must stop using the pointer.
+**The rule.** At every moment each live block has exactly one **owner**: the code responsible
+for eventually freeing it. Other code may *borrow* the pointer, using it for a bounded time
+without freeing or keeping it. Ownership can be *transferred*; the previous owner then stops
+using the pointer.
 
-A pointer moves through these states; every heap bug in section 5 is one of the transitions
-marked as a bug.
+A block moves through these states; the heap bugs of section 5 are the transitions marked
+BUG.
 
 ```mermaid
 stateDiagram-v2
@@ -456,14 +439,14 @@ stateDiagram-v2
 Two API conventions cover almost every case.
 
 **Caller-allocates.** The caller supplies the buffer and its size; the function fills it and
-never allocates. `snprintf`, `read` and `memcpy` work this way. Nothing changes hands, the
-caller chooses the storage (stack, static, pool), and the function cannot leak. The price is
-that the caller must know or query the size. This is the default in firmware.
+never allocates (`snprintf`, `read`). Nothing changes hands, the caller chooses the storage
+(stack, static, pool), and the function cannot leak. The price is that the caller must know
+or query the size. This is the default in firmware.
 
 **Callee-allocates.** The function allocates and returns the block; the *caller becomes the
-owner*. `strdup` and `fopen` work this way. It must come with a matching release function,
-because the caller cannot know how the object was built. `examples/image.h` shows both, with
-the ownership stated in the header where a user of the API will read it:
+owner* (`strdup`, `fopen`). It must come with a matching release function, because the caller
+cannot know how the object was built. `examples/image.h` shows both, with the ownership
+stated where a user of the API will read it:
 
 ```c
 /* examples/image.h (excerpt) */
@@ -482,10 +465,10 @@ void image_destroy(struct image *img);
 A pointer parameter or struct member with no such statement is a defect waiting for a second
 programmer.
 
-**The goto-cleanup pattern.** A function that acquires several resources has several places
-where it can fail, and each must release everything acquired so far. Writing the releases out
-at every `return` duplicates code, and the duplicate that is forgotten is the leak. The
-idiomatic C solution is a single exit path reached by `goto`:
+**The goto-cleanup pattern.** A function that acquires several resources can fail in several
+places, and each must release everything acquired so far. Writing the releases at every
+`return` duplicates code, and the copy that is forgotten is the leak. The idiomatic C
+solution is a single exit path reached by `goto`:
 
 ```c
 /* examples/image.c (excerpt from image_create; comments abridged) */
@@ -515,39 +498,39 @@ It works because every pointer starts as `NULL` (hence `calloc` for the struct) 
 one widely accepted use of `goto` in C; the Linux kernel is full of it. The `cnt_` prefix is
 a test seam explained in section 5.3.
 
-Setting a pointer to `NULL` after freeing it is cheap hygiene: a later accidental use then
-faults at address 0 instead of silently corrupting a reused block. It protects only that one
+Setting a pointer to `NULL` after freeing it is cheap hygiene, but it protects only that one
 variable; copies of the pointer elsewhere stay dangling.
 
 ## 5. The six bug classes and the tools that find them
 
-| Bug | What happens mechanically | Typical symptom without tools |
-|---|---|---|
-| **Leak** | a block is never freed and its last pointer is lost | memory use grows; failure hours or weeks later |
-| **Double free** | a block is put on the free list twice | the allocator later hands the same block to two callers |
-| **Use after free** | a dangling pointer is read or written | data of whoever owns the block now is read or corrupted |
-| **Invalid free** | `free` reads a "header" that is not one | free-list corruption or an abort inside `free` |
-| **Heap buffer overflow** | a write runs past the block into the next header or payload | a crash in an unrelated `malloc`/`free` later |
-| **Uninitialised read** | fresh `malloc` memory is read before being written | behaviour changes between runs, builds and machines |
+| Bug | What happens mechanically |
+|---|---|
+| **Leak** | a block is never freed and its last pointer is lost |
+| **Double free** | a block goes on the free list twice, so two later callers get it |
+| **Use after free** | a dangling pointer reads or writes a block that has a new owner |
+| **Invalid free** | `free` reads a "header" that is not one and corrupts the free list |
+| **Heap buffer overflow** | a write runs into the next block's header or payload |
+| **Uninitialised read** | fresh `malloc` memory is read before it is written |
 
-All six are undefined behaviour or lead to it, so no symptom is required to appear.
-`examples/bugs/` has one small program for each. Run without tools on the test machine
-(glibc 2.39), two aborted with a glibc message (`free(): double free detected in tcache 2`
-and `free(): invalid pointer`) and the other four **ran to completion with exit status 0**:
-the overflow printed the right string, the use-after-free printed the value it had just
-written through the dangling pointer. Passing tests prove nothing about heap correctness.
+All six are undefined behaviour or lead to it, so no symptom is required to appear, and when
+one does it is usually far from the cause. `examples/bugs/` has one small program for each.
+Run without tools on the test machine (glibc 2.39), two aborted with a glibc message
+(`free(): double free detected in tcache 2` and `free(): invalid pointer`) and the other four
+**ran to completion with exit status 0**: the overflow printed the right string, the
+use-after-free printed the value it had just written through the dangling pointer. Passing
+tests prove nothing about heap correctness.
 
 ### 5.1 AddressSanitizer
 
-AddressSanitizer (ASan) is a compiler feature of gcc and clang: build *and link* with
+AddressSanitizer (ASan) is a feature of gcc and clang: build *and link* with
 `-fsanitize=address -g`. The compiler inserts a check before every memory access, and the
 runtime replaces `malloc` with one that
 
 - surrounds every block with **redzones**, bytes no valid access may touch;
-- keeps **shadow memory**, one byte describing every 8 bytes of the address space, recording
-  what is currently addressable;
-- puts freed blocks in a **quarantine** instead of reusing them at once, so a dangling pointer
-  keeps pointing at memory marked "freed";
+- keeps **shadow memory**, one byte per 8 bytes of address space, recording what is
+  addressable;
+- holds freed blocks in a **quarantine** instead of reusing them at once, so a dangling
+  pointer keeps pointing at memory marked "freed";
 - records a stack trace at every allocation and every free.
 
 Programs run roughly twice as slow: cheap enough to leave on for all tests. The reports below
@@ -569,10 +552,10 @@ allocated by thread T0 here:
 SUMMARY: AddressSanitizer: heap-buffer-overflow bugs/bug_heap_overflow.c:19 in duplicate
 ```
 
-Read every report the same way: the first line names the bug class; next comes the bad access
+Read every report the same way: the first line names the bug class; then comes the bad access
 (read or write, size, stack); the "is located" line places the address relative to a block;
 the last trace says where that block was allocated. Here: a 1-byte write, 0 bytes after an
-8-byte block allocated on line 14. That is the missing terminator.
+8-byte block allocated on line 14: the missing terminator.
 
 **Use after free** (`bugs/bug_use_after_free.c`: a pointer into a vector kept across a
 `realloc`):
@@ -593,8 +576,8 @@ previously allocated by thread T0 here:
 SUMMARY: AddressSanitizer: heap-use-after-free bugs/bug_use_after_free.c:45 in main
 ```
 
-Three traces now: the access, who freed the block, and who allocated it. "Freed by … in
-realloc" identifies the stale-alias trap of section 2.3 directly.
+Three traces now: the access, who freed the block, who allocated it. "Freed by … in realloc"
+identifies the stale-alias trap of section 2.3 directly.
 
 **Double free** (`bugs/bug_double_free.c`: a struct member whose ownership is undocumented, so
 both the sender and `main` free it):
@@ -643,16 +626,16 @@ Direct leak of 15 byte(s) in 2 object(s) allocated from:
 SUMMARY: AddressSanitizer: 15 byte(s) leaked in 2 allocation(s).
 ```
 
-It tells you where the leaked blocks were *allocated*, never where they should have been
-freed. That part is your reasoning about ownership.
+It says where the leaked blocks were *allocated*, never where they should have been freed:
+that part is your reasoning about ownership.
 
-**Uninitialised read** (`bugs/bug_uninit_read.c`): ASan does **not** detect this class. The
-address is valid; only the value is garbage. The ASan build of the demo printed
-`valid sample: 42` and exited with status 0, while the plain build printed `sample rejected`:
-one source, two behaviours, no diagnostic. The tools for this class are Valgrind (below) and
-clang's MemorySanitizer (`-fsanitize=memory`, Linux only; not run for this chapter because
-its runtime is not installed on the test machine). The compiler sometimes helps: gcc 13 at
-`-O1` rejects this file with `-Wmaybe-uninitialized`, but at `-O0` it sees nothing.
+**Uninitialised read** (`bugs/bug_uninit_read.c`): ASan does **not** detect this class: the
+address is valid, only the value is garbage. The ASan build of the demo printed
+`valid sample: 42` and the plain build `sample rejected`, both with exit status 0: one source,
+two behaviours, no diagnostic. The tools for this class are Valgrind (below) and clang's
+MemorySanitizer (`-fsanitize=memory`, Linux only; not run for this chapter, its runtime is
+not installed on the test machine). gcc 13 at `-O1` rejects this file with
+`-Wmaybe-uninitialized`; at `-O0` it sees nothing.
 
 ### 5.2 Valgrind
 
@@ -678,15 +661,14 @@ and of `valgrind --leak-check=full` on the leak demo:
 ```
 
 Valgrind does not run on Apple Silicon macOS, and LeakSanitizer is not available with Apple's
-clang there. Treat both as **investigation tools** on Linux (your server or VM), not as the
-thing that makes your test suite pass or fail.
+clang there. Treat both as **investigation tools** on Linux, not as what makes a test suite
+pass or fail.
 
 ### 5.3 Counting allocations in tests
 
-The portable way to make "no leaks" a test assertion needs no tool at all: route allocation
-through wrappers that count. [`examples/cnt_alloc.c`](examples/cnt_alloc.c) wraps the four
-functions, keeps a counter of live blocks, and can be told to fail the *n*-th request. With
-that, two properties become ordinary assertions:
+The portable way to make "no leaks" a test assertion needs no tool: route allocation through
+wrappers that count. [`examples/cnt_alloc.c`](examples/cnt_alloc.c) wraps the four functions,
+counts live blocks, and can be told to fail the *n*-th request:
 
 ```c
 /* examples/test_image.c (excerpt; comments abridged) */
@@ -701,24 +683,24 @@ for (long nth = 0; nth < allocations; nth++) {
 ```
 
 This loop fails each of the function's three allocations in turn and proves that every
-failure path reports the error and frees what it had. Failure paths are precisely the code
-that never runs in normal testing. Requesting an absurd size is no substitute: while writing
-this chapter, clang 18 at `-O1` removed an unused `calloc`/`free` pair altogether and
-reported a request for `SIZE_MAX/2` elements as non-NULL, and ASan aborted the same request
-instead of returning `NULL`.
+failure path reports the error and frees what it had: exactly the code that never runs in
+normal testing. Requesting an absurd size is no substitute: while writing this chapter,
+clang 18 at `-O1` removed an unused `calloc`/`free` pair and reported a request for
+`SIZE_MAX/2` elements as non-NULL, and ASan aborted the same request instead of returning
+`NULL`.
 
-The seam here is a set of wrapper functions. Alternatives are passing an allocator (a struct
-of function pointers) into the module, or link-time interposition such as GNU ld's
-`--wrap=malloc`, which the macOS linker does not offer.
+The seam here is a set of wrapper functions; the alternatives are passing an allocator (a
+struct of function pointers) into the module, or GNU ld's `--wrap=malloc`, which the macOS
+linker does not offer.
 
 ## 6. Alternatives to the general heap
 
 The general heap is hard because it promises everything: any size, any order of release. Each
-alternative gives up one of those freedoms and gets determinism in return.
+alternative gives up one freedom and gets determinism in return.
 
-**Arena (bump) allocator.** Keep one pointer into a buffer; to allocate, round it up to the
-required alignment, remember it, and advance it by the size. There is no per-object `free`:
-everything is released at once by resetting the pointer.
+**Arena (bump) allocator.** Keep one offset into a buffer; to allocate, round it up to the
+required alignment and advance it by the size. There is no per-object `free`: everything is
+released at once by resetting the offset.
 
 ```c
 /* examples/arena.c (excerpt from arena_alloc; comments abridged) */
@@ -733,13 +715,12 @@ arena->used += pad + size;
 ```
 
 Allocation is a handful of instructions with no search and no headers, and with no holes
-there is nothing to fragment. It fits any workload with a clear phase: parse a configuration
-at boot, build one response, process one frame, then discard the lot.
+there is nothing to fragment. It fits any workload with a clear phase: build one response,
+process one frame, then discard the lot.
 
 **Scratch (stack-like) allocator.** The same arena plus `mark`/`release`: save the position,
-allocate temporaries, restore the position. It replaces the "malloc three temporaries and
-free them before returning" pattern. `make run-arena` shows three work items reusing the same
-bytes:
+allocate temporaries, restore the position. `make run-arena` shows three work items reusing
+the same bytes:
 
 ```text
 line 0: 3 fields, first "temp" at offset 0, arena used 24
@@ -764,21 +745,21 @@ whose links live inside the free blocks:
   block 0      block 1      block 2      block 3      block 4
 ```
 
-Allocation pops the head; release pushes the block back. Both are $O(1)$ with no loop.
-Because every block is interchangeable, **external fragmentation cannot occur**: if any block
-is free, the next request succeeds. The cost is internal fragmentation (a 20-byte object in a
-32-byte block wastes 12) and a fixed capacity you must size. If items arrive in bursts at rate
+Allocation pops the head; release pushes the block back: both $O(1)$, no loop. Because every
+block is interchangeable, **external fragmentation cannot occur**: if any block is free, the
+next request succeeds. The costs are internal fragmentation (a 20-byte object in a 32-byte
+block wastes 12) and a fixed capacity you must size. If items arrive in a burst at rate
 $r_{in}$ for a time $t_b$ while being consumed at rate $r_{out}$, the pool needs at least
 
 $$N = \lceil (r_{in} - r_{out})\, t_b \rceil$$
 
-blocks: 500 messages per second for 20 ms against a consumer that handles 100 per second
-gives $(500 - 100) \times 0.02 = 8$ blocks, to which you add a margin and then *measure* the
-low-water mark in the running system. Building this allocator is the lab.
+blocks: 500 messages per second for 20 ms against a consumer handling 100 per second gives
+$(500 - 100) \times 0.02 = 8$. Add a margin, then *measure* the low-water mark in the running
+system. Building this allocator is the lab.
 
-**Slab allocator.** A set of pools, one per object *type*, that keeps freed objects in their
-constructed state so the next allocation skips initialisation. Bonwick introduced it for the
-SunOS kernel; the Linux kernel allocates its own structures this way (`kmem_cache_alloc`).
+**Slab allocator.** A set of pools, one per object *type*, that keeps freed objects
+constructed so the next allocation skips initialisation. Bonwick introduced it for the SunOS
+kernel; the Linux kernel allocates its own structures this way (`kmem_cache_alloc`).
 
 | Allocator | Sizes | Individual free | Allocation time | External fragmentation | Main cost |
 |---|---|---|---|---|---|
@@ -786,7 +767,6 @@ SunOS kernel; the Linux kernel allocates its own structures this way (`kmem_cach
 | Arena | any | no (reset all) | constant | none | lifetimes must end together |
 | Scratch | any | LIFO only | constant | none | strict nesting |
 | Fixed pool | one | yes | constant | none | wasted bytes per block; fixed count |
-| Slab | one per cache | yes | constant | none within a cache | memory tied up per type |
 | Static object | fixed at build | never | zero | none | no flexibility at all |
 
 ## 7. Dynamic memory in firmware
@@ -819,27 +799,27 @@ probe would fail because the largest hole is 3,856 bytes. All 557 failed allocat
 while the total free space was sufficient (the `(frag)` column). Whether a request succeeds
 depends on the interleaving of everything before it, which you cannot test exhaustively.
 
-**Non-deterministic timing.** The time of one `malloc` depends on the length and order of the
-free lists at that instant. A control loop with a 1 ms deadline cannot contain an operation
-whose worst case is unknown. Allocators with a constant bound exist (TLSF) but must be chosen
-deliberately; the default `malloc` of your C library is not one of them.
+**Non-deterministic timing.** The time of one `malloc` depends on the state of the free lists
+at that instant. A control loop with a 1 ms deadline cannot contain an operation whose worst
+case is unknown. Allocators with a constant bound exist (TLSF) but must be chosen
+deliberately; your C library's default `malloc` is not one.
 
 **Failure handling.** If `malloc` returns `NULL` in the middle of a motor-control update there
 is nobody to report it to and no good recovery. Every allocation site is a failure path that
 must be designed and tested.
 
-Two more hazards: the C library's `malloc` is generally **not safe to call from an interrupt
-handler** (the handler may have interrupted `malloc` itself with the free list half-updated),
-and under an RTOS it is thread-safe only if the port supplies locking (newlib calls
-`__malloc_lock`/`__malloc_unlock`, which do nothing by default).
+Also: the C library's `malloc` is **not safe to call from an interrupt handler** (the handler
+may have interrupted `malloc` itself with the free list half-updated), and under an RTOS it is
+thread-safe only if the port supplies locking (newlib's `__malloc_lock`/`__malloc_unlock` do
+nothing by default).
 
-Hence the rules found in every serious coding standard. MISRA C:2012 Directive 4.12 says
-dynamic memory allocation shall not be used, and Rule 21.3 bans the `<stdlib.h>` allocation
-functions. NASA/JPL's "Power of Ten" rule 3 is the pragmatic version that most firmware teams
-adopt: **do not allocate after initialisation.** Allocate everything you need once at
-start-up (where a failure is immediate, reproducible and safe), never free, and the heap can
-neither fragment nor fail later. An arena that is never reset implements that policy exactly;
-so does FreeRTOS's `heap_1`.
+Hence the rules in safety-oriented coding standards. MISRA C:2012 Directive 4.12 says dynamic
+memory allocation shall not be used, and Rule 21.3 bans the `<stdlib.h>` allocation functions.
+NASA/JPL's "Power of Ten" rule 3 is the pragmatic version most firmware teams adopt: **do not
+allocate after initialisation.** Allocate everything once at start-up, where a failure is
+immediate, reproducible and safe; never free; and the heap can neither fragment nor fail
+later. An arena that is never reset implements that policy exactly; so does FreeRTOS's
+`heap_1`.
 
 ```mermaid
 flowchart TD
@@ -856,10 +836,10 @@ flowchart TD
 
 ### 7.2 Where the heap lives on a microcontroller
 
-A microcontroller has no kernel and no `brk`. When you link against newlib (the C library
-shipped with `arm-none-eabi-gcc`), its `malloc` obtains memory by calling a function **you**
-provide: `_sbrk(increment)`, which must return the old end of the heap and move it up by
-`increment` bytes. The conventional layout of RAM is:
+A microcontroller has no kernel and no `brk`. newlib, the C library shipped with
+`arm-none-eabi-gcc`, has its `malloc` obtain memory by calling a function **you** provide:
+`_sbrk(increment)`, which returns the old end of the heap and moves it up by `increment`
+bytes. The conventional layout of RAM is:
 
 ```text
  0x20010000  _estack  +---------------------------+  initial stack pointer
@@ -892,10 +872,10 @@ heap_break = previous + increment;
 return previous;
 ```
 
-`_end` and `_stack_limit` are not variables but symbols defined by the linker script; only
-their addresses mean anything (chapter 3.07). `examples/mcu/` is a complete bare-metal program
-for QEMU's `lm3s6965evb` machine (Cortex-M3, 64 KiB of RAM) that calls `malloc(4096)` until it
-fails. Real output of `make mcu`, first with the check:
+`_end` and `_stack_limit` are symbols defined by the linker script; only their addresses mean
+anything (chapter 3.07). `examples/mcu/` is a complete bare-metal program for QEMU's
+`lm3s6965evb` machine (Cortex-M3, 64 KiB of RAM) that calls `malloc(4096)` until it fails.
+Real output of `make mcu`, first with the check:
 
 ```text
 _end          heap starts here       = 0x20000060
@@ -912,11 +892,10 @@ malloc(4096) #16 -> NULL        heap break stays at 0x2000F0D8
 malloc reported failure: the firmware can handle it.
 ```
 
-(Rows 3–14 are omitted here; QEMU also prints one line of its own, `Timer with period zero,
-disabling`, from its model of the board.) Consecutive results are `0x1008` = 4,104 bytes
-apart: 4,096 bytes of payload plus newlib-nano's 8 bytes of header and alignment per block.
-The sixteenth request would move the break to `0x200100E0`, past `_stack_limit`, so `_sbrk`
-refuses and `malloc` returns `NULL`.
+(Rows 3–14 omitted; QEMU also prints a line of its own, `Timer with period zero, disabling`.)
+Consecutive results are `0x1008` = 4,104 bytes apart: 4,096 of payload plus newlib-nano's 8
+bytes of header and alignment. The sixteenth request would move the break past
+`_stack_limit`, so `_sbrk` refuses and `malloc` returns `NULL`.
 
 Built with the naive `_sbrk` that many tutorials show, the one that never refuses
 (`-DUNCHECKED_SBRK`), the same program ends differently:
@@ -930,16 +909,14 @@ but that block and the live stack are now the same bytes.
 ```
 
 `malloc` reported success for a block that overlaps the stack and extends beyond the end of
-RAM. On real hardware nothing would announce this: writing the block overwrites return
-addresses, a deep call chain overwrites the block, and the device fails somewhere unrelated.
-The collision also happens from the other side: a stack that grows deeper than expected
-(recursion, a large local array, nested interrupts) runs down into the heap with no call to
-`_sbrk` involved, so the check is necessary but not sufficient.
+RAM. On real hardware nothing announces this: writing the block overwrites return addresses,
+and the device fails somewhere unrelated. The collision also happens from the other side: a
+stack that grows too deep (recursion, a large local array, nested interrupts) runs down into
+the heap with no call to `_sbrk`, so the check is necessary but not sufficient.
 
-Practical rules: read the `_sbrk` your project links (vendor templates differ; ST's generated
-`sysmem.c` checks against `_estack` minus a `_Min_Stack_Size` linker symbol); read the linker
-map to see whether `malloc` is linked at all (`printf` can pull it in); under an RTOS prefer
-the kernel's own allocator.
+So: read the `_sbrk` your project links (vendor templates differ; ST's generated `sysmem.c`
+checks against `_estack` minus a `_Min_Stack_Size` linker symbol), and read the linker map to
+see whether `malloc` is linked at all (`printf` can pull it in).
 
 ## Worked example
 
@@ -948,7 +925,7 @@ happen, as numbers, in an allocator small enough to read completely.
 
 The allocator is [`examples/ffalloc.c`](examples/ffalloc.c) (interface in
 [`ffalloc.h`](examples/ffalloc.h)): first fit, address-ordered free list, splitting, immediate
-coalescing, over a buffer the caller supplies. The driver
+coalescing, over a caller-supplied buffer. The driver
 [`examples/03_ffalloc_demo.c`](examples/03_ffalloc_demo.c) gives it a 512-byte static array
 and prints the block map after each step.
 
@@ -1019,23 +996,23 @@ header = 16 bytes per block
     free 512 bytes in 1 block(s); largest request that fits: 496; check: ok
 ```
 
-Reading it (the numbers are for a 64-bit host, where the header and the alignment are both 16
-bytes; on a 32-bit target they are 8 and every size changes):
+Reading it (numbers for a 64-bit host, where header and alignment are both 16 bytes; on a
+32-bit target both are 8):
 
-- **Step 2, sizes.** A request for 24 bytes becomes a 48-byte block: 24 rounded up to 32, plus
-  the 16-byte header. 100 becomes 112 + 16 = 128. The four requests total 208 bytes of payload
-  and consume 304 bytes of heap.
-- **Step 4, placement.** A 120-byte request needs a 144-byte block. The hole at offset 48 is
-  128 bytes, so first fit moves on to the 208-byte tail and splits it.
-- **Step 5, external fragmentation.** 150 bytes needs a 176-byte block. The heap has 192 free
-  bytes, in pieces of 128 and 64: $F = 1 - 128/192 = 0.33$ and the request fails.
+- **Step 2, sizes.** A 24-byte request becomes a 48-byte block: 24 rounded up to 32, plus the
+  16-byte header. 100 becomes 112 + 16 = 128. Four requests totalling 208 bytes of payload
+  consume 304 bytes of heap.
+- **Step 4, placement.** 120 bytes needs a 144-byte block. The hole at offset 48 is 128
+  bytes, so first fit moves on to the 208-byte tail and splits it.
+- **Step 5, external fragmentation.** 150 bytes needs a 176-byte block. The 192 free bytes
+  are in pieces of 128 and 64: $F = 1 - 128/192 = 0.33$, and the request fails.
 - **Step 6, coalescing.** Freeing `c` (offset 176) finds a free neighbour ending exactly at
   176, and the two become one 176-byte block. Fragmentation is about *which* blocks are free,
   not how many bytes.
 - **Step 7.** The request that failed in step 5 now succeeds as an exact fit.
 - **Step 8, internal fragmentation.** One byte costs 32.
-- **Step 9.** The second `ff_free(a)` finds the used flag already clear and refuses. Standard
-  `free` gives no such answer; it cannot return one.
+- **Step 9.** The second `ff_free(a)` finds the used flag already clear and refuses; standard
+  `free` has no way to say so.
 
 The unit tests in [`examples/test_ffalloc.c`](examples/test_ffalloc.c) call `ff_check()`, which
 walks the whole heap and verifies every structural invariant, after every operation of a
@@ -1055,10 +1032,9 @@ $ make test
 6 tests, 47 checks, 0 failed checks, 0 failed tests
 ```
 
-(Per-test `[   ok   ]` lines are replaced by `...` here.) The same tests pass with
-`make SAN=1 test` and with `make CC=clang test`. To check that the tests mean something, the
-backward-coalescing branch was disabled once: four tests failed; with the double-free check
-removed, one failed.
+(Per-test lines are replaced by `...`.) The same tests pass with `make SAN=1 test` and
+`make CC=clang test`. With the backward-coalescing branch disabled four tests failed; with
+the double-free check removed, one.
 
 ## Common mistakes
 
@@ -1076,118 +1052,92 @@ removed, one failed.
    that can grow the container. *Catch it earlier:* run the tests under ASan, whose allocator
    always moves on `realloc`.
 
-3. **`malloc(sizeof(p))`, or `sizeof` of the wrong type.**
-   *Symptom:* heap corruption that appears only when the struct grows past the size of a
-   pointer. *Cause:* `sizeof(p)` is the size of the pointer, not of what it points to. *Fix:*
-   `malloc(n * sizeof *p)`. *Catch it earlier:* ASan reports the first out-of-bounds write.
-
-4. **Forgetting the terminator: `malloc(strlen(s))`.**
+3. **Forgetting the terminator: `malloc(strlen(s))`.**
    *Symptom:* usually none; later, an abort inside an unrelated `free`. *Cause:* a string
    needs `strlen(s) + 1` bytes; the NUL lands in padding or in the next block's header.
    *Fix:* `+ 1`. *Catch it earlier:* ASan (`heap-buffer-overflow … 0 bytes after`); the plain
    build of `bug_heap_overflow.c` ran clean.
 
-5. **Unchecked `count * size`.**
-   *Symptom:* a crash or an exploitable overwrite on a large or hostile input. *Cause:* the
-   multiplication wraps and `malloc` returns a block far smaller than the code assumes.
-   *Fix:* `calloc(count, size)`, or test `count > SIZE_MAX / size` first. *Catch it earlier:*
-   a unit test with `count = SIZE_MAX / size + 1`; treat every size from outside the program
-   as hostile.
-
-6. **Assuming fresh memory is zero.**
+4. **Assuming fresh memory is zero.**
    *Symptom:* works in short tests; fails after the program has run for a while. *Cause:*
    pages newly obtained from the OS are zero, so early allocations happen to be zero-filled;
    recycled blocks are not. *Fix:* `calloc`, or initialise every field. *Catch it earlier:*
    Valgrind or MemorySanitizer; a debug allocator that fills new blocks with a non-zero
    pattern (exercise 11).
 
-7. **Unwritten ownership.**
+5. **Unwritten ownership.**
    *Symptom:* a leak if both sides assume the other frees; a double free if both free.
    *Cause:* a pointer crossed an API boundary with no statement of who owns it. *Fix:* state
    ownership in the header comment of every function and struct member that holds a heap
    pointer; pair every `_create` with a `_destroy`. *Catch it earlier:* ask "who frees this?"
-   of every returned pointer in review; count allocations in every test.
+   in review; count allocations in every test.
 
-8. **A `_sbrk` that never says no.**
+6. **A `_sbrk` that never says no.**
    *Symptom:* random hard faults after the device has run for a while; behaviour changes when
    unrelated code changes stack depth. *Cause:* the heap grew into the stack (section 7.2).
    *Fix:* check against a stack limit in `_sbrk`; size heap and stack explicitly in the linker
-   script. *Catch it earlier:* read your project's `_sbrk`; log the heap high-water mark; fill
-   the stack with a known pattern at start-up and measure how much survives.
+   script. *Catch it earlier:* read your project's `_sbrk`; fill the stack with a known
+   pattern at start-up and measure how much survives.
 
 ## In industry
 
-- **General-purpose allocators.** glibc's allocator (ptmalloc2), jemalloc, tcmalloc and musl's
-  mallocng are segregated-fit designs, most with per-thread caches. They share the properties
-  in section 3 and differ in overhead, fragmentation and scaling across threads.
-- **Kernels** do not use one heap. Linux has the slab layer (`kmem_cache_alloc`, with
-  `kmalloc` on top) and `mempool` for allocations that must not fail; kernel code uses the
-  goto-cleanup style throughout.
-- **RTOSes.** FreeRTOS ships five heap implementations and you pick one at build time:
-  `heap_1` (allocate only, never free), `heap_2` (legacy best fit without coalescing),
-  `heap_3` (wraps the C library's `malloc`), `heap_4` (first fit with coalescing, the design
-  of this chapter's worked example) and `heap_5` (`heap_4` across several memory regions). It
-  can also run with fully static allocation (`configSUPPORT_STATIC_ALLOCATION`,
-  `xTaskCreateStatic`). Zephyr provides `k_mem_slab` for fixed-size blocks and `k_heap` for
-  variable sizes.
-- **ESP-IDF** (your ESP32 boards) has a capability-aware heap (`heap_caps_malloc`) built on
-  TLSF and exposes the numbers of section 3.5 at run time: `heap_caps_get_free_size`,
-  `heap_caps_get_largest_free_block`, `heap_caps_get_minimum_free_size`.
-- **Network stacks and servers.** lwIP takes its protocol control blocks and packet buffers
-  from fixed pools (`memp`); nginx and the Apache Portable Runtime allocate everything
-  belonging to one request from a per-request pool and release it in one operation.
+- **RTOSes.** FreeRTOS ships five heap implementations, chosen at build time: `heap_1`
+  (allocate only, never free), `heap_2` (legacy best fit without coalescing), `heap_3` (wraps
+  the C library's `malloc`), `heap_4` (first fit with coalescing, the design of this chapter's
+  worked example) and `heap_5` (`heap_4` across several memory regions). It can also run with
+  fully static allocation (`xTaskCreateStatic`). Zephyr provides `k_mem_slab` for fixed-size
+  blocks and `k_heap` for variable sizes.
+- **ESP-IDF** (your ESP32 boards) has a heap built on TLSF (`heap_caps_malloc`) and exposes
+  the numbers of section 3.5 at run time: `heap_caps_get_free_size` and
+  `heap_caps_get_largest_free_block`.
+- **Network stacks and servers.** lwIP takes its control blocks and packet buffers from fixed
+  pools (`memp`); nginx allocates everything belonging to one request from a per-request pool
+  and releases it in one operation.
 - **Standards.** MISRA C:2012 (Dir 4.12, Rule 21.3) and the JPL "Power of Ten" rules are the
-  usual source of a project's allocation policy. Expect an embedded interviewer to ask whether
-  and why your firmware uses `malloc`.
+  usual source of a project's allocation policy.
 - **Tools professionals run.** ASan and UBSan on every CI test run; Valgrind for uninitialised
-  reads and for binaries that cannot be rebuilt; Valgrind's Massif or `heaptrack` to see
-  *where memory goes*; `cppcheck` and `clang-tidy` for static leak detection; on firmware, the
-  linker map and `arm-none-eabi-nm` to prove what is and is not linked.
+  reads and binaries that cannot be rebuilt; Massif or `heaptrack` to see *where memory goes*;
+  `cppcheck` and `clang-tidy` for static leak detection; on firmware, the linker map and
+  `arm-none-eabi-nm` to prove what is linked.
 
 ## Reading the documentation
 
 - **The C standard, section 7.22.3 "Memory management functions"** (C11; the free working
-  draft is WG14 document N1570). It is two pages. The opening paragraph defines alignment and
-  zero-size behaviour for all the functions at once; subsections 7.22.3.1–7.22.3.5
-  (`aligned_alloc`, `calloc`, `free`, `malloc`, `realloc`) each have a "Description" and a
-  "Returns" paragraph. Read `realloc` and `free` word for word once. `max_align_t` is in
-  section 7.19 (`<stddef.h>`); the rule that a pointer becomes indeterminate when its object's
-  lifetime ends is in section 6.2.4.
+  draft is WG14 document N1570). Two pages: the opening paragraph defines alignment and
+  zero-size behaviour for all the functions; subsections 7.22.3.1–7.22.3.5 (`aligned_alloc`,
+  `calloc`, `free`, `malloc`, `realloc`) each have a "Description" and a "Returns" paragraph.
+  Read `realloc` and `free` word for word once. `max_align_t` is in section 7.19; the rule
+  that a pointer becomes indeterminate when its object's lifetime ends is in section 6.2.4.
 - **cppreference, "Dynamic memory management" (C section).** The fastest lookup; each page
-  notes what changed in C11, C17 and C23, including the `realloc(p, 0)` history.
+  notes what changed in C11, C17 and C23.
 - **`malloc(3)` in the Linux man-pages.** DESCRIPTION has the contracts, RETURN VALUE and
-  ERRORS the failure reporting, and NOTES explains overcommit, the `mmap` threshold and thread
-  arenas. `mallopt(3)` documents `M_MMAP_THRESHOLD` and `M_TRIM_THRESHOLD`; `brk(2)` and
-  `mmap(2)` the system calls underneath. The number in parentheses is the manual section:
-  2 is system calls, 3 is library functions.
-- **newlib documentation, chapter "System Calls".** It lists the stub functions a bare-metal
-  port must provide and gives a minimal `sbrk`. Then open your own project's implementation
-  (often `syscalls.c` or `sysmem.c`) and its linker script and find three symbols: heap start,
-  stack top, and the limit between them.
-- **Your linker map file** (`-Wl,-Map=out.map`). Search it for `malloc` to see whether the
-  allocator is linked and which object pulled it in, and for `_end` or `end` to see where the
-  heap starts.
-- **FreeRTOS documentation, "Memory Management".** One page describing `heap_1` to `heap_5`,
-  when to choose each, and the configuration constants.
-- **Clang's AddressSanitizer page and the Valgrind Quick Start.** Both are short. The ASan
-  page lists what is detected and the run-time options (`ASAN_OPTIONS`); the Memcheck manual
-  explains every message Valgrind can print.
+  ERRORS the failure reporting, and NOTES explains overcommit and the `mmap` threshold.
+  `mallopt(3)` documents `M_MMAP_THRESHOLD` and `M_TRIM_THRESHOLD`; `brk(2)` and `mmap(2)`
+  the system calls underneath (section 2 of the manual is system calls, 3 library functions).
+- **newlib documentation, chapter "System Calls".** It lists the stubs a bare-metal port must
+  provide and gives a minimal `sbrk`. Then open your own project's version (often
+  `syscalls.c` or `sysmem.c`) and its linker script and find three symbols: heap start, stack
+  top, and the limit between them.
+- **Your linker map file** (`-Wl,-Map=out.map`). Search it for `malloc` (is the allocator
+  linked, and which object pulled it in?) and for `_end` or `end` (where the heap starts).
+- **FreeRTOS documentation, "Memory Management".** One page on `heap_1` to `heap_5`.
+- **Clang's AddressSanitizer page and the Valgrind Quick Start.** Both are short; the
+  Memcheck manual explains every message Valgrind can print.
 
 ## Practical lab
 
 In [the lab](lab.md) you implement a fixed-block memory pool whose free list is threaded
-through the blocks themselves: `pool_init`, `pool_alloc`, `pool_free` with rejection of
-foreign, misaligned and already-free pointers, and a low-water mark. The skeleton in `lab/`
-builds and fails 14 of 16 tests; the tests, a sanitizer build and a check that your object
-file does not reference `malloc` tell you when you are done. Allow one to three hours.
+through the blocks themselves, with rejection of foreign, misaligned and already-free
+pointers and a low-water mark. The skeleton in `lab/` builds and fails 14 of 16 tests; the
+tests, a sanitizer build and a check that your object file does not reference `malloc` tell
+you when you are done. Allow one to three hours.
 
 ## Exercises
 
-[exercises.md](exercises.md) has eleven exercises, from classifying the behaviour of one-line
-snippets, through tracing a first-fit heap by hand and reading a sanitizer report, to
-implementing `realloc` for the worked-example allocator and writing a small debugging
-allocator. Worked solutions are kept separately in `solutions/` — attempt each exercise
-before opening them.
+[exercises.md](exercises.md) has eleven exercises, from classifying one-line snippets,
+through tracing a first-fit heap by hand and reading a sanitizer report, to implementing
+`realloc` for the worked-example allocator and writing a debugging allocator. Worked solutions
+are kept separately in `solutions/`; attempt each exercise before opening them.
 
 ## Knowledge check
 
@@ -1200,38 +1150,33 @@ Model answers, key points and follow-ups are in [interview.yaml](interview.yaml)
 
 1. What is wrong with `p = realloc(p, n);`, and how do you write it correctly?
 2. What happens inside `malloc` and `free`? How does `free` know the size?
-3. Internal versus external fragmentation: what is the difference, and can a C allocator
-   eliminate the external kind?
+3. Internal versus external fragmentation: can a C allocator eliminate the external kind?
 4. Why do many embedded projects forbid `malloc`, and what do they use instead?
 5. Implement `aligned_malloc(alignment, size)` and `aligned_free` using only `malloc`/`free`.
 6. Design a fixed-size block pool. How would you make it usable from an interrupt handler?
-7. On a bare-metal Cortex-M with newlib, where is the heap, and what happens when it meets the
-   stack?
-8. A long-running service's memory use keeps growing. How do you find out whether it is a leak
-   and where it is?
+7. On a bare-metal Cortex-M with newlib, where is the heap, and what if it meets the stack?
+8. A long-running service's memory use keeps growing. Is it a leak, and where?
 
 ## Summary
 
 - `malloc` returns uninitialised, maximally aligned memory or `NULL`; `calloc` zeroes and
-  checks the size multiplication; `realloc` either succeeds and invalidates every old pointer
-  or fails and leaves the old block alive; `free` accepts `NULL`, and otherwise the exact
-  pointer, exactly once.
-- Never write `p = realloc(p, n)`; never trust `count * size` unchecked; never rely on
-  `malloc(0)` or on fresh memory being zero.
+  checks the multiplication; `realloc` either succeeds and invalidates every old pointer or
+  fails and leaves the old block alive; `free` takes `NULL` or the exact pointer, once.
+- Never write `p = realloc(p, n)`, trust an unchecked `count * size`, or rely on fresh memory
+  being zero.
 - An allocator keeps a header in front of every block and a list of free blocks; it splits on
   allocation and coalesces on free. Per-block overhead, the damage done by a one-byte
   overflow, and the exact-pointer rule all follow from that layout.
 - Internal fragmentation is waste inside blocks; external fragmentation is free memory in
-  pieces too small to use. A non-moving allocator cannot prevent the second.
-- `free` returns memory to the allocator, rarely to the operating system.
+  pieces too small to use, and a non-moving allocator cannot prevent it.
 - Every block has one owner. Write ownership into the API, pair every create with a destroy,
   and give each function one cleanup path.
 - Four of six deliberately broken programs ran "correctly" without tools. Test under
   AddressSanitizer, use Valgrind for uninitialised reads, and count allocations with fault
-  injection so leak and failure-path checks work on every platform.
-- Arenas, scratch allocators and fixed-block pools trade flexibility for constant-time
-  operations and no external fragmentation. The standard firmware policy: static where
-  possible, allocate at initialisation only, pools for run-time objects.
+  injection.
+- Arenas and fixed-block pools give constant-time operations and no external fragmentation.
+  Firmware policy: static where possible, allocate at initialisation only, pools for run-time
+  objects.
 - On a microcontroller the heap grows up from `_end` under the control of `_sbrk`, towards a
   stack growing down, with no hardware between them.
 
@@ -1242,33 +1187,26 @@ Model answers, key points and follow-ups are in [interview.yaml](interview.yaml)
 - cppreference, "Dynamic memory management" (C): <https://en.cppreference.com/w/c/memory>.
 - Linux man-pages: `malloc(3)` <https://man7.org/linux/man-pages/man3/malloc.3.html>,
   `mallopt(3)` <https://man7.org/linux/man-pages/man3/mallopt.3.html>,
-  `malloc_trim(3)` <https://man7.org/linux/man-pages/man3/malloc_trim.3.html>,
-  `posix_memalign(3)` <https://man7.org/linux/man-pages/man3/posix_memalign.3.html>,
   `brk(2)` <https://man7.org/linux/man-pages/man2/brk.2.html>,
   `mmap(2)` <https://man7.org/linux/man-pages/man2/mmap.2.html>.
 - Kernighan & Ritchie, *The C Programming Language*, 2nd ed., section 8.7 "Example — A Storage
-  Allocator" (the ancestor of this chapter's worked example) and section 5.4.
+  Allocator" (the ancestor of this chapter's worked example).
 - Bryant & O'Hallaron, *Computer Systems: A Programmer's Perspective*, 3rd ed., chapter 9,
   sections 9.9 "Dynamic Memory Allocation" and 9.11 "Common Memory-Related Bugs in C Programs".
-- Arpaci-Dusseau, *Operating Systems: Three Easy Pieces*, chapters "Interlude: Memory API"
+- Arpaci-Dusseau, *Operating Systems: Three Easy Pieces*, "Interlude: Memory API"
   <https://pages.cs.wisc.edu/~remzi/OSTEP/vm-api.pdf> and "Free-Space Management"
   <https://pages.cs.wisc.edu/~remzi/OSTEP/vm-freespace.pdf>.
 - Kerrisk, *The Linux Programming Interface*, chapter 7 "Memory Allocation".
-- Wilson, Johnstone, Neely, Boles, "Dynamic Storage Allocation: A Survey and Critical Review",
-  International Workshop on Memory Management, 1995.
 - Bonwick, "The Slab Allocator: An Object-Caching Kernel Memory Allocator", USENIX Summer
-  1994 Technical Conference.
+  1994.
 - Masmano, Ripoll, Crespo, Real, "TLSF: A New Dynamic Memory Allocator for Real-Time Systems",
-  Euromicro Conference on Real-Time Systems, 2004.
+  2004.
 - Holzmann, "The Power of Ten — Rules for Developing Safety-Critical Code", IEEE Computer,
-  June 2006.
+  2006.
 - MISRA C:2012, *Guidelines for the use of the C language in critical systems*, Directive 4.12
   and Rule 21.3 (commercial document; cited by title).
 - Clang documentation: AddressSanitizer <https://clang.llvm.org/docs/AddressSanitizer.html>,
-  LeakSanitizer <https://clang.llvm.org/docs/LeakSanitizer.html>, MemorySanitizer
-  <https://clang.llvm.org/docs/MemorySanitizer.html>.
-- GCC manual, "Program Instrumentation Options":
-  <https://gcc.gnu.org/onlinedocs/gcc/Instrumentation-Options.html>.
+  MemorySanitizer <https://clang.llvm.org/docs/MemorySanitizer.html>.
 - Valgrind: Quick Start <https://valgrind.org/docs/manual/quick-start.html> and the Memcheck
   manual <https://valgrind.org/docs/manual/mc-manual.html>.
 - newlib, *The Red Hat newlib C Library* documentation, chapter "System Calls" (cited by
@@ -1277,12 +1215,9 @@ Model answers, key points and follow-ups are in [interview.yaml](interview.yaml)
   (cited by title).
 - ESP-IDF Programming Guide, "Heap Memory Allocation":
   <https://docs.espressif.com/projects/esp-idf/en/latest/esp32/api-reference/system/mem_alloc.html>.
-- Zephyr Project documentation, "Memory Slabs":
-  <https://docs.zephyrproject.org/latest/kernel/memory_management/slabs.html>.
 
-Measured facts in this chapter (glibc usable sizes, the `brk`/`mmap` split, tool and QEMU
-output, the cppcheck 2.13 message id) come from Linux x86-64 with glibc 2.39, gcc 13.3,
-Valgrind 3.22, arm-none-eabi-gcc 13.2 and QEMU 8.2: properties of those versions, not
-guarantees. The description of ST's generated `sysmem.c`, and the statements about FreeRTOS,
-Zephyr, ESP-IDF, lwIP and nginx internals, were not re-checked against their sources while
-writing (unverified).
+Measured facts in this chapter (glibc sizes, the `brk`/`mmap` split, tool and QEMU output,
+the cppcheck 2.13 message id) are properties of glibc 2.39, gcc 13.3, Valgrind 3.22,
+arm-none-eabi-gcc 13.2 and QEMU 8.2 on Linux x86-64, not guarantees. The statements about
+ST's `sysmem.c` and about FreeRTOS, Zephyr, ESP-IDF, lwIP and nginx internals were not
+re-checked against their sources (unverified).

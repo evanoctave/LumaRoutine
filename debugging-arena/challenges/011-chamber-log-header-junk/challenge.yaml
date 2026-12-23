@@ -1,0 +1,26 @@
+id: dbg-011-chamber-log-header-junk
+title: "The log header the analysis script cannot read"
+kind: debugging
+category: buffer-overflow
+difficulty: 1
+language: c
+estimated_minutes: 20
+tools: [gdb, od, "cat -v", "man 3 strncpy"]
+summary: "After a configuration rename, the CSV files of a chamber data logger start with a header line that contains non-ASCII bytes; the data rows are fine."
+commands:
+  build: "make"
+  run: "make run"
+  test: "make test"
+  clean: "make clean"
+files:
+  editable: [src/datalog.c, src/main.c]
+  readonly: [include/datalog.h, tests/test_datalog.c, Makefile]
+hints: hints.md
+solution_dir: solution
+verify:
+  broken_must_fail: true
+  solution_must_pass: true
+  timeout_seconds: 60
+requires: [cc, make]
+platforms: [linux, macos]
+skills: [tb-1-02-pointers-arrays-strings, tb-1-05-structs-unions-layout-endianness, tb-3-09-debugging-tools-and-methodology, tb-1-12-defensive-c-and-coding-standards]

@@ -1,0 +1,104 @@
+deck_id: tb-1-03-memory-model-stack-heap-static-cards
+source: tb-1-03-memory-model-stack-heap-static
+title: "The memory model: stack, heap and static storage"
+cards:
+  - id: c01
+    front: "Name the four storage durations in C11."
+    back: "Static, automatic, allocated, thread."
+    tags: [storage-duration]
+  - id: c02
+    front: "What does `static` change when applied to a file-scope variable?"
+    back: "Its linkage: external becomes internal (private to the translation unit). The storage duration was already static."
+    tags: [static, linkage]
+  - id: c03
+    front: "What does `static` change when applied to a local variable?"
+    back: "Its storage duration: automatic becomes static (one instance for the whole program). Scope and linkage (none) are unchanged."
+    tags: [static, storage-duration]
+  - id: c04
+    front: "Which section holds a static object with a non-zero initialiser, and what does it cost on an MCU?"
+    back: "`.data`: its size in flash (initial values) plus its size in RAM (the live copy)."
+    tags: [sections, data]
+  - id: c05
+    front: "Which section holds a static object with no initialiser, and what does it cost on an MCU?"
+    back: "`.bss`: RAM only. No bytes are stored in the image; startup code zero-fills it."
+    tags: [sections, bss]
+  - id: c06
+    front: "Where does `static const uint16_t table[64] = {...};` go on an MCU?"
+    back: "`.rodata`, which stays in flash and uses no RAM."
+    tags: [sections, rodata, const]
+  - id: c07
+    front: "In `size` output, what does the `text` column include besides machine code?"
+    back: "All read-only data: `.rodata` (constants and string literals)."
+    tags: [size, tools]
+  - id: c08
+    front: "Formulas: flash used and static RAM used, from the `size` columns."
+    back: "Flash = text + data. Static RAM = data + bss."
+    tags: [size, flash, ram]
+  - id: c09
+    front: "What are the VMA and the LMA of a section?"
+    back: "VMA: the address the bytes have while the program runs. LMA: the address at which they are stored in the loaded image. They differ for `.data` on an MCU (RAM versus flash)."
+    tags: [lma-vma, linker]
+  - id: c10
+    front: "Which two memory-preparation jobs must bare-metal startup code do before calling `main`?"
+    back: "Copy `.data` from its load address in flash to its run address in RAM, and zero `.bss`."
+    tags: [startup]
+  - id: c11
+    front: "What kind of expression must initialise a static-duration object in C?"
+    back: "A constant expression (computable at compile or link time); no code runs to initialise statics."
+    tags: [initialization]
+  - id: c12
+    front: "What is the initial value of an automatic variable with no initialiser?"
+    back: "Indeterminate: whatever bytes the previous user of that stack location left."
+    tags: [initialization, automatic]
+  - id: c13
+    front: "What happens to a pointer when the object it points to reaches the end of its lifetime?"
+    back: "Its value becomes indeterminate (a dangling pointer); using it is undefined behaviour, even though the bits and the bytes it addresses are unchanged for now."
+    tags: [lifetime, dangling-pointer]
+  - id: c14
+    front: "Why can a pointer to a returned function's local still appear to work?"
+    back: "Returning only moves the stack pointer; the old bytes stay until a later call's frame overwrites them."
+    tags: [lifetime, stack-frame]
+  - id: c15
+    front: "What does a stack frame typically contain?"
+    back: "The return address, saved callee-saved registers, local variables, alignment padding, and outgoing arguments that do not fit in registers."
+    tags: [stack-frame]
+  - id: c16
+    front: "Where does `bl` put the return address on Arm, and where does `call` put it on x86-64?"
+    back: "Arm: in the link register `lr`. x86-64: pushed onto the stack."
+    tags: [calling-convention]
+  - id: c17
+    front: "Required stack-pointer alignment at a function call: x86-64 System V, and 32-bit Arm AAPCS?"
+    back: "16 bytes on x86-64; 8 bytes at public interfaces on 32-bit Arm (4 at all times)."
+    tags: [alignment, calling-convention]
+  - id: c18
+    front: "Expression that rounds n up to a multiple of a, where a is a power of two."
+    back: "`(n + a - 1) & ~(a - 1)`"
+    tags: [alignment]
+  - id: c19
+    front: "What happens when the stack overflows on Linux?"
+    back: "The stack pointer reaches the unmapped guard below the stack; the access faults and the kernel delivers SIGSEGV (shell exit status 139)."
+    tags: [stack-overflow, linux]
+  - id: c20
+    front: "What happens when the stack overflows on a microcontroller with no MPU guard?"
+    back: "It silently overwrites whatever RAM lies below it (often `.bss` or the heap). No fault is raised at that moment."
+    tags: [stack-overflow, mcu]
+  - id: c21
+    front: "What does the gcc/clang option `-fstack-usage` produce?"
+    back: "A `.su` file per object file: one line per function with its frame size in bytes and a qualifier (`static`, `dynamic`, or `dynamic,bounded`)."
+    tags: [stack-usage, tools]
+  - id: c22
+    front: "How is a stack high-water mark measured by painting?"
+    back: "Fill the unused stack with a known pattern at startup; later scan up from the lowest address and count the words still holding the pattern. The rest was used at some point."
+    tags: [watermark]
+  - id: c23
+    front: "Why can a variable-length array not be made safe by checking for failure afterwards?"
+    back: "It has no failure path: the stack pointer is simply moved by the requested amount. The size must be checked before the declaration."
+    tags: [vla]
+  - id: c24
+    front: "In `char *p = \"HI\"; char a[] = \"HI\";` which may be modified?"
+    back: "`a`: it is a separate writable array initialised by copying. `p` points at the literal in read-only memory; writing through it is undefined behaviour."
+    tags: [string-literal, rodata]
+  - id: c25
+    front: "Worst-case stack depth of a program, in one sentence."
+    back: "The largest sum of frame sizes along any call path, plus the exception frame and handler depth of every interrupt level that can preempt it."
+    tags: [stack-depth]

@@ -1,0 +1,4 @@
+# cell-4
+job cell-4-health every 15m run /opt/site/bin/health --cell 4
+include station-1/station.plan
+job cell-4-stats every 15m run /opt/site/bin/stats --cell 4

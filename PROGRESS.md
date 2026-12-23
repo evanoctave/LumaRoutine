@@ -12,9 +12,13 @@ updated: 2026-12-23
 Single source of truth for what exists, what was actually verified, and what to do next.
 Updated after every significant module. Times are UTC.
 
-**Last update:** 2026-12-23 00:30 - build paused by the account's 5-hour usage limit (resets 03:50 UTC).
-**Git state:** local commits only. **Nothing has been pushed to any remote** (no destination has been
-authorized yet). The working tree lives in a cloud container that can be reclaimed.
+**Last update:** 2026-12-23 00:55 - all four build streams were stopped by the account's usage limit
+at about 00:45 (they had also lost most of their agents at 00:20). Partial output is committed.
+Work resumes with cheaper model tiers for bulk authoring and lower concurrency (section 4).
+**Git state:** full history is local only, in a cloud container that can be reclaimed.
+A **public-safe snapshot** (no `personal-context/`, no `flagship-projects/`, no `docs/build-briefs/`)
+is pushed to branch `claude/loving-cray-pxh422` of the LumaRoutine repository as an orphan commit -
+see section 7. The full tree still needs a **private** repository.
 
 ## 1. Completed and verified
 
@@ -23,7 +27,7 @@ authorized yet). The working tree lives in a cloud container that can be reclaim
 | Repository skeleton, `docs/CONVENTIONS.md` (all content contracts), `LICENSE`, `.gitignore` | written by hand |
 | `scripts/validate_content.py` | run on the tree: 0 errors |
 | `scripts/check_links.py` | run on the tree: 0 broken |
-| `scripts/verify_challenges.py` | written; **not yet exercised on a real challenge** (none finished) |
+| `scripts/verify_challenges.py` | run on 13 finished debugging challenges: 13 PASS (broken tree fails, solution overlay passes) |
 | `scripts/build_master_index.py` | run; generates `MASTER_INDEX.md` |
 | `scripts/check_examples.py` | run on chapter 1.02: 4 OK (examples, lab skeleton build, solutions, lab solution) |
 | `firmware-labs/common/qemu-stm32f4/` (linker script, startup, semihosting, USART2 console, `qemu.mk`) | `example-hello`: built with arm-none-eabi-gcc 13.2.1, ran under QEMU 8.2.2 `netduinoplus2`, printed over USART2, counted SysTick interrupts, exit 0. Not run on hardware. |
@@ -38,19 +42,17 @@ Toolchain used in the build container (Ubuntu 24.04, x86-64): gcc 13.3, clang 18
 sanitizers), cmake 3.28, arm-none-eabi-gcc 13.2.1, QEMU 8.2.2, Python 3.13, SQLite 3.55 (FTS5).
 **Nothing in this repository has been run on macOS or on physical hardware.**
 
-## 2. In flight when the limit hit (drafts - unreviewed, possibly incomplete)
+## 2. Partially built (state on disk at 00:50, measured)
 
-Everything in this section is saved in git as it was at the moment of interruption. Treat it as
-draft until this file says otherwise.
-
-| Stream | State on disk | Brief that defines "done" |
-|---|---|---|
-| Textbook wave 1 (27 chapters: Part 1 all 12, Part 4 chapters 1-15) | Chapter drafts exist for 1.02, 1.03, 4.01, 4.02, 4.03, 4.04 (README + examples + lab + solutions; quiz/flashcards/interview/exercises may be missing). No chapter has passed technical review. The other 21 were not started. | `docs/build-briefs/textbook-wave-1-*.js` |
-| Reusable libraries | Partial directories: `c/ringbuf`, `c/cqueue`, `c/mempool`, `c/error`, `c/fsm`, `c/cmdparse`, `c/osal`, `c/threadsafe`. Not yet: crc, serialize, log, timing, hal, packet, telemetry, sched, event, uart, spi, i2c, can, sensor, daq, net, mqtt, config, C++ set. None reviewed. | `docs/build-briefs/reusable-libraries-*.js` |
-| Debugging arena (110 challenges planned, 5 per category) | Nothing on disk yet. | `docs/build-briefs/debugging-arena-*.js` |
-| `eng` CLI + shared core + web application | Nothing on disk yet. | `docs/build-briefs/engos-platform-*.js` |
-| `personal-context/` package | `sources/` (sanitized copies of the roadmap, SENTINEL build guide, topology, winter plan, resume, parts lists, Notion pages, this project's brief), `ABOUT_ME.md`, `ENGINEERING_PROFILE.md`, `context-compact.md`. The other 16 files are not written. | section 2 below + brief section 14 |
-| `flagship-projects/SENTINEL/` | Started: `interfaces/protocol.yaml`, node simulator, fault lab, oracle library with tests. The 19 documents, ADRs, harnesses and scaffolding are not written. | brief section 10 |
+| Stream | State on disk | Evidence | Brief that defines "done" |
+|---|---|---|---|
+| Textbook wave 1 (27 chapters) | **1.02, 1.03**: complete (README, examples, exercises, solutions, lab, quiz, flashcards, interview bank) - not independently reviewed. **1.04**: all but quiz/flashcards/interview. **1.01**: README, examples, exercises, solutions; no lab/quiz/flashcards/interview. **4.01-4.04**: README drafts and some solution code only. Other 19: not started. | `check_examples.py` on 1.02 and 1.03: all OK (gcc). Authors report gcc + clang, plain and sanitizer builds passing. | `docs/build-briefs/textbook-wave-1-*.js` |
+| Reusable libraries | Tests pass: `c/common`, `c/ringbuf`, `c/cqueue`, `c/mempool`, `c/error`, `c/osal`, `c/threadsafe`, `c/timing`. READMEs exist only for common, ringbuf, cqueue. Incomplete (do not build): `c/fsm`, `c/log`, `c/cmdparse`. Not started: crc, serialize, hal, packet, telemetry, sched, event, uart, spi, i2c, can, sensor, daq, net, mqtt, config, C++ set. No library has been reviewed. | `make test` in each directory (gcc 13.3): 100% passed for the eight listed | `docs/build-briefs/reusable-libraries-*.js` |
+| Debugging arena (110 planned) | **13 verified**: 001, 002, 006, 007, 011, 012, 016, 017, 018, 021, 022, 031, 032. Ten more directories are partial (003, 008, 013, 019, 023, 026, 033, 036, 037, 038). | `python3 scripts/verify_challenges.py`: 13 passed, 0 failed (broken tree fails, solution passes) | `docs/build-briefs/debugging-arena-*.js` |
+| `eng` CLI + shared core + web app | `engineering-cli/eng/core/` modules written (about 4,400 lines: paths, content indexer, db, search, srs, quiz grading, challenges, labs, assessments, interview, activity). No commands, no tests run by the orchestrator, no web application. | none yet | `docs/build-briefs/engos-platform-*.js` |
+| `personal-context/` package | `sources/` (sanitized copies of the roadmap, SENTINEL build guide, topology, winter plan, resume, parts lists, Notion pages, this project's brief), `ABOUT_ME.md`, `ENGINEERING_PROFILE.md`, `context-compact.md`. Remaining 16 files + README + manual-export checklist: in progress. | - | brief section 14 |
+| `flagship-projects/SENTINEL/` | 57 files: `interfaces/`, node simulator, fault lab, oracle library with tests, `adr/`, `harnesses/`, `scaffolding/` started; the documents under `docs/` are not written. | not yet run by the orchestrator | brief section 10 |
+| Knowledge base | `knowledge-base/_meta/vault-manifest.yaml` only: the planned vault (31 groups, 515 unique note names, 23 maps). No notes yet. | uniqueness of names asserted by the generator | CONVENTIONS section 4 |
 
 ## 3. Not started
 
@@ -62,14 +64,22 @@ research · automation · directory READMEs · final verification pass.
 
 ## 4. How to continue
 
-### In the same Claude Code session (after the usage limit resets)
+### Budget reality (measured 2026-12-23)
 
-1. Resume each workflow so finished agents are reused and interrupted ones re-run (they are
-   instructed to complete partial directories rather than start over):
+Thirty parallel agents on the largest model exhausted the usage allowance in under half an hour
+(twice). The remaining work is therefore run with: cheaper model tiers for bulk authoring, about a
+dozen agents at a time, authors verifying their own work by building and running it, and
+independent review only where budget remains. Unreviewed content keeps `status: draft`.
+
+### In the same Claude Code session
+
+1. Relaunch each stream from its brief with the unfinished items only (agents are instructed to
+   complete partial directories rather than start over). The original run ids, if a plain resume
+   is preferred:
    `Workflow({scriptPath: <script>, resumeFromRunId: <run id>})` for
    `textbook-wave-1` (`wf_9fda570a-143`), `reusable-libraries` (`wf_8c8b3a34-0bf`),
    `engos-platform` (`wf_fcc687c3-d23`), `debugging-arena` (`wf_c08b6dd7-026`).
-2. Re-send the personal-context and SENTINEL tasks (their partial output is on disk).
+2. If the personal-context or SENTINEL agent stops, re-send its task (partial output is on disk).
 3. After each stream finishes: `make validate links`, `python3 scripts/verify_challenges.py <dirs>`,
    `python3 scripts/check_examples.py`, commit, update this file.
 4. Then the remaining waves in priority order (section 3).
@@ -97,9 +107,19 @@ research · automation · directory READMEs · final verification pass.
 
 ## 6. Known issues and open risks
 
-* **Durability:** no remote exists. Until a repository is created/authorized and the work is
-  pushed, a container reclaim would lose everything.
-* `verify_challenges.py` has not yet been proven against a real challenge.
+* **Durability:** only the public-safe snapshot is off the container (section 7). The personal
+  context package, the SENTINEL material, the build briefs and the commit history exist only in
+  the container until a private repository is created and the full tree is pushed to it.
 * Drafts in section 2 have not been checked for accuracy by a second pass.
 * The SENTINEL "handbook" referenced by the build guide (fault matrix, layout) was not found in
   Drive, Notion or the artifact list - Evan must export it by hand.
+
+## 7. Backups
+
+| What | Where | Contents |
+|---|---|---|
+| Public-safe snapshot | branch `claude/loving-cray-pxh422` of the LumaRoutine repository (a **public** repository), orphan commits unrelated to that project's history - do not merge it | Everything except `personal-context/`, `flagship-projects/`, `docs/build-briefs/`. First snapshot 2026-12-23 00:30 (477 files); refreshed at each milestone. |
+| Full tree with history | **not pushed yet** - needs a private repository named `engineering-os` | everything |
+
+Once the private repository exists: push `main` there, then delete the snapshot branch from
+LumaRoutine (it is only a stop-gap).

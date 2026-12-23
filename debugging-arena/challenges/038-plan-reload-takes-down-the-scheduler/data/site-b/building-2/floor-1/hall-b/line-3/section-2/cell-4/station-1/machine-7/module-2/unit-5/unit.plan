@@ -1,0 +1,4 @@
+# unit-5
+job unit-5-health every 60s run /opt/site/bin/health --unit 5
+include axis-1/axis.plan
+job unit-5-stats every 60s run /opt/site/bin/stats --unit 5

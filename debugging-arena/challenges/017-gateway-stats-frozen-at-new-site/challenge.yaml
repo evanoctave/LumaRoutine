@@ -1,0 +1,26 @@
+id: dbg-017-gateway-stats-frozen-at-new-site
+title: "Same channels, new site, and most of the statistics stay at zero"
+kind: debugging
+category: dangling-pointer
+difficulty: 2
+language: c
+estimated_minutes: 40
+tools: [asan, valgrind, gdb]
+summary: "A telemetry gateway accepts every sample but reports zero samples for most channels when the site configuration lists the same statements in a different order."
+commands:
+  build: "make"
+  run: "make run"
+  test: "make test"
+  clean: "make clean"
+files:
+  editable: [src/gateway.c, src/chan_registry.c, include/chan_registry.h]
+  readonly: [tests/test_gateway.c, Makefile, include/gateway.h, src/main.c, data/factory.conf, data/site_b.conf, data/capture.txt]
+hints: hints.md
+solution_dir: solution
+verify:
+  broken_must_fail: true
+  solution_must_pass: true
+  timeout_seconds: 90
+requires: [cc, make]
+platforms: [linux, macos]
+skills: [tb-1-04-dynamic-memory-management, tb-1-10-data-structures-in-c, tb-1-03-memory-model-stack-heap-static, tb-3-09-debugging-tools-and-methodology]

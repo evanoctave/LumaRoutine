@@ -1,0 +1,700 @@
+# Knowledge-base vault manifest (planned notes). See knowledge-base/README.md.
+about: Planned notes of the knowledge-base vault. File name = note id minus the kb- prefix. Used by contributors
+  to link to notes that exist or are planned, and by scripts/build_index.py to report planned-but-missing notes.
+  Add a note here before creating it.
+home: HOME
+mocs:
+- moc-academic
+- moc-architecture
+- moc-c
+- moc-cpp
+- moc-debugging
+- moc-digital
+- moc-electronics
+- moc-embedded
+- moc-glossary
+- moc-linux
+- moc-math
+- moc-networking
+- moc-patterns
+- moc-principles
+- moc-procedures
+- moc-projects
+- moc-protocols
+- moc-reference-sheets
+- moc-robotics
+- moc-rtos
+- moc-security
+- moc-snippets
+- moc-toolchain
+groups:
+  c-types:
+    dir: c
+    moc: moc-c
+    writes_moc: true
+    notes:
+    - fixed-width-integers
+    - integer-promotion
+    - usual-arithmetic-conversions
+    - signed-vs-unsigned-arithmetic
+    - integer-overflow-in-c
+    - undefined-behavior
+    - implementation-defined-behavior
+    - sequence-points
+    - strict-aliasing
+    - struct-padding-and-alignment
+    - bit-fields
+    - unions-and-type-punning
+    - endianness
+    - bitwise-operations
+    - c-standard-versions
+  c-memory-linkage:
+    dir: c
+    moc: moc-c
+    writes_moc: false
+    notes:
+    - pointer-arithmetic
+    - array-to-pointer-decay
+    - function-pointers
+    - void-pointers
+    - const-correctness
+    - volatile-keyword
+    - static-keyword
+    - extern-and-linkage
+    - storage-duration
+    - restrict-keyword
+    - malloc-free-rules
+    - memcpy-vs-memmove
+    - c-string-handling
+    - flexible-array-members
+    - c-preprocessor-macros
+    - inline-functions-c
+    - designated-initializers
+    - errno-and-error-returns
+  cpp:
+    dir: cpp
+    moc: moc-cpp
+    writes_moc: true
+    notes:
+    - raii
+    - rule-of-zero-three-five
+    - move-semantics
+    - value-categories
+    - smart-pointers
+    - const-and-constexpr
+    - templates-basics
+    - concepts-cpp20
+    - lambda-expressions
+    - virtual-functions-and-vtables
+    - object-lifetime-cpp
+    - exceptions-vs-error-codes
+    - std-optional-variant-expected
+    - std-span-and-string-view
+    - enum-class
+    - name-mangling-and-extern-c
+    - cpp-in-embedded
+    - one-definition-rule
+    - static-initialization-order
+    - cpp-atomics-and-memory-order
+  architecture:
+    dir: architecture
+    moc: moc-architecture
+    writes_moc: true
+    notes:
+    - arm-cortex-m-overview
+    - cortex-m-registers
+    - cortex-m-exception-model
+    - cortex-m-stack-frames
+    - aapcs-calling-convention
+    - thumb-instruction-set
+    - memory-map-cortex-m
+    - cache-basics
+    - pipelining
+    - memory-hierarchy
+    - virtual-memory
+    - tlb
+    - privilege-levels
+    - interrupt-latency
+    - atomic-operations-and-barriers
+    - alignment-requirements
+    - floating-point-units
+    - harvard-vs-von-neumann
+    - risc-vs-cisc
+  toolchain:
+    dir: toolchain
+    moc: moc-toolchain
+    writes_moc: true
+    notes:
+    - compilation-pipeline
+    - object-files-and-elf
+    - linker-scripts
+    - sections-text-data-bss
+    - startup-code
+    - symbol-visibility
+    - static-vs-dynamic-linking
+    - map-files
+    - gcc-warning-flags
+    - optimization-levels
+    - sanitizers
+    - make-essentials
+    - cmake-essentials
+    - cross-compilation
+    - arm-none-eabi-toolchain
+    - binutils-tools
+    - gdb-essentials
+    - semihosting
+    - newlib-and-syscalls
+    - compiler-attributes
+    - link-time-optimization
+  embedded-io:
+    dir: embedded
+    moc: moc-embedded
+    writes_moc: true
+    notes:
+    - memory-mapped-io
+    - register-access-patterns
+    - gpio-modes
+    - pull-up-pull-down-resistors
+    - open-drain-vs-push-pull
+    - debouncing
+    - interrupts-vs-polling
+    - isr-design-rules
+    - nvic
+    - critical-sections
+    - timers-and-counters
+    - pwm
+    - input-capture
+    - adc-basics
+    - dac-basics
+    - dma
+  embedded-system:
+    dir: embedded
+    moc: moc-embedded
+    writes_moc: false
+    notes:
+    - watchdog-timers
+    - clock-trees-and-plls
+    - reset-sources
+    - low-power-modes
+    - bootloaders
+    - firmware-update-strategies
+    - flash-memory-and-wear
+    - nonvolatile-storage
+    - brown-out-detection
+    - superloop-architecture
+    - event-driven-firmware
+    - hardware-abstraction-layers
+    - firmware-testing-strategies
+    - misra-c-overview
+    - defensive-firmware-programming
+    - stack-usage-analysis
+    - error-handling-in-firmware
+  serial-buses:
+    dir: protocols
+    moc: moc-protocols
+    writes_moc: true
+    notes:
+    - uart
+    - rs-232-vs-ttl
+    - rs-485
+    - baud-rate-and-timing-error
+    - flow-control
+    - spi
+    - spi-modes
+    - i2c
+    - i2c-addressing-and-pullups
+    - one-wire
+    - usb-basics
+    - can-bus
+    - can-frame-format
+    - can-bit-timing
+    - can-error-handling
+  framing-protocols:
+    dir: protocols
+    moc: moc-protocols
+    writes_moc: false
+    notes:
+    - crc
+    - checksums-vs-crcs
+    - cobs-framing
+    - slip-framing
+    - packet-framing-strategies
+    - serialization-and-byte-order
+    - modbus
+    - mqtt
+    - protocol-state-machines
+    - protocol-versioning
+    - acknowledgement-and-retry
+    - heartbeat-and-liveness
+  rtos:
+    dir: rtos
+    moc: moc-rtos
+    writes_moc: true
+    notes:
+    - rtos-vs-bare-metal
+    - tasks-and-threads
+    - scheduling-algorithms
+    - context-switch
+    - priority-inversion
+    - mutex-vs-semaphore
+    - queues-and-message-passing
+    - rtos-tick-and-tickless
+    - stack-overflow-detection
+    - deadlock
+    - race-conditions
+    - reentrancy
+    - interrupt-safe-apis
+    - rate-monotonic-scheduling
+    - deadline-and-jitter
+    - freertos-essentials
+    - task-notifications-and-events
+    - software-timers
+    - memory-management-in-rtos
+    - starvation-and-fairness
+  electronics-fundamentals:
+    dir: electronics
+    moc: moc-electronics
+    writes_moc: true
+    notes:
+    - ohms-law-and-power
+    - kirchhoffs-laws
+    - voltage-dividers
+    - thevenin-and-norton
+    - rc-circuits-and-time-constants
+    - rl-and-rlc-circuits
+    - capacitors
+    - inductors
+    - resistors-and-tolerances
+    - diodes
+    - zener-and-tvs-diodes
+    - leds-and-current-limiting
+    - bjt-as-a-switch
+    - mosfet-as-a-switch
+    - op-amp-basics
+    - op-amp-configurations
+    - comparators-and-hysteresis
+    - passive-filters
+    - decoupling-capacitors
+    - impedance-and-reactance
+  electronics-power-interface:
+    dir: electronics
+    moc: moc-electronics
+    writes_moc: false
+    notes:
+    - linear-voltage-regulators
+    - switching-regulators
+    - power-budgeting
+    - battery-basics
+    - level-shifting
+    - logic-families-and-thresholds
+    - esd-protection
+    - reverse-polarity-protection
+    - flyback-diodes-and-inductive-loads
+    - h-bridges
+    - relays-and-optocouplers
+    - adc-front-ends
+    - analog-sensor-interfaces
+    - crystal-oscillators
+    - reading-datasheets
+  pcb-and-bench:
+    dir: electronics
+    moc: moc-electronics
+    writes_moc: false
+    notes:
+    - signal-integrity-basics
+    - grounding-and-return-paths
+    - transmission-lines-and-termination
+    - emi-basics
+    - pcb-layout-basics
+    - pcb-stackup-and-layers
+    - schematic-design-practices
+    - design-for-test-and-bring-up
+    - oscilloscope-basics
+    - logic-analyzer-basics
+    - multimeter-usage
+    - soldering-basics
+    - bench-power-supply-usage
+    - kicad-workflow
+  digital:
+    dir: digital
+    moc: moc-digital
+    writes_moc: true
+    notes:
+    - boolean-algebra
+    - logic-gates
+    - combinational-logic
+    - sequential-logic
+    - flip-flops-and-latches
+    - setup-and-hold-time
+    - metastability
+    - clock-domain-crossing
+    - finite-state-machines-hardware
+    - counters-and-shift-registers
+    - multiplexers-and-decoders
+    - adders-and-alus
+    - verilog-essentials
+    - blocking-vs-nonblocking-assignments
+    - synthesis-vs-simulation
+    - fpga-architecture
+    - timing-constraints
+    - testbenches
+  linux-userspace:
+    dir: linux
+    moc: moc-linux
+    writes_moc: true
+    notes:
+    - processes-and-threads
+    - system-calls
+    - file-descriptors
+    - signals
+    - pipes-and-ipc
+    - shared-memory-and-mmap
+    - linux-scheduling
+    - permissions-and-capabilities
+    - systemd-units
+    - cgroups-and-namespaces
+    - shell-essentials
+    - ssh-essentials
+    - strace-and-ltrace
+    - posix-threads
+    - epoll-and-io-multiplexing
+  linux-kernel-embedded:
+    dir: linux
+    moc: moc-linux
+    writes_moc: false
+    notes:
+    - linux-boot-process
+    - kernel-vs-user-space
+    - kernel-modules
+    - character-device-drivers
+    - device-tree
+    - sysfs-and-procfs
+    - virtual-filesystem-and-devfs
+    - udev-rules
+    - embedded-linux-build-systems
+    - uboot-overview
+    - linux-userspace-gpio-i2c-spi
+    - kernel-synchronization
+    - interrupt-handling-in-linux
+    - root-filesystems-and-initramfs
+  networking-core:
+    dir: networking
+    moc: moc-networking
+    writes_moc: true
+    notes:
+    - osi-and-tcp-ip-models
+    - ethernet-and-mac
+    - ip-addressing-and-subnetting
+    - arp
+    - icmp
+    - tcp
+    - tcp-handshake-and-teardown
+    - tcp-flow-and-congestion-control
+    - udp
+    - tcp-vs-udp-tradeoffs
+    - sockets-api
+    - dns
+    - dhcp
+    - nat
+    - routing-basics
+    - vlans
+  networking-applied:
+    dir: networking
+    moc: moc-networking
+    writes_moc: false
+    notes:
+    - tls-basics
+    - http-basics
+    - websockets
+    - network-troubleshooting-tools
+    - wifi-basics
+    - bluetooth-le-basics
+    - lora-and-lpwan
+    - mdns-and-service-discovery
+    - time-synchronization
+    - distributed-systems-fallacies
+    - cap-theorem
+    - consensus-basics
+    - idempotency-and-retries
+    - message-queues-and-pubsub
+    - backpressure
+    - clock-skew-and-logical-clocks
+  debugging:
+    dir: debugging
+    moc: moc-debugging
+    writes_moc: true
+    notes:
+    - debugging-method
+    - reading-a-stack-trace
+    - core-dumps
+    - gdb-watchpoints-and-breakpoints
+    - remote-debugging-with-gdb
+    - swd-and-jtag
+    - openocd-and-debug-probes
+    - hardfault-debugging
+    - memory-corruption-symptoms
+    - heisenbugs
+    - printf-debugging-and-logging
+    - address-sanitizer-output
+    - thread-sanitizer-output
+    - valgrind-memcheck
+    - static-analysis-tools
+    - bisecting-regressions
+    - minimal-reproducible-examples
+    - post-mortem-writing
+  procedures:
+    dir: procedures
+    moc: moc-procedures
+    writes_moc: true
+    notes:
+    - procedure-new-board-bring-up
+    - procedure-debug-hardfault
+    - procedure-debug-uart-no-output
+    - procedure-debug-i2c-bus
+    - procedure-debug-spi-bus
+    - procedure-debug-can-bus
+    - procedure-find-memory-leak
+    - procedure-find-data-race
+    - procedure-debug-segfault
+    - procedure-debug-stack-overflow
+    - procedure-debug-linker-errors
+    - procedure-debug-network-connectivity
+    - procedure-measure-with-oscilloscope
+    - procedure-debug-power-rail
+    - procedure-firmware-release-checklist
+    - procedure-code-review-checklist
+    - procedure-read-a-datasheet
+    - procedure-read-a-reference-manual
+    - procedure-debug-timing-jitter
+    - procedure-recover-unresponsive-board
+  security:
+    dir: security
+    moc: moc-security
+    writes_moc: true
+    notes:
+    - threat-modeling
+    - stride
+    - cia-triad
+    - memory-safety-vulnerabilities
+    - exploit-mitigations
+    - secure-boot
+    - firmware-signing
+    - symmetric-vs-asymmetric-crypto
+    - hashing-and-macs
+    - key-storage-and-secure-elements
+    - debug-port-protection
+    - input-validation
+    - least-privilege
+    - secure-coding-in-c
+    - side-channel-attacks-overview
+    - rfid-and-nfc-security-basics
+    - authorized-testing-and-scope
+    - password-hashing
+    - random-number-generation
+    - ssh-hardening
+    - firewall-basics
+    - linux-hardening-checklist
+  robotics:
+    dir: robotics
+    moc: moc-robotics
+    writes_moc: true
+    notes:
+    - control-loops-overview
+    - pid-control
+    - pid-tuning
+    - feedforward-control
+    - discrete-time-control
+    - anti-windup
+    - encoders-and-odometry
+    - dc-motor-model
+    - stepper-motors
+    - servo-motors
+    - brushless-motors-and-escs
+    - imu-basics
+    - complementary-filter
+    - kalman-filter-intuition
+    - differential-drive-kinematics
+    - coordinate-frames-and-transforms
+    - sensor-fusion-overview
+    - real-time-control-loop-design
+    - system-identification-basics
+  math:
+    dir: math
+    moc: moc-math
+    writes_moc: true
+    notes:
+    - twos-complement
+    - ieee-754-floating-point
+    - fixed-point-arithmetic
+    - number-bases-and-conversions
+    - decibels
+    - complex-numbers-and-phasors
+    - fourier-transform-intuition
+    - laplace-transform-essentials
+    - transfer-functions
+    - bode-plots
+    - sampling-and-aliasing
+    - digital-filters-fir-iir
+    - moving-average-and-exponential-filters
+    - statistics-for-measurements
+    - error-propagation-and-tolerances
+    - linear-algebra-essentials
+    - numerical-integration
+    - lookup-tables-and-interpolation
+    - big-o-notation
+    - bit-manipulation-tricks
+  patterns:
+    dir: patterns
+    moc: moc-patterns
+    writes_moc: true
+    notes:
+    - ring-buffer
+    - memory-pools
+    - state-machines
+    - table-driven-state-machines
+    - event-queues
+    - observer-pattern-in-c
+    - opaque-pointers-and-encapsulation
+    - callback-patterns-in-c
+    - error-handling-patterns
+    - dependency-injection-in-c
+    - hardware-abstraction-pattern
+    - producer-consumer
+    - double-buffering
+    - lock-free-spsc-queue
+    - dispatch-tables
+    - retry-with-backoff
+    - circuit-breaker-pattern
+    - pimpl-idiom
+    - crtp
+    - type-erasure
+  principles:
+    dir: principles
+    moc: moc-principles
+    writes_moc: true
+    notes:
+    - yagni-kiss-dry
+    - separation-of-concerns
+    - coupling-and-cohesion
+    - fail-fast-vs-fail-safe
+    - defense-in-depth
+    - design-by-contract
+    - requirements-and-traceability
+    - engineering-tradeoff-analysis
+    - architecture-decision-records
+    - code-review-principles
+    - testing-pyramid
+    - test-driven-development
+    - continuous-integration
+    - semantic-versioning
+    - git-workflow
+    - commit-message-conventions
+    - technical-writing-for-engineers
+    - estimating-and-scoping-work
+    - blameless-post-mortems
+    - reading-technical-documentation
+    - safety-critical-mindset
+    - margin-and-derating
+  sheets-software:
+    dir: reference-sheets
+    moc: moc-reference-sheets
+    writes_moc: true
+    notes:
+    - sheet-c-operator-precedence
+    - sheet-c-integer-types-and-limits
+    - sheet-printf-format-specifiers
+    - sheet-gcc-flags
+    - sheet-gdb-commands
+    - sheet-make-syntax
+    - sheet-cmake-commands
+    - sheet-git-commands
+    - sheet-linux-commands
+    - sheet-regex
+    - sheet-cpp-standard-library
+    - sheet-big-o-of-data-structures
+    - sheet-vim-and-tmux
+  sheets-hardware:
+    dir: reference-sheets
+    moc: moc-reference-sheets
+    writes_moc: false
+    notes:
+    - sheet-arm-cortex-m-registers
+    - sheet-arm-thumb-instructions
+    - sheet-stm32f446-memory-map-and-peripherals
+    - sheet-atmega328p-registers
+    - sheet-ascii-table
+    - sheet-powers-of-two-and-number-conversions
+    - sheet-si-prefixes-and-units
+    - sheet-resistor-colour-codes-and-e-series
+    - sheet-electronics-formulas
+    - sheet-serial-protocol-comparison
+    - sheet-tcp-ip-headers-and-ports
+    - sheet-crc-parameters
+    - sheet-verilog-syntax
+  snippets:
+    dir: snippets
+    moc: moc-snippets
+    writes_moc: true
+    notes:
+    - snippet-bit-set-clear-toggle
+    - snippet-bit-field-extract-insert
+    - snippet-container-of
+    - snippet-array-length-macro
+    - snippet-static-assert
+    - snippet-safe-string-copy
+    - snippet-circular-index
+    - snippet-millis-timeout-wraparound
+    - snippet-debounce-counter
+    - snippet-crc8-bitwise
+    - snippet-fletcher16
+    - snippet-endianness-swap
+    - snippet-read-le-be-integers
+    - snippet-fixed-point-multiply
+    - snippet-saturating-add
+    - snippet-lookup-table-interpolation
+    - snippet-moving-average
+    - snippet-iir-low-pass
+    - snippet-switch-state-machine
+    - snippet-function-pointer-table
+    - snippet-pthread-mutex-condvar
+    - snippet-posix-signal-handler
+    - snippet-tcp-echo-client
+    - snippet-udp-send-receive
+    - snippet-scope-guard-cpp
+    - snippet-hex-dump
+    - snippet-makefile-skeleton
+    - snippet-cmake-skeleton
+  glossary-software:
+    dir: glossary
+    moc: moc-glossary
+    writes_moc: true
+    notes:
+    - glossary-c-and-cpp
+    - glossary-toolchain-and-debugging
+    - glossary-linux-and-operating-systems
+    - glossary-networking
+    - glossary-rtos-and-concurrency
+    - glossary-security
+  glossary-hardware:
+    dir: glossary
+    moc: moc-glossary
+    writes_moc: false
+    notes:
+    - glossary-embedded
+    - glossary-computer-architecture
+    - glossary-electronics
+    - glossary-digital-logic
+    - glossary-control-and-robotics
+    - glossary-acronyms
+  projects-academic:
+    dir: projects
+    moc: moc-projects
+    writes_moc: true
+    notes:
+    - project-sentinel
+    - project-homelab
+    - project-roadmap-projects
+    - project-engineering-os
+    - project-notes-template
+    - lab-notebook-template
+    - decision-log-template
