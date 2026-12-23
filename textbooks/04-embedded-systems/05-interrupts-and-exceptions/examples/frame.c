@@ -30,23 +30,25 @@ __attribute__((naked)) void TIM2_IRQHandler(void)
 }
 
 /* Load recognisable values into the caller-saved registers, then pend TIM2 with one STR.
- * `skew` (0 or 4) is subtracted from SP first to change the stack alignment. */
+ * SP is first rounded down to 8 bytes and then lowered by `skew` (0 or 4). */
 __attribute__((noinline)) static uint32_t pend_with_known_registers(uint32_t skew)
 {
-    uint32_t sp_at_pend;
+    uint32_t sp_before, sp_at_pend;
     __asm__ volatile (
-        "sub  sp, sp, %[skew]      \n"
-        "mov  %[sp], sp            \n"
+        "mov  %[old], sp           \n"
+        "bic  %[at], %[old], #7    \n"
+        "sub  %[at], %[at], %[skew]\n"
+        "mov  sp, %[at]            \n"
         "movs r0, #0x11            \n"
         "movs r1, #0x22            \n"
         "movs r2, #0x33            \n"
         "movs r3, #0x44            \n"
         "mov  r12, #0x55           \n"
-        "str  %[bit], [%[ispr]]    \n"
+        "str  %[bit], [%[ispr]]    \n"   /* the interrupt is taken here ... */
         "dsb                       \n"
-        "isb                       \n"
-        "add  sp, sp, %[skew]      \n"
-        : [sp] "=&r" (sp_at_pend)
+        "isb                       \n"   /* ... or at the latest here */
+        "mov  sp, %[old]           \n"
+        : [old] "=&r" (sp_before), [at] "=&r" (sp_at_pend)
         : [skew] "r" (skew), [bit] "r" (1u << TIM2_IRQn), [ispr] "r" (&NVIC->ISPR[0])
         : "r0", "r1", "r2", "r3", "r12", "lr", "cc", "memory");
     return sp_at_pend;
@@ -78,9 +80,9 @@ static int run(uint32_t skew)
 int main(void)
 {
     NVIC_EnableIRQ(TIM2_IRQn);
-    put_str("--- SP aligned as the compiler left it\n");
+    put_str("--- SP on an 8-byte boundary\n");
     int rc = run(0u);
-    put_str("--- SP moved down by 4 first\n");
+    put_str("--- SP 4 bytes off an 8-byte boundary\n");
     rc |= run(4u);
     return rc;
 }

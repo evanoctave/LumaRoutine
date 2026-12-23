@@ -1,0 +1,82 @@
+pack_id: mock-12-behavioural
+title: "Behavioural interview"
+format: behavioural
+difficulty: 2
+duration_minutes: 45
+chapters: []
+summary: "Stories about your own work, told in situation, task, action, result form."
+candidate_brief: |
+  45 minutes about things you have really done. Prepare a story bank first with the template in
+  guides/presenting-a-project.md. Never invent or enlarge a story or a number.
+setup: |
+  For every story ask at least two follow-ups: 'what did you do yourself' and 'how do you know'.
+sections:
+  - id: s1
+    title: Introduction and motivation
+    minutes: 8
+    script: "Let us get to know each other."
+    questions:
+      - id: q1
+        category: behavioral
+        prompt: "Tell me about yourself."
+        strong: ["Two minutes, present then relevant past then what is wanted next"]
+        probes: ["What made you choose this area?"]
+      - id: q2
+        category: behavioral
+        prompt: "Why this kind of work, and what do you want to be able to do after an internship?"
+        strong: ["Specific skills and a reason grounded in something done"]
+        probes: ["What have you done about it outside class?"]
+  - id: s2
+    title: Past behaviour
+    minutes: 27
+    script: "I will ask for specific examples. Take a moment to think if you need to."
+    questions:
+      - id: q3
+        category: behavioral
+        prompt: "Tell me about the hardest bug you have fixed."
+        strong: ["Real symptom, hypotheses, how it was narrowed down, fix, what changed afterwards"]
+        probes: ["What did you try that did not work?"]
+      - id: q4
+        category: behavioral
+        prompt: "Tell me about something you built that other people depend on."
+        strong: ["Who depends on it, a decision made, how failures are noticed", "Numbers only if they can be explained"]
+        probes: ["How did you get that number?"]
+      - id: q5
+        category: behavioral
+        prompt: "Tell me about a mistake that had consequences."
+        strong: ["Owns it, repairs it, describes the change that prevents a repeat"]
+        probes: ["Who did you tell, and when?"]
+      - id: q6
+        category: behavioral
+        prompt: "Tell me about a disagreement with a teammate, lead or manager."
+        strong: ["States the other view fairly, used evidence, accepted the outcome"]
+        probes: ["Would they describe it the same way?"]
+      - id: q7
+        category: behavioral
+        prompt: "Tell me about a time you had to learn something fast."
+        strong: ["Method of learning, a check that it was understood, the result"]
+        probes: ["What would you still not claim to know?"]
+      - id: q8
+        category: behavioral
+        prompt: "You have school, a job and other commitments. Tell me about a week when they collided."
+        strong: ["A concrete priority decision communicated early"]
+        probes: ["What did you drop?"]
+  - id: s3
+    title: Your questions
+    minutes: 10
+    script: "What do you want to know?"
+    questions:
+      - id: q9
+        category: behavioral
+        prompt: "What questions do you have?"
+        strong: ["Questions that depend on things said during this interview"]
+        probes: []
+criteria:
+  - {id: c1, name: "Specific, true examples", weight: 30, strong: "Concrete situation and own actions", weak: "Generalities or 'we' throughout"}
+  - {id: c2, name: "Structure", weight: 20, strong: "Result arrives within two or three minutes", weak: "No ending"}
+  - {id: c3, name: "Ownership and learning", weight: 25, strong: "Names mistakes and changes", weak: "Blames others"}
+  - {id: c4, name: "Motivation and questions", weight: 15, strong: "Informed and curious", weak: "No questions"}
+  - {id: c5, name: "Delivery", weight: 10, strong: "Steady pace, little filler", weak: "Hard to follow"}
+debrief:
+  - "Which story ran longest, and what can be cut?"
+  - "Which question had no good story? What real experience could cover it, or what should you go and do?"

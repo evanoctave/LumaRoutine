@@ -1,0 +1,22 @@
+# Compiles against the runner distribution's headers and runs the host tests.
+# The module is never loaded in CI.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y linux-headers-generic
+      - name: Build module and tools
+        run: make all KDIR="$(ls -d /usr/src/linux-headers-*-generic | sort -V | tail -n 1)"
+      - run: make test
+      - run: make test SAN=1

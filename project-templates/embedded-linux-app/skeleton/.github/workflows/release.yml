@@ -1,0 +1,35 @@
+# Pushing a tag such as v1.2.0 tests that commit, then publishes a release with a source
+# archive and an ARM64 binary. Uses the preinstalled gh CLI, not a third-party action.
+name: release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test
+        run: |
+          cmake -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel
+          ctest --test-dir build --output-on-failure --no-tests=error
+      - name: ARM64 binary
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-aarch64-linux-gnu libc6-dev-arm64-cross qemu-user
+          make cross
+          cp build/cross-aarch64/{{project_slug}} "{{project_slug}}-$GITHUB_REF_NAME-aarch64"
+      - name: Source archive
+        run: git archive --format=tar.gz --prefix=src/ -o "source-$GITHUB_REF_NAME.tar.gz" HEAD
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" "source-$GITHUB_REF_NAME.tar.gz" "{{project_slug}}-$GITHUB_REF_NAME-aarch64"
+          --verify-tag --generate-notes

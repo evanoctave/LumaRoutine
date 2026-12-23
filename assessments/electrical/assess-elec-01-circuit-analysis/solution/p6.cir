@@ -1,0 +1,23 @@
+P6 LED drop model and ideal op-amp with one pole (GBW 1 MHz)
+V5 v 0 5
+Rled v a 390
+Vf a 0 2
+Vin in 0 DC 0.25 AC 1
+* open loop A0=1e5 with pole at 10 Hz
+E1 p 0 in n 1e5
+Rp p q 1k
+Cp q 0 15.9155u
+E2 out 0 q 0 1
+Rf out n 47k
+Rg n 0 4.7k
+.control
+op
+let iled_ma = vf#branch*1000
+let vout = v(out)
+print iled_ma vout
+ac dec 500 1k 10meg
+meas ac bw when vm(out)=7.7782 fall=1
+let bw_khz = bw/1000
+print bw_khz
+.endc
+.end

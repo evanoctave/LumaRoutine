@@ -1,0 +1,89 @@
+pack_id: mock-06-cpp-systems
+title: "C++ for systems"
+format: language assessment
+difficulty: 4
+duration_minutes: 60
+chapters: [tb-2-02-raii-and-resource-management, tb-2-03-move-semantics-and-value-categories, tb-2-05-stl-containers-and-algorithms, tb-2-07-concurrency-and-multithreading]
+summary: "Lifetime, ownership, cost and threads in modern C++, ending in an RAII wrapper."
+candidate_brief: |
+  One hour. C++20 is allowed. Explain what each feature costs at run time.
+setup: |
+  Push on lifetime questions: who destroys this, and when?
+sections:
+  - id: s1
+    title: Lifetime and ownership
+    minutes: 20
+    script: "Start with resources."
+    questions:
+      - id: q1
+        category: cpp
+        prompt: "What is RAII, and why does it matter more in the presence of early returns and exceptions?"
+        strong: ["Resource tied to object lifetime; destructor releases on every exit path", "Gives examples beyond memory: locks, file descriptors, interrupt masks"]
+        probes: ["When does a destructor not run?"]
+      - id: q2
+        category: cpp
+        prompt: "Explain the rule of zero and the rule of five."
+        strong: ["Prefer members that manage themselves so no special members are written", "If you manage a resource, define or delete destructor, copy and move operations"]
+        probes: ["What does the compiler stop generating when you declare a destructor?"]
+      - id: q3
+        category: cpp
+        prompt: "What does std::move do? What may you do with the moved-from object?"
+        strong: ["It is a cast to an rvalue; moving happens in the chosen constructor or assignment", "Moved-from standard objects are valid but unspecified: destroy or assign"]
+        probes: ["Why mark a move constructor noexcept?"]
+      - id: q4
+        category: cpp
+        prompt: "A function returns std::string_view pointing into a local std::string. What happens?"
+        strong: ["Dangling view; undefined behaviour on use", "A view owns nothing, so the source must outlive it"]
+        probes: ["Name another way to get a dangling reference with std::vector."]
+  - id: s2
+    title: Cost and polymorphism
+    minutes: 10
+    script: "Now cost."
+    questions:
+      - id: q5
+        category: cpp
+        prompt: "How is a virtual call typically implemented, and when would you avoid it in firmware?"
+        strong: ["Per-object pointer to a table of function pointers (implementation detail, not required by the standard)", "Indirect call blocks inlining; alternatives are templates or a static interface", "Base class with virtual functions needs a virtual destructor if deleted through it"]
+        probes: ["Which C++ features would you ban on a small target, and why?"]
+  - id: s3
+    title: Concurrency
+    minutes: 10
+    script: "Two threads."
+    questions:
+      - id: q6
+        category: cpp
+        prompt: "One thread writes a payload then sets a bool flag; another spins on the flag then reads the payload. What is wrong and how do you fix it?"
+        strong: ["Data race, undefined behaviour; volatile does not fix it", "std::atomic with release store and acquire load, or a mutex with a condition variable"]
+        probes: ["What would relaxed ordering break here?"]
+  - id: s4
+    title: Coding
+    minutes: 15
+    script: "Write a class that owns a POSIX file descriptor."
+    questions:
+      - id: q7
+        category: cpp
+        prompt: "Write class Fd: takes ownership of an int descriptor, closes it once, movable, not copyable."
+        strong:
+          - "Sentinel -1, destructor closes only if valid"
+          - "Deleted copy operations; noexcept move that leaves the source empty; self-move handled"
+          - "Explicit constructor, get and release"
+        probes: ["What do you do if close fails?", "Would std::unique_ptr with a deleter work here?"]
+  - id: s5
+    title: Wrap-up
+    minutes: 5
+    script: "Questions for me?"
+    questions:
+      - id: q8
+        category: cpp
+        ref: iq-tb-1-01-c-foundations-and-build-process-10
+        prompt: "You know C++. What changes when you write C?"
+        strong: ["No destructors, so cleanup is explicit; no overloads or containers; different conversion rules"]
+        probes: []
+criteria:
+  - {id: c1, name: "Lifetime and ownership", weight: 35, strong: "Always knows who destroys what", weak: "Raw new and delete without a plan"}
+  - {id: c2, name: "Cost awareness", weight: 20, strong: "Explains mechanism and cost", weak: "Folklore"}
+  - {id: c3, name: "Concurrency", weight: 20, strong: "Names the data race and the ordering", weak: "Suggests volatile"}
+  - {id: c4, name: "Coding", weight: 25, strong: "Correct special members", weak: "Double close possible"}
+debrief:
+  - "Compile Fd and write a test that moves it into a vector; did anything close twice?"
+  - "Which special member rule did you have to guess?"

@@ -1,0 +1,74 @@
+pack_id: mock-11-design-conveyor-controller
+title: "Embedded system design B: conveyor motor controller with safety stop"
+format: system design
+difficulty: 4
+duration_minutes: 50
+chapters: [tb-7-01-feedback-control-and-pid, tb-7-02-motors-actuators-and-drivers, tb-4-06-timers-and-pwm, tb-4-09-watchdogs-and-fault-handling]
+summary: "A real-time control design where safety and timing matter more than connectivity."
+candidate_brief: |
+  Design the controller for one DC-motor conveyor: hold a set speed under changing load, stop
+  safely on an emergency button or a jam, and report status to a supervising computer.
+setup: |
+  Hold until asked: speed within 5 percent; stop motion within 500 ms; encoder available;
+  serial or CAN link to the supervisor; people work next to the belt. This is an interview
+  exercise, not a safety design: real machinery falls under standards and qualified review.
+sections:
+  - id: s1
+    title: Requirements and hazards
+    minutes: 8
+    script: "What do you need to know, and what can hurt someone?"
+    questions:
+      - id: q1
+        category: system-design
+        prompt: "List requirements and hazards before drawing."
+        strong: ["Speed, load, stop time, what safe state means, restart rules", "Says that software alone must not be the emergency stop"]
+        probes: ["Is power-off always the safe state?"]
+  - id: s2
+    title: Hardware and control
+    minutes: 20
+    script: "Draw it."
+    questions:
+      - id: q2
+        category: hardware-design
+        prompt: "Draw the power and signal path from supply to motor, including the emergency stop."
+        strong: ["Driver or H-bridge, current sensing, encoder into a timer, flyback handling", "E-stop removes drive power in hardware and also signals the MCU; driver disabled by default during reset"]
+        probes: ["What do the PWM pins do while the MCU is in reset?"]
+      - id: q3
+        category: firmware-design
+        prompt: "Design the speed loop: rate, inputs, output, and what happens when the output saturates."
+        strong: ["Fixed-rate timer-driven loop, speed from encoder counts, PI or PID output to duty", "Limits integrator windup; checks encoder resolution against loop rate"]
+        probes: ["How do you tune it without breaking anything?"]
+  - id: s3
+    title: Faults and software structure
+    minutes: 17
+    script: "Now break it."
+    questions:
+      - id: q4
+        category: firmware-design
+        prompt: "How do you detect a jam, a disconnected encoder and a hung main loop, and what does each do?"
+        strong: ["Current high with speed low; drive applied with no counts; watchdog", "Latched fault state, explicit operator reset, no automatic restart", "Note that an open encoder makes a naive PID drive flat out"]
+        probes: ["Show the state machine with its transitions."]
+      - id: q5
+        category: firmware-design
+        prompt: "What runs in interrupts, what runs elsewhere, and how does the supervisor link avoid disturbing control?"
+        strong: ["Control and protection at highest priority with bounded time; communication buffered and lower", "Command timeout leads to a defined behaviour"]
+        probes: ["How would you measure loop jitter?"]
+  - id: s4
+    title: Wrap-up
+    minutes: 5
+    script: "How would you test this before it moves a real belt?"
+    questions:
+      - id: q6
+        category: system-design
+        prompt: "Give your test plan in order."
+        strong: ["Host tests of state machine and control, hardware-in-the-loop or bench motor with current limit, fault injection"]
+        probes: []
+criteria:
+  - {id: c1, name: "Requirements and hazards", weight: 20, strong: "Safe state defined early", weak: "Safety never raised"}
+  - {id: c2, name: "Hardware design", weight: 20, strong: "Stop path independent of software", weak: "GPIO straight to motor"}
+  - {id: c3, name: "Control and timing", weight: 25, strong: "Fixed rate, saturation handled", weak: "Delay-loop timing"}
+  - {id: c4, name: "Fault handling", weight: 25, strong: "Detect, latch, require reset", weak: "Retry blindly"}
+  - {id: c5, name: "Test plan and communication", weight: 10, strong: "Staged and measurable", weak: "Plug it in and see"}
+debrief:
+  - "Which hazard did the interviewer have to raise?"
+  - "Which fault had no detection method?"

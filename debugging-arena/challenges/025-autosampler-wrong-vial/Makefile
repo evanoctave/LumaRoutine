@@ -20,7 +20,7 @@ CFLAGS  := -mcpu=cortex-m4 -mthumb -std=c11 $(OPT) -g3 -ffreestanding -fno-built
            -Wall -Wextra -Wpedantic -Werror -Iinclude -Ikit
 LDFLAGS := -nostdlib -T kit/stm32f4_qemu.ld -Wl,--gc-sections -Wl,--no-warn-rwx-segments
 
-COMMON  := src/motion.c src/soft_timer.c kit/block_pool.c kit/startup.c
+COMMON  := src/motion.c src/soft_timer.c kit/block_pool.c kit/startup.c kit/libc_min.c
 HEADERS := $(wildcard include/*.h kit/*.h) kit/stm32f4_qemu.ld
 
 QEMU_FLAGS = -M netduinoplus2 -display none -serial null -serial stdio -monitor none \

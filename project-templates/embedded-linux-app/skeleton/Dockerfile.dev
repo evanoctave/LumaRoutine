@@ -1,0 +1,18 @@
+# Development container: native toolchain plus the ARM64 cross compiler and QEMU.
+# Debian 12 (bookworm) pins the major compiler versions; point releases still move.
+# Non-root, with a build-time UID so files in a bind mount stay yours.
+#   docker build -f Dockerfile.dev --build-arg UID="$(id -u)" -t dev .
+#   docker run --rm -it -v "$PWD:/work" dev
+FROM debian:bookworm-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        build-essential clang clang-format clang-tidy cmake ninja-build \
+        gdb gdb-multiarch cppcheck git ca-certificates openssh-client \
+        gcc-aarch64-linux-gnu libc6-dev-arm64-cross qemu-user \
+    && rm -rf /var/lib/apt/lists/*
+
+ARG UID=1000
+RUN useradd --create-home --uid "$UID" --shell /bin/bash dev
+USER dev
+WORKDIR /work
+CMD ["bash"]

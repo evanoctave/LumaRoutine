@@ -33,9 +33,12 @@ typedef struct {
  *  @return 0 if apb_div is not 1, 2, 4, 8 or 16. */
 uint32_t pp_timer_clock_hz(uint32_t hclk_hz, unsigned apb_div, bool timpre);
 
-/** Best PSC/ARR: minimises |actual_mhz - target_mhz| (actual rounded as above) over all
- *  register values with steps >= min_steps; ties go to the smallest psc, then the smallest arr.
- *  A candidate is only acceptable if its error is below 1 % of the target.
+/** Best PSC/ARR. With ticks = (psc+1) * period counts, minimise the exact integer residual
+ *      | timer_clk_hz * 1000 - target_mhz * ticks |
+ *  over all register values with steps >= min_steps; ties go to the smallest psc, then the
+ *  smallest arr. (The residual is proportional to the frequency error to within the 1 % limit
+ *  below, and unlike a rounded frequency it has no accidental ties.)
+ *  A candidate is only acceptable if the residual is at most 1 % of timer_clk_hz * 1000.
  *  @return false for invalid arguments or if no acceptable candidate exists (*out untouched). */
 bool pp_plan(const pp_request_t *req, pp_plan_t *out);
 

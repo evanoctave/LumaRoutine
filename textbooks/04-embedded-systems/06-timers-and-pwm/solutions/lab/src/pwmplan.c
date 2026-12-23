@@ -23,51 +23,41 @@ bool pp_plan(const pp_request_t *req, pp_plan_t *out)
     const uint64_t arr_max = (req->counter_bits == 16u) ? 0xFFFFu : 0xFFFFFFFFu;
     const uint64_t mult = (req->align == PP_CENTER) ? 2u : 1u;
     const uint64_t offs = (req->align == PP_CENTER) ? 0u : 1u;   /* period = mult*(arr+offs) */
-    uint64_t best_err = UINT64_MAX;
-    pp_plan_t best = {0};
+    const uint64_t min_arr = (req->min_steps > 2u) ? req->min_steps - 1u : 1u;
+    if (min_arr > arr_max) {
+        return false;
+    }
+    const uint64_t quot = clk_m / req->target_mhz;                /* ideal ticks, floor */
+    uint64_t best = UINT64_MAX;
+    pp_plan_t plan = {0};
 
-    for (uint64_t psc = 0u; psc <= 0xFFFFu && best_err != 0u; psc++) {
+    for (uint64_t psc = 0u; psc <= 0xFFFFu && best != 0u; psc++) {
         const uint64_t unit = (psc + 1u) * mult;
-        const uint64_t ideal = clk_m / req->target_mhz / unit;    /* floor of arr+offs */
-        /* The best arr for this psc is next to the ideal; clamp to the legal range. */
-        for (uint64_t c = ideal; c <= ideal + 1u; c++) {
-            uint64_t min_arr = (req->min_steps > 2u) ? req->min_steps - 1u : 1u;
-            if (min_arr > arr_max) {
-                return false;
-            }
+        /* For one psc the residual is V-shaped in arr: only the neighbours of the ideal
+         * period (after clamping to the legal range) can be best. */
+        for (uint64_t c = quot / unit; c <= quot / unit + 1u; c++) {
             uint64_t arr = (c > offs) ? c - offs : 0u;
-            if (arr > arr_max) {
-                arr = arr_max;
+            arr = arr > arr_max ? arr_max : arr;
+            arr = arr < min_arr ? min_arr : arr;
+            const uint64_t ticks = unit * (arr + offs);
+            if (ticks > 2u * quot + 2u) {
+                continue;        /* far too slow; also keeps the product below in range */
             }
-            if (arr < min_arr) {
-                arr = min_arr;
-            }
-            const uint64_t ticks = unit * (arr + offs);           /* <= 2^49 */
-            const uint64_t actual = (clk_m + ticks / 2u) / ticks;
-            const uint64_t err = actual > req->target_mhz ? actual - req->target_mhz
-                                                          : req->target_mhz - actual;
-            /* Rounding to mHz can make several arr values tie: prefer the smallest. */
-            if (err < best_err) {
-                uint64_t a = arr;
-                while (a > min_arr) {
-                    const uint64_t t = unit * (a - 1u + offs);
-                    if ((clk_m + t / 2u) / t != actual) {
-                        break;
-                    }
-                    a--;
-                }
-                best_err = err;
-                best.psc = (uint16_t)psc;
-                best.arr = (uint32_t)a;
-                best.actual_mhz = actual;
-                best.steps = a + 1u;
+            const uint64_t product = req->target_mhz * ticks;
+            const uint64_t residual = product > clk_m ? product - clk_m : clk_m - product;
+            if (residual < best) {
+                best = residual;
+                plan.psc = (uint16_t)psc;
+                plan.arr = (uint32_t)arr;
+                plan.actual_mhz = (clk_m + ticks / 2u) / ticks;
+                plan.steps = arr + 1u;
             }
         }
     }
-    if (best_err == UINT64_MAX || best_err > req->target_mhz / 100u) {
+    if (best > clk_m / 100u) {
         return false;
     }
-    *out = best;
+    *out = plan;
     return true;
 }
 

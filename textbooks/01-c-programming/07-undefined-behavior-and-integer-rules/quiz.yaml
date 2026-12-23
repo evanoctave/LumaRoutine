@@ -1,0 +1,213 @@
+quiz_id: tb-1-07-undefined-behavior-and-integer-rules-quiz
+source: tb-1-07-undefined-behavior-and-integer-rules
+title: "Undefined behavior and the integer rules — knowledge check"
+questions:
+  - id: q01
+    type: mcq
+    prompt: |
+      Which of these is **undefined** behaviour (not merely implementation-defined or unspecified)?
+      Assume 32-bit `int`.
+    choices:
+      - "Converting the value 200 to `int8_t`"
+      - "Calling `f(g(), h())`, where g and h print different text"
+      - "`int x = INT_MAX; x++;`"
+      - "`unsigned u = 0; u--;`"
+    answer: 2
+    explanation: |
+      Signed overflow is undefined. The out-of-range conversion is implementation-defined, the
+      argument evaluation order is unspecified, and unsigned arithmetic is modular and fully defined.
+    tags: [categories]
+    difficulty: 1
+  - id: q02
+    type: mcq
+    prompt: |
+      GCC at `-O2` compiles `int f(int x) { return x + 1 > x; }` to "return 1". Why is that permitted?
+    choices:
+      - "Signed addition saturates at INT_MAX on this target"
+      - "An execution in which x + 1 overflows is undefined, so only the other executions need to be honoured"
+      - "Comparisons are evaluated before additions when optimizing"
+      - "The standard requires signed overflow to wrap, and a wrapped value still compares greater"
+    answer: 1
+    explanation: |
+      The compiler may assume the overflow never happens; in every remaining execution the
+      expression is true. Hardware behaviour (saturation or wrapping) is irrelevant to what the
+      compiler may assume, and a wrapped INT_MIN would not be greater than INT_MAX.
+    tags: [optimizer, signed-overflow]
+    difficulty: 2
+  - id: q03
+    type: numeric
+    prompt: |
+      ```c
+      uint8_t a = 200, b = 100;
+      int r = a + b;
+      ```
+      What is `r`?
+    answer: 300
+    tolerance: 0
+    explanation: |
+      Both operands are promoted to `int`, so the sum is 300. It would be 44 only if the result
+      were converted back to `uint8_t`.
+    tags: [promotion]
+    difficulty: 1
+  - id: q04
+    type: mcq
+    prompt: |
+      `uint8_t m = 0xF0;` What does `~m == 0x0F` evaluate to, and why?
+    choices:
+      - "1, because complementing a uint8_t gives 0x0F"
+      - "0, because m is promoted to int and ~m is 0xFFFFFF0F"
+      - "It is undefined, because ~ sets the sign bit"
+      - "Implementation-defined, because it depends on whether char is signed"
+    answer: 1
+    explanation: |
+      Promotion happens before `~`. Producing a negative `int` with `~` is not undefined, and
+      plain `char` plays no part.
+    tags: [promotion]
+    difficulty: 2
+  - id: q05
+    type: multi
+    prompt: |
+      On a target with 64-bit `long` and 32-bit `int`, which expressions evaluate to 1?
+    choices:
+      - "`-1 < 1u`"
+      - "`-1L < 1u`"
+      - "`(uint16_t)0 - 1 < 0`"
+      - "`(uint32_t)0 - 1 < 0`"
+    answer: [1, 2]
+    explanation: |
+      `-1L < 1u` converts 1u to `long`. `(uint16_t)0` promotes to `int`, giving -1. In the other two
+      the arithmetic or comparison is done in `unsigned int`, where nothing negative exists.
+    tags: [usual-arithmetic-conversions]
+    difficulty: 3
+  - id: q06
+    type: truefalse
+    prompt: |
+      With 32-bit `int`, multiplying two `uint16_t` values can never be undefined behaviour,
+      because both operands are unsigned.
+    answer: false
+    explanation: |
+      Both promote to signed `int`; 65535 * 65535 exceeds INT_MAX. Cast one operand to `uint32_t`.
+    tags: [promotion, signed-overflow]
+    difficulty: 3
+  - id: q07
+    type: mcq
+    prompt: |
+      A 32-bit millisecond counter wraps. Which test for "at least `timeout` ms have passed since
+      `start`" is correct across the wrap? All variables are `uint32_t`.
+    choices:
+      - "`now >= start + timeout`"
+      - "`now - timeout >= start`"
+      - "`now - start >= timeout`"
+      - "`(int)now - (int)start >= (int)timeout`"
+    answer: 2
+    explanation: |
+      The modular difference is the elapsed time. The first two compare absolute positions on a
+      circular counter. The signed version adds implementation-defined conversions and can overflow.
+    tags: [wraparound, timers]
+    difficulty: 2
+  - id: q08
+    type: mcq
+    prompt: |
+      `buf` is a `const unsigned char *` to received bytes. Which way of reading a little-endian
+      32-bit field at offset 1 is portable and defined?
+    choices:
+      - "`*(const uint32_t *)(buf + 1)`"
+      - "`*(volatile uint32_t *)(buf + 1)`"
+      - "Shift and OR the four bytes, converting each to `uint32_t` first"
+      - "Cast `buf` to a pointer to a packed struct type and read the member"
+    answer: 2
+    explanation: |
+      The pointer casts break the effective type rule and may be misaligned; `volatile` changes
+      neither. Packed structs are a compiler extension and leave byte order (and aliasing) issues.
+      Byte assembly fixes aliasing, alignment and byte order.
+    tags: [strict-aliasing]
+    difficulty: 2
+  - id: q09
+    type: multi
+    prompt: |
+      Which statements have undefined behaviour?
+    choices:
+      - "`i = i++ + 1;`"
+      - "`i = i + 1;`"
+      - "`a[i] = i++;`"
+      - "`if (p && p->n > 0) p->n--;`"
+    answer: [0, 2]
+    explanation: |
+      The first modifies `i` twice without sequencing; the third reads `i` for the index
+      unsequenced with its modification. `&&` sequences its operands, and `i = i + 1` reads `i`
+      only to compute the stored value.
+    tags: [sequencing]
+    difficulty: 2
+  - id: q10
+    type: mcq
+    prompt: |
+      `size_t offset, len, cap;` come from an untrusted source (cap is trusted). Which check for
+      "the range fits" cannot be fooled?
+    choices:
+      - "`offset + len <= cap`"
+      - "`(int)(offset + len) <= (int)cap`"
+      - "`offset <= cap && len <= cap - offset`"
+      - "`len <= cap - offset`"
+    answer: 2
+    explanation: |
+      The sum can wrap; converting it to `int` adds truncation. The last choice wraps when
+      `offset > cap`. Checking `offset <= cap` first makes the subtraction safe.
+    tags: [bounds, overflow]
+    difficulty: 2
+  - id: q11
+    type: mcq
+    prompt: |
+      ```c
+      uint16_t total = len + 4;       /* len is uint16_t from the packet */
+      if (total > avail) return -1;
+      memcpy(dst, src, len);
+      ```
+      Which input defeats the check?
+    choices:
+      - "len = 0"
+      - "len = 0x7FFF"
+      - "len = 0xFFFE"
+      - "No input: len and total are both unsigned"
+    answer: 2
+    explanation: |
+      0xFFFE + 4 = 65538, stored in `uint16_t` as 2. The check sees 2, the copy uses 65534.
+      0x7FFF + 4 does not truncate, so the check works for it.
+    tags: [truncation, security]
+    difficulty: 3
+  - id: q12
+    type: truefalse
+    prompt: |
+      If a test suite runs cleanly under `-fsanitize=undefined,address`, the program contains no
+      undefined behaviour.
+    answer: false
+    explanation: |
+      Sanitizers check only executed paths and only the classes they instrument. Aliasing
+      violations, unsequenced modification and uninitialized reads are not reported by these two.
+    tags: [tools]
+    difficulty: 2
+  - id: q13
+    type: numeric
+    prompt: |
+      What value is stored: `uint16_t x = 100000;` (the initializer is an `int`)?
+    answer: 34464
+    tolerance: 0
+    explanation: |
+      Conversion to an unsigned type reduces modulo 65536: 100000 - 65536 = 34464. This is defined.
+    tags: [conversion]
+    difficulty: 1
+  - id: q14
+    type: mcq
+    prompt: |
+      A function reads `p->len` into a variable that it then uses, and afterwards tests
+      `if (p == NULL)`. What is the best description of an `-O2` build?
+    choices:
+      - "The check must be kept because it has observable behaviour"
+      - "The check may be removed, since the earlier dereference lets the compiler assume p is not null"
+      - "The program is guaranteed to fault at the dereference, so the check does not matter"
+      - "The compiler must reorder the check before the dereference"
+    answer: 1
+    explanation: |
+      A dereference of null would be undefined, so the compiler may infer non-null. No fault is
+      guaranteed: many microcontrollers can read address 0.
+    tags: [optimizer, null]
+    difficulty: 2

@@ -1,0 +1,81 @@
+pack_id: mock-08-hardware-ee-fundamentals
+title: "Hardware and electrical fundamentals"
+format: technical on-site
+difficulty: 3
+duration_minutes: 45
+chapters: [tb-5-01-circuit-analysis-dc, tb-5-02-transient-and-ac-analysis, tb-5-04-mosfets, tb-5-08-analog-digital-interfacing, tb-5-14-test-equipment-oscilloscopes-logic-analyzers]
+summary: "The circuit questions a firmware candidate is commonly expected to handle."
+candidate_brief: |
+  45 minutes with pencil and paper. A calculator is allowed. State units.
+setup: |
+  Ask for a drawing first, numbers second, sanity check third.
+sections:
+  - id: s1
+    title: DC and passives
+    minutes: 15
+    script: "Basics with numbers."
+    questions:
+      - id: q1
+        category: electronics
+        prompt: "Make 3.3 V from a 5 V logic signal with two resistors. Pick values, and say when this is a bad idea."
+        strong: ["For example 1.8 kilohm over 3.3 kilohm gives about 3.24 V", "Source and load impedance matter; unsuitable for powering anything or for fast edges with high values"]
+        probes: ["What does a 1 kilohm load do to the output?"]
+      - id: q2
+        category: electronics
+        prompt: "Choose a series resistor for an LED with 2.0 V forward drop on a 3.3 V pin at about 5 mA."
+        strong: ["(3.3 - 2.0) / 0.005 = 260 ohm, use 270 ohm", "Checks the pin current limit in the datasheet"]
+        probes: ["Why not drive it with no resistor?"]
+      - id: q3
+        category: electronics
+        prompt: "10 kilohm and 100 nF form a low-pass filter. Give the time constant and cutoff frequency."
+        strong: ["1 ms, about 159 Hz", "Output reaches about 63 percent after one time constant"]
+        probes: ["What does this do to a button signal, and why might the input need a Schmitt trigger?"]
+  - id: s2
+    title: Switching and interfacing
+    minutes: 15
+    script: "Now drive something real."
+    questions:
+      - id: q4
+        category: hardware-design
+        ref: iq-tb-4-04-gpio-06
+        prompt: "Switch a 12 V relay from a 3.3 V microcontroller. Draw it."
+        strong: ["Low-side logic-level N-channel MOSFET or NPN with base resistor", "Flyback diode across the coil, gate pull-down, common ground"]
+        probes: ["What happens without the diode?", "Which datasheet figure tells you the MOSFET is on at 3.3 V?"]
+      - id: q5
+        category: electronics
+        prompt: "A 12-bit ADC with a 3.3 V reference reads 2048. What voltage, and what is one step? What is aliasing?"
+        strong: ["About 1.65 V, step about 0.81 mV", "Content above half the sample rate folds down; needs an analog filter before sampling"]
+        probes: ["A 900 Hz tone sampled at 1 kHz appears at what frequency?"]
+      - id: q6
+        category: electronics
+        prompt: "How do you choose I2C pull-ups? What goes wrong at each extreme?"
+        strong: ["Too large: slow rising edges with bus capacitance", "Too small: the device cannot pull below its low-level threshold within its sink current"]
+        probes: ["Estimate the maximum for 100 pF and a 300 ns rise time limit."]
+  - id: s3
+    title: Measurement
+    minutes: 10
+    script: "You have a meter, a scope and a logic analyzer."
+    questions:
+      - id: q7
+        category: hardware-design
+        prompt: "Which instrument for: a wrong rail voltage, a corrupted SPI transfer, ringing on a clock edge?"
+        strong: ["Meter for DC, logic analyzer for protocol decode, scope for analog shape", "Short probe ground for fast edges; 10x probe loads less"]
+        probes: ["Why can the logic analyzer show a clean signal that is not clean?"]
+  - id: s4
+    title: Wrap-up
+    minutes: 5
+    script: "Questions for me?"
+    questions:
+      - id: q8
+        category: behavioral
+        prompt: "What have you measured yourself, and with what?"
+        strong: ["An honest answer, including 'only with a meter so far' followed by what is being learned"]
+        probes: []
+criteria:
+  - {id: c1, name: "Circuit analysis", weight: 35, strong: "Correct values with units and a check", weak: "Cannot apply Ohm's law to a new circuit"}
+  - {id: c2, name: "Interfacing and protection", weight: 30, strong: "Thinks about current, voltage and transients", weak: "Connects anything to a pin"}
+  - {id: c3, name: "Measurement", weight: 20, strong: "Right tool with its limitation", weak: "Tool names only"}
+  - {id: c4, name: "Honesty and communication", weight: 15, strong: "Says what is unknown", weak: "Bluffs"}
+debrief:
+  - "Which calculation was slowest? Do five variants of it."
+  - "Which of these have you never done on a bench? Put it on the lab list."

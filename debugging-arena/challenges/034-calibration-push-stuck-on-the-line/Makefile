@@ -1,6 +1,6 @@
 # Calibration push tool - host build.
 #   make            build the tool and the test program
-#   make run        push a batch of 400 simulated modules (killed after 9 s if it never exits)
+#   make run        push a batch of 3000 simulated modules (killed after 9 s if it never exits)
 #   make test       run the tests; exit status 0 only when the defect is fixed
 #   make SAN=1 ...  build with AddressSanitizer + UBSan
 #   make TSAN=1 ... build with ThreadSanitizer

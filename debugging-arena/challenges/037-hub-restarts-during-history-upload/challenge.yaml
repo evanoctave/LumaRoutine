@@ -11,6 +11,7 @@ commands:
   build: "make"
   run: "make run"
   test: "make test"
+  clean: "make clean"
 files:
   editable: [src/frame.c, include/frame.h, src/conn.c, include/conn.h]
   readonly: [Makefile, src/hubsim.c, tests/test_uplink.c, tests/small_stack.h, docs/uplink-protocol.md]

@@ -1,0 +1,9 @@
+id: assess-fwd-01-driver-and-interface-design
+title: "Firmware design 1: Driver and interface design"
+level: firmware-design
+domains: [embedded, c]
+time_limit_minutes: 150
+parts:
+  - {kind: written, file: written.md, weight: 100, rubric: rubric.md}
+passing_score: 70
+mastery_evidence: "Timed, no AI; written design self-scored against rubric, ideally reviewed by another person."

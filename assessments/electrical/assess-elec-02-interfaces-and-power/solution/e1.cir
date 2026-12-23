@@ -1,0 +1,21 @@
+E1 I2C pull-up
+V1 v 0 PULSE(0 3.3 0 10p 10p 100u 200u)
+Ra v a 4.7k
+Ca a 0 150p
+Rb v b 2360.5
+Cb b 0 150p
+Vol ol 0 0.4
+Vdd d 0 3.3
+Rmin d ol 966.67
+.control
+tran 1n 5u 0 1n
+meas tran a1 when v(a)=0.99 rise=1
+meas tran a2 when v(a)=2.31 rise=1
+meas tran b1 when v(b)=0.99 rise=1
+meas tran b2 when v(b)=2.31 rise=1
+let tr_ns = (a2-a1)*1e9
+let tr_rmax_ns = (b2-b1)*1e9
+let isink_ma = vol#branch[0]*1000
+print tr_ns tr_rmax_ns isink_ma
+.endc
+.end

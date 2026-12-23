@@ -1,0 +1,12 @@
+# Kbuild output
+*.o
+*.ko
+*.mod
+*.mod.c
+.*.cmd
+modules.order
+Module.symvers
+.tmp_versions/
+# Userspace output
+build/
+compile_commands.json

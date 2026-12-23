@@ -1,0 +1,104 @@
+pack_id: mock-05-c-deep-dive
+title: "C deep dive"
+format: language assessment
+difficulty: 4
+duration_minutes: 60
+chapters: [tb-1-02-pointers-arrays-strings, tb-1-04-dynamic-memory-management, tb-1-07-undefined-behavior-and-integer-rules, tb-1-08-preprocessor-linkage-and-qualifiers]
+summary: "Pointers, integer rules, undefined behaviour, memory and two pieces of code."
+candidate_brief: |
+  One hour of C (not C++). Predict behaviour before anyone compiles anything.
+setup: |
+  Ask for the reason behind every prediction. 'It prints 44' without the rule scores half.
+sections:
+  - id: s1
+    title: Predict the behaviour
+    minutes: 15
+    script: "Tell me what each snippet does and why."
+    questions:
+      - id: q1
+        category: c-language
+        prompt: "With uint8_t a = 200, b = 100, c = a + b: what are a + b and c?"
+        strong: ["a + b is the int 300 after promotion", "c is 44 after conversion to uint8_t, which is well defined"]
+        probes: ["What if the type were int8_t?"]
+      - id: q2
+        category: c-language
+        prompt: "int i = -1; unsigned u = 1; what is the value of i < u?"
+        strong: ["0: i is converted to unsigned and becomes UINT_MAX"]
+        probes: ["Which warning flag reports this?"]
+      - id: q3
+        category: c-language
+        prompt: "#define SQ(x) x*x. What is SQ(1+2), and what else is wrong with function-like macros?"
+        strong: ["Expands to 1+2*1+2, which is 5", "Parenthesise; arguments with side effects may be evaluated twice"]
+        probes: ["Rewrite it as a static inline function and name what changes."]
+      - id: q4
+        category: c-language
+        ref: iq-tb-1-01-c-foundations-and-build-process-09
+        prompt: "Code works at -O0 and fails at -O2. What do you suspect and what do you do?"
+        strong:
+          - "Undefined behaviour, a missing volatile, or an uninitialised variable more likely than a compiler bug"
+          - "Sanitizers, extra warnings, then reduce to a small case"
+        probes: ["Give an example where signed overflow lets the compiler remove a check."]
+  - id: s2
+    title: Pointers and memory
+    minutes: 20
+    script: "Now pointers."
+    questions:
+      - id: q5
+        category: c-language
+        ref: iq-tb-1-02-pointers-arrays-strings-02
+        prompt: "Inside void f(int a[10]), what is sizeof(a), and how should the function be written?"
+        strong: ["Size of a pointer: the parameter is adjusted to int *", "Pass the length explicitly"]
+        probes: ["What are the types of a[0] and &a for int a[3][4]?"]
+      - id: q6
+        category: c-language
+        ref: iq-tb-1-04-dynamic-memory-management-01
+        prompt: "What is wrong with p = realloc(p, n); ?"
+        strong: ["On failure the original block is leaked because p becomes NULL", "Assign to a temporary and check; treat n equal to 0 separately"]
+        probes: ["Who owns the block after your function returns an error?"]
+      - id: q7
+        category: c-language
+        ref: iq-tb-1-05-structs-unions-layout-endianness-02
+        prompt: "You receive a binary packet in a byte buffer. Why not cast it to a struct pointer?"
+        strong: ["Alignment, padding, endianness and strict aliasing", "Decode field by field or memcpy into aligned objects"]
+        probes: ["Write the big-endian 32-bit read."]
+  - id: s3
+    title: Coding
+    minutes: 20
+    script: "Write both. Say how you would test them."
+    questions:
+      - id: q8
+        category: c-language
+        ref: iq-tb-1-02-pointers-arrays-strings-04
+        prompt: "Implement memmove."
+        strong:
+          - "Copies through unsigned char pointers"
+          - "Chooses direction by overlap; notes that comparing unrelated pointers is not defined by the standard and mentions uintptr_t as the usual implementation-level answer"
+          - "Returns dest, handles n equal to 0"
+        probes: ["Why can it not call memcpy?"]
+      - id: q9
+        category: c-language
+        prompt: |
+          Write `int parse_u16(const char *s, uint16_t *out)` that accepts only a whole decimal
+          string in range and returns 0 on success, -1 otherwise.
+        strong:
+          - "Rejects empty, sign, spaces, trailing characters and values above 65535"
+          - "Detects overflow before it happens; leaves out untouched on failure"
+        probes: ["How does strtoul treat a leading minus sign?"]
+  - id: s4
+    title: Wrap-up
+    minutes: 5
+    script: "Questions for me?"
+    questions:
+      - id: q10
+        category: c-language
+        prompt: "Name one C habit you follow to avoid a class of bug, and the bug."
+        strong: ["A specific habit tied to a specific failure"]
+        probes: []
+criteria:
+  - {id: c1, name: "Language rules", weight: 30, strong: "States the rule, separates undefined from implementation-defined", weak: "Trial-and-error reasoning"}
+  - {id: c2, name: "Memory and pointers", weight: 25, strong: "Clear ownership and lifetime", weak: "Confuses arrays and pointers"}
+  - {id: c3, name: "Code correctness", weight: 30, strong: "Both functions correct on edges", weak: "Fails basic cases"}
+  - {id: c4, name: "Testing and communication", weight: 15, strong: "Lists boundary tests unprompted", weak: "No testing"}
+debrief:
+  - "Which rule did you get wrong? Write a program that demonstrates it."
+  - "Compile both functions with sanitizers and add the tests you named."

@@ -1,0 +1,18 @@
+// Needs the Microsoft C/C++ extension (type "cppdbg") and gdb.
+// Run `make build` first; "program" is the debug preset's executable.
+// Linux-oriented; on macOS use "MIMode": "lldb".
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Native (gdb)",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/debug/{{project_slug}}",
+      "args": [],
+      "cwd": "${workspaceFolder}",
+      "MIMode": "gdb",
+      "stopAtEntry": false
+    }
+  ]
+}

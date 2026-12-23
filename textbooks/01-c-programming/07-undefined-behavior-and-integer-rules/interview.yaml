@@ -1,0 +1,170 @@
+bank_id: iq-tb-1-07-undefined-behavior-and-integer-rules
+category: c-language
+source: tb-1-07-undefined-behavior-and-integer-rules
+title: "Undefined behavior and the integer rules"
+questions:
+  - id: iq-tb-1-07-undefined-behavior-and-integer-rules-01
+    question: |
+      What is the difference between undefined, unspecified and implementation-defined behaviour?
+      Give one example of each.
+    level: intern
+    difficulty: 1
+    tags: [undefined-behavior, standard]
+    answer: |
+      Implementation-defined behaviour is a choice the compiler or platform makes and must document,
+      such as whether plain char is signed. Unspecified behaviour is a choice among permitted
+      alternatives that need not be documented or consistent, such as the order of evaluating
+      function arguments. Undefined behaviour carries no requirements at all, for example signed
+      overflow or an out-of-bounds access. The first is predictable but not portable, the second is
+      fine if every alternative is acceptable, and the third is a bug even if today's output is right.
+    key_points:
+      - "Documentation requirement separates implementation-defined from unspecified"
+      - "Undefined means no requirement on the whole execution, not a random value"
+      - "A correct example of each"
+    follow_ups: ["Why does the standard not simply define everything?"]
+    common_mistakes: ["Saying undefined behaviour means the result is some garbage value"]
+    references: [tb-1-07-undefined-behavior-and-integer-rules]
+  - id: iq-tb-1-07-undefined-behavior-and-integer-rules-02
+    question: |
+      A colleague wrote `if (a + b < a) return ERROR;` with `int` operands, b >= 0. It works in the
+      debug build and never fires in release. Explain and fix.
+    level: new-grad
+    difficulty: 3
+    tags: [signed-overflow, optimizer]
+    answer: |
+      Signed overflow is undefined, so the optimizer may assume a + b does not overflow. Under that
+      assumption, with b >= 0, a + b < a is false, and it deletes the branch. The check has to
+      happen before the addition: `if (b > 0 && a > INT_MAX - b) return ERROR;`, which cannot itself
+      overflow. With GCC or Clang I could also use `__builtin_add_overflow`. Building with -fwrapv
+      would hide the symptom but leaves non-portable code.
+    key_points:
+      - "Optimizer assumption, not a compiler bug"
+      - "Precondition check that cannot itself overflow"
+      - "Mentions builtins or UBSan"
+    follow_ups: ["How would you write the check for multiplication?"]
+    common_mistakes: ["Blaming the optimizer and lowering the optimization level as the fix"]
+    references: [tb-1-07-undefined-behavior-and-integer-rules]
+  - id: iq-tb-1-07-undefined-behavior-and-integer-rules-03
+    question: |
+      What does `-1 < 1u` evaluate to? What about `-1L < 1u`? Explain the rule.
+    level: new-grad
+    difficulty: 3
+    tags: [conversions]
+    answer: |
+      `-1 < 1u` is 0: int and unsigned int have equal rank, so -1 converts to unsigned int and
+      becomes UINT_MAX. `-1L < 1u` depends on the platform. Where long is 64 bits it can represent
+      every unsigned int, so 1u converts to long and the result is 1. Where long is 32 bits it
+      cannot, so both convert to unsigned long and the result is 0. This is why I reject negative
+      values explicitly before comparing with an unsigned limit, and keep -Wsign-compare on.
+    key_points:
+      - "Promotions, then rank, then representability"
+      - "Platform dependence of the second expression"
+    follow_ups: ["What is the type of `(uint16_t)a - (uint16_t)b`?"]
+    common_mistakes: ["Saying the unsigned operand always wins regardless of rank and width"]
+    references: [tb-1-07-undefined-behavior-and-integer-rules]
+  - id: iq-tb-1-07-undefined-behavior-and-integer-rules-04
+    question: |
+      Your firmware uses a 32-bit millisecond tick. Write a non-blocking timeout check that keeps
+      working after the counter wraps, and say what its limit is.
+    level: intern
+    difficulty: 2
+    tags: [wraparound, timers, embedded]
+    answer: |
+      Store `start = tick()` and test `(uint32_t)(tick() - start) >= timeout`. Unsigned subtraction
+      is modulo 2^32, so the difference is the elapsed count even when the counter has wrapped
+      between the two reads. Comparing `tick() >= start + timeout` is wrong because the deadline
+      wraps separately. The limit is that the true elapsed time must stay below 2^32 ms, about
+      49.7 days, and I must poll often enough to notice expiry before that.
+    key_points:
+      - "Subtract, then compare"
+      - "Modular arithmetic explanation"
+      - "Range limit"
+    follow_ups: ["What changes with a 16-bit hardware timer counter?"]
+    common_mistakes: ["Forgetting the cast back to uint16_t for narrow counters"]
+    references: [tb-1-07-undefined-behavior-and-integer-rules, tb-4-06-timers-and-pwm]
+  - id: iq-tb-1-07-undefined-behavior-and-integer-rules-05
+    question: |
+      You receive bytes over a serial link and need the little-endian uint32 at offset 3. A reviewer
+      rejects `*(uint32_t *)&buf[3]`. Why, and what do you write?
+    level: new-grad
+    difficulty: 3
+    tags: [strict-aliasing, alignment, endianness]
+    answer: |
+      The expression accesses unsigned char objects through a uint32_t lvalue, which violates the
+      effective type rule; the address may be misaligned, which is undefined and faults on some
+      cores; and it silently assumes the CPU is little-endian. I assemble it from bytes:
+      `(uint32_t)buf[3] | (uint32_t)buf[4] << 8 | (uint32_t)buf[5] << 16 | (uint32_t)buf[6] << 24`,
+      after checking that offset 3 plus 4 is within the received length. memcpy would solve aliasing
+      and alignment but not byte order.
+    key_points:
+      - "Aliasing, alignment and endianness as three separate problems"
+      - "Cast each byte before shifting"
+      - "Bounds check"
+    follow_ups: ["When is -fno-strict-aliasing a reasonable choice?"]
+    common_mistakes: ["Claiming volatile or a void pointer cast fixes aliasing"]
+    references: [tb-1-07-undefined-behavior-and-integer-rules, tb-1-05-structs-unions-layout-endianness]
+  - id: iq-tb-1-07-undefined-behavior-and-integer-rules-06
+    question: |
+      Review: `p = malloc(n * sizeof(item_t)); for (i = 0; i < n; i++) read_item(&p[i]);`
+      where `n` comes from a file header.
+    level: new-grad
+    difficulty: 3
+    tags: [security, overflow, allocation]
+    answer: |
+      The product can wrap size_t, especially on a 32-bit target, so malloc returns a small block
+      while the loop still runs n times: a heap overflow with attacker-controlled data. I would
+      first bound n against a limit that makes sense for the format and against the bytes actually
+      remaining in the file, then use calloc or check `n <= SIZE_MAX / sizeof *p`. I would also
+      check the result of malloc, handle n == 0 deliberately, and make sure n has one type from
+      parsing to use.
+    key_points:
+      - "Wraparound leading to undersized allocation"
+      - "Semantic limit first, arithmetic check second"
+      - "NULL check"
+    follow_ups: ["Does a 64-bit size_t make it safe?", "What if n is read into an int?"]
+    common_mistakes: ["Only adding a NULL check"]
+    references: [tb-1-07-undefined-behavior-and-integer-rules, tb-1-04-dynamic-memory-management]
+  - id: iq-tb-1-07-undefined-behavior-and-integer-rules-07
+    question: |
+      A program behaves correctly at -O0 and incorrectly at -O2. How do you find out why?
+    level: experienced
+    difficulty: 4
+    tags: [debugging, optimizer, sanitizers]
+    answer: |
+      I assume my code first. I turn on all warnings with two compilers, then run the failing case
+      with -fsanitize=address,undefined at -O2, and use Valgrind or MemorySanitizer for
+      uninitialized reads. If they are silent, I use flags as probes: if -fno-strict-aliasing,
+      -fwrapv or -fno-delete-null-pointer-checks changes the result, that names a category to look
+      for. I check for missing volatile or synchronization on data shared with interrupts or
+      threads. I can bisect by lowering optimization for one file or function, then compare the
+      assembly against the source. A compiler bug is possible but is the last hypothesis, supported
+      by a minimal reproducer that is free of UB.
+    key_points:
+      - "Systematic narrowing with tools and flags"
+      - "Flags are diagnostics, not fixes"
+      - "volatile and data races"
+      - "Minimal reproducer"
+    follow_ups: ["The sanitizers make the bug disappear. What now?"]
+    common_mistakes: ["Shipping at -O0"]
+    references: [tb-1-07-undefined-behavior-and-integer-rules]
+  - id: iq-tb-1-07-undefined-behavior-and-integer-rules-08
+    question: |
+      When is each of these undefined or surprising: `1 << n`, `x * y` for uint16_t x and y,
+      `abs(v)` for int v?
+    level: experienced
+    difficulty: 4
+    tags: [shifts, promotion, int-min]
+    answer: |
+      `1 << n` is undefined if n is negative or at least the width of int, and with 32-bit int also
+      for n == 31 because the result does not fit a signed int; I write `UINT32_C(1) << n` and
+      check n < 32. `x * y` promotes both to signed int on 32-bit targets and overflows for large
+      values, so I cast one to uint32_t. `abs(INT_MIN)` is undefined because the positive value is
+      not representable; I special-case it or compute the magnitude in unsigned arithmetic as
+      `0u - (unsigned)v` when v is negative. On a 16-bit int target all the thresholds move.
+    key_points:
+      - "Type of the constant 1"
+      - "Promotion of unsigned short"
+      - "Asymmetry of two's complement"
+    follow_ups: ["Why does a Cortex-M give a different result from x86 for a shift by 32?"]
+    common_mistakes: ["Saying unsigned operand types guarantee unsigned arithmetic"]
+    references: [tb-1-07-undefined-behavior-and-integer-rules, tb-1-06-bit-manipulation]

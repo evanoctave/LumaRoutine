@@ -1,0 +1,29 @@
+# Pushing a tag such as v0.1.0 builds and tests that commit, then publishes a source archive
+# (usable with DKMS). No binary module is published: it would fit only one kernel.
+name: release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y linux-headers-generic
+      - name: Build and test
+        run: |
+          make all KDIR="$(ls -d /usr/src/linux-headers-*-generic | sort -V | tail -n 1)"
+          make test
+      - name: Source archive
+        run: git archive --format=tar.gz --prefix=src/ -o "source-$GITHUB_REF_NAME.tar.gz" HEAD
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" "source-$GITHUB_REF_NAME.tar.gz"
+          --verify-tag --generate-notes

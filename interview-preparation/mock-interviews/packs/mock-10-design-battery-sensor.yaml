@@ -1,0 +1,73 @@
+pack_id: mock-10-design-battery-sensor
+title: "Embedded system design A: battery-powered wireless temperature sensor"
+format: system design
+difficulty: 4
+duration_minutes: 50
+chapters: [tb-4-25-low-power-design, tb-4-27-wireless-and-embedded-networking, tb-4-16-ota-firmware-updates, tb-4-22-firmware-architecture-patterns]
+summary: "Requirements, power budget, architecture, failure handling and updates for a small product."
+candidate_brief: |
+  Design a sensor that reports room temperature to a server and runs from a battery for as long
+  as is practical. 50 minutes, one whiteboard. Ask what you need to know.
+setup: |
+  Hold these until asked: report every 5 minutes; accuracy 0.5 degree C; indoor; 200 units;
+  target life 2 years; a gateway exists; users swap batteries. If never asked, note it.
+sections:
+  - id: s1
+    title: Requirements
+    minutes: 8
+    script: "Here is the one-line brief. Over to you."
+    questions:
+      - id: q1
+        category: system-design
+        prompt: "What do you need to know before you design anything?"
+        strong: ["Report rate, accuracy, lifetime, range and gateway, environment, unit cost and count, update and provisioning needs", "Restates requirements and picks the ones that drive the design"]
+        probes: ["Which requirement is most expensive?"]
+  - id: s2
+    title: Architecture and power
+    minutes: 20
+    script: "Draw the blocks, then tell me whether the battery lasts."
+    questions:
+      - id: q2
+        category: system-design
+        prompt: "Block diagram: parts by category, buses, power tree. Which radio and why?"
+        strong: ["MCU with a deep sleep mode, digital sensor on I2C, low-power radio matched to range and gateway", "Compares Wi-Fi association cost with BLE or a sub-GHz link using reasons, not brand names"]
+        probes: ["What must be powered off in sleep?"]
+      - id: q3
+        category: system-design
+        prompt: "Estimate average current and battery capacity needed for two years."
+        strong: ["States assumed currents and durations as assumptions", "Duty-cycle average plus sleep floor, then margin for self-discharge, regulator and temperature"]
+        probes: ["Halve the report rate: how much do you gain?"]
+  - id: s3
+    title: Firmware and failure
+    minutes: 17
+    script: "Now the unhappy paths."
+    questions:
+      - id: q4
+        category: firmware-design
+        prompt: "Draw the firmware state machine. What happens when the gateway is away for a day?"
+        strong: ["Sleep, measure, transmit, back off; bounded retries", "Buffers readings with a stated policy when full; watchdog; reset cause recorded"]
+        probes: ["All 200 units regain the gateway at once. Problem?"]
+      - id: q5
+        category: firmware-design
+        prompt: "How do you update firmware in the field without bricking units?"
+        strong: ["Image verified before use, two slots or a recovery path, rollback when the new image fails to confirm", "Authenticity check, not only a CRC"]
+        probes: ["Power fails halfway. Walk through the next boot."]
+  - id: s4
+    title: Wrap-up
+    minutes: 5
+    script: "Summarise your riskiest assumption."
+    questions:
+      - id: q6
+        category: system-design
+        prompt: "What would you prototype first, and how would you know it failed?"
+        strong: ["Measures sleep current and radio energy early with a pass threshold"]
+        probes: []
+criteria:
+  - {id: c1, name: "Requirements", weight: 20, strong: "Asks before designing", weak: "Starts with a favourite chip"}
+  - {id: c2, name: "Architecture and trade-offs", weight: 25, strong: "Alternatives compared with reasons", weak: "One unexplained choice"}
+  - {id: c3, name: "Power estimate", weight: 20, strong: "Arithmetic with assumptions and margin", weak: "No numbers"}
+  - {id: c4, name: "Failure and update design", weight: 25, strong: "Offline, power loss and rollback handled", weak: "Happy path only"}
+  - {id: c5, name: "Communication", weight: 10, strong: "Readable diagram, clear summary", weak: "Unfollowable"}
+debrief:
+  - "Which requirement did you never ask about?"
+  - "Which number did you assume without saying so?"

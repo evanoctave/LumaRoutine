@@ -1,0 +1,26 @@
+id: dbg-039-dosing-pump-wrong-after-service-visit
+title: "The dosing pump that goes wrong after a service visit"
+kind: debugging
+category: stack-overflow
+difficulty: 4
+language: c
+estimated_minutes: 75
+tools: [gdb-multiarch, qemu, map file, fstack-usage]
+summary: "A bare-metal dosing controller occasionally delivers absurd volumes, always some time after a technician has visited."
+commands:
+  build: "make"
+  run: "make run"
+  test: "make test"
+  clean: "make clean"
+files:
+  editable: [src/report.c, src/pump.c, src/events.c, src/board.c, src/main.c, include/report.h, include/pump.h, include/events.h, linker.ld]
+  readonly: [Makefile, tests/test_main.c, kit/startup.c, kit/semihost.h, kit/uart_console.h, include/board.h]
+hints: hints.md
+solution_dir: solution
+verify:
+  broken_must_fail: true
+  solution_must_pass: true
+  timeout_seconds: 120
+requires: [make, arm-none-eabi-gcc, arm-none-eabi-size, qemu-system-arm, timeout]
+platforms: [linux]
+skills: [tb-1-03-memory-model-stack-heap-static, tb-3-07-linkers-loaders-and-object-files, tb-4-02-bare-metal-programming-and-startup, tb-3-09-debugging-tools-and-methodology]

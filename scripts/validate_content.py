@@ -76,7 +76,11 @@ class Report:
             self.err(path, f"{what} id {ident!r} must be kebab-case [a-z0-9._-]")
             return
         prev = self.ids.get(ident)
-        if prev is not None and prev != path:
+        # A manifest (challenge.yaml, lab.yaml, ...) and the README.md beside it describe the same
+        # item, so they may share one id.
+        same_item = (prev is not None and prev.parent == path.parent
+                     and "README.md" in (prev.name, path.name))
+        if prev is not None and prev != path and not same_item:
             self.err(path, f"duplicate id {ident!r} (also in {rel(prev)})")
         else:
             self.ids[ident] = path

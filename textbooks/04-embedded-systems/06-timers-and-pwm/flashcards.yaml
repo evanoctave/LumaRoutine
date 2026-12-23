@@ -1,0 +1,26 @@
+deck_id: tb-4-06-timers-and-pwm-cards
+source: tb-4-06-timers-and-pwm
+title: "Timers and PWM"
+cards:
+  - {id: c01, front: "Update frequency of an up-counting STM32 timer?", back: "f_tim / ((PSC+1) * (ARR+1))", tags: [time-base]}
+  - {id: c02, front: "What is the update event?", back: "Counter overflow/underflow (or UG): sets UIF and copies preload registers to shadows.", tags: [time-base]}
+  - {id: c03, front: "F446, TIMPRE=0: timer clock when the APB prescaler is not 1?", back: "2 x PCLK", tags: [clocks]}
+  - {id: c04, front: "F446: which STM32 timers have 32-bit counters?", back: "TIM2 and TIM5", tags: [timers]}
+  - {id: c05, front: "Which bit buffers ARR, and which buffers CCR1?", back: "CR1.ARPE; CCMR1.OC1PE", tags: [preload]}
+  - {id: c06, front: "Why write EGR.UG during timer init?", back: "To load PSC (and other preloads) into the shadow registers before the first period.", tags: [preload, init]}
+  - {id: c07, front: "Side effect of EGR.UG when URS = 0?", back: "It sets UIF (and can raise the interrupt).", tags: [init]}
+  - {id: c08, front: "How do you clear TIM SR flags?", back: "Write 0 to the flag and 1 elsewhere: SR = ~FLAG (rc_w0).", tags: [flags]}
+  - {id: c09, front: "PWM mode 1, up-counting: when is the channel active?", back: "While CNT < CCR", tags: [pwm]}
+  - {id: c10, front: "Edge-aligned PWM duty formula?", back: "CCR / (ARR+1)", tags: [pwm]}
+  - {id: c11, front: "Center-aligned PWM frequency?", back: "f_cnt / (2 * ARR)", tags: [pwm]}
+  - {id: c12, front: "PWM configured on TIM1 but no output. Which extra bit do advanced timers need?", back: "BDTR.MOE (main output enable)", tags: [pwm, advanced]}
+  - {id: c13, front: "Purpose of dead time?", back: "Both switches of a half bridge are off briefly so they never conduct together (shoot-through).", tags: [advanced]}
+  - {id: c14, front: "Nominal hobby servo signal?", back: "1 to 2 ms pulse repeated at about 50 Hz (verify per servo).", tags: [pwm]}
+  - {id: c15, front: "What does input capture do at the selected edge?", back: "Hardware copies CNT into CCR and sets CCxIF.", tags: [capture]}
+  - {id: c16, front: "What does CC1OF mean?", back: "A capture occurred while CC1IF was still set: a value was overwritten.", tags: [capture]}
+  - {id: c17, front: "Wrap-safe elapsed-time test?", back: "(uint32_t)(now - start) >= duration", tags: [wraparound]}
+  - {id: c18, front: "When does a 32-bit millisecond counter wrap?", back: "After about 49.7 days", tags: [wraparound]}
+  - {id: c19, front: "Drift-free periodic rescheduling?", back: "next += period (not next = now + period)", tags: [software-timers]}
+  - {id: c20, front: "1 ppm per day equals?", back: "86.4 ms", tags: [accuracy]}
+  - {id: c21, front: "Cortex-M4 interrupt entry latency with zero wait states?", back: "12 cycles", tags: [latency]}
+  - {id: c22, front: "SysTick counter width and direction?", back: "24-bit, counts down", tags: [systick]}

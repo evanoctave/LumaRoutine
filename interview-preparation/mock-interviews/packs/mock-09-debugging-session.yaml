@@ -1,0 +1,93 @@
+pack_id: mock-09-debugging-session
+title: "Live debugging session: the telemetry receiver"
+format: debugging interview
+difficulty: 3
+duration_minutes: 45
+chapters: [tb-1-07-undefined-behavior-and-integer-rules, tb-3-09-debugging-tools-and-methodology, tb-4-10-uart]
+summary: "A real broken C program with two planted bugs. You are scored on method as much as on the fix."
+candidate_brief: |
+  45 minutes. Work in a copy of mock-interviews/debugging-exercise/ and read its README first.
+  Narrate what you believe, what you will check and what you learned. Tools of your choice.
+setup: |
+  Read debugging-exercise/solution/README.md beforehand. Do not open it in front of the
+  candidate. Hints, in order, only after 5 minutes without progress: (1) roughly how many bytes
+  had arrived when it stopped working? (2) what type are head and tail? For the second bug:
+  what state survives a rejected frame?
+sections:
+  - id: s1
+    title: Briefing
+    minutes: 3
+    script: "Here is the bug report. 100 frames are sent, one is damaged. You should see 99 good and 1 bad."
+    questions:
+      - id: q1
+        category: debugging
+        prompt: "Before running anything: what questions do you have about the report?"
+        strong: ["Asks what is observed, whether it is deterministic, what changed, whether bytes are reported dropped"]
+        probes: []
+  - id: s2
+    title: Reproduce
+    minutes: 7
+    script: "Reproduce it and describe the symptom precisely."
+    questions:
+      - id: q2
+        category: debugging
+        prompt: "Run `make run`. What exactly is wrong, and when does it start?"
+        strong: ["Good count stops at 31 between frames 30 and 39, bad stays 0, dropped stays 0", "Converts that into a byte count (about 8 bytes per frame) and notices it is near 256"]
+        probes: ["What does dropped=0 tell you, and what does it not?"]
+  - id: s3
+    title: First bug
+    minutes: 15
+    script: "Find it. Tell me your hypothesis before each experiment."
+    questions:
+      - id: q3
+        category: debugging
+        prompt: "Locate the cause of the stall and fix it."
+        strong:
+          - "Narrows to ring or parser with evidence (count bytes pushed and popped)"
+          - "Identifies uint8_t promotion to int making the difference negative"
+          - "Fix converts the difference to uint8_t; explains why the ring size must divide 256"
+        probes: ["Why did no compiler warning fire?", "Would AddressSanitizer find this?"]
+  - id: s4
+    title: Second bug
+    minutes: 10
+    script: "Run it again."
+    questions:
+      - id: q4
+        category: debugging
+        prompt: "What is wrong now, and why was it invisible before?"
+        strong:
+          - "After the damaged frame every frame is rejected"
+          - "Checksum state is only reset on success; initialise it at the start of each frame"
+          - "It was hidden because the stall happened before frame 70"
+        probes: ["What general design rule prevents this?"]
+  - id: s5
+    title: Prevention
+    minutes: 7
+    script: "Make sure it cannot come back."
+    questions:
+      - id: q5
+        category: debugging
+        prompt: "Which tests would you add, and what would change if ring_push really ran in an interrupt?"
+        strong:
+          - "Ring test across index wrap; bad frame followed by good frame"
+          - "volatile or atomics on the shared indices, data written before the index is published"
+        probes: ["How would you find this on a board with no printf?"]
+  - id: s6
+    title: Wrap-up
+    minutes: 3
+    script: "Summarise the two bugs as you would in a bug tracker."
+    questions:
+      - id: q6
+        category: behavioral
+        prompt: "Give me the summary: symptom, root cause, fix, how verified."
+        strong: ["Four short, accurate sentences per bug"]
+        probes: []
+criteria:
+  - {id: c1, name: "Reproduction and observation", weight: 20, strong: "Precise symptom before reading code", weak: "Edits code immediately"}
+  - {id: c2, name: "Hypothesis-driven search", weight: 35, strong: "Each experiment can disprove something", weak: "Random edits and prints"}
+  - {id: c3, name: "Root cause and fix", weight: 25, strong: "Both fixed and explained", weak: "Symptom patched"}
+  - {id: c4, name: "Verification and prevention", weight: 10, strong: "Re-runs, adds tests", weak: "Stops at first green"}
+  - {id: c5, name: "Narration", weight: 10, strong: "A listener could take over at any point", weak: "Silent"}
+debrief:
+  - "How long before your first written hypothesis?"
+  - "Which tool would have shortened the search?"

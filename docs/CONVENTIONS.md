@@ -92,6 +92,9 @@ updated: 2026-12-22
 ---
 ```
 
+The `README.md` of a challenge, lab, assessment or template may carry the same `id` as the manifest
+beside it (they describe one item); every other id is unique across the repository.
+
 `README.md` files that only describe a directory use `type: doc` and may omit
 `difficulty/prerequisites/next/verified`.
 
@@ -455,6 +458,12 @@ Every top-level directory has a `README.md` with: **Purpose**, **What is here** 
 **Status** (what is verified, what is not implemented, known issues).
 
 ## 15. Working rules for parallel contributors (AI agents)
+
+**Scratch work (learned the hard way, 2026-12-23).** Never experiment in the repository. Create the
+scratch directory and enter it in one guarded step - `cd "$(mktemp -d)" || exit 1` - or pass
+absolute paths; a bare `cd /somewhere && ...` that fails leaves every later command writing into
+the repository root. Never leave core dumps, compiler dump files or probe outputs in the tree: a
+core dump contains the process environment, which can hold access tokens.
 
 * Write only inside the paths you were assigned. Never edit root files (`README.md`,
   `MASTER_INDEX.md`, `PROGRESS.md`, `HANDOFF.md`, `CHANGELOG.md`, `Makefile`) or `docs/`.

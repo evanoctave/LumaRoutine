@@ -1,7 +1,7 @@
 /* calpush - end-of-line tool: writes the calibration table into one sensor module after
  * another. This host build talks to the simulated module.
  *
- *   usage: calpush [MODULES [TRACEFILE]]      (default: 400 modules, trace to /dev/null)
+ *   usage: calpush [MODULES [TRACEFILE]]      (default: 3000 modules, trace to /dev/null)
  */
 #include "module_sim.h"
 #include "pusher.h"
@@ -23,7 +23,7 @@ static void trace_event(void *ctx, push_event_t ev, unsigned in_flight)
 
 int main(int argc, char **argv)
 {
-    const long  modules = (argc > 1) ? strtol(argv[1], NULL, 10) : 400;
+    const long  modules = (argc > 1) ? strtol(argv[1], NULL, 10) : 3000;
     const char *path = (argc > 2) ? argv[2] : "/dev/null";
     uint8_t     table[TABLE_BYTES];
     pusher_t    pusher;
@@ -51,7 +51,7 @@ int main(int argc, char **argv)
             fprintf(stderr, "calpush: module %ld failed (%d)\n", i, rc);
             return 1;
         }
-        if (i % 50 == 0) {
+        if (i % 250 == 0) {
             printf("calpush: %ld modules done, %u blocks acknowledged\n", i,
                    pusher_acked_total(&pusher));
         }

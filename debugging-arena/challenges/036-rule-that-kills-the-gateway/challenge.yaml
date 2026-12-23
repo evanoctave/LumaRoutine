@@ -11,6 +11,7 @@ commands:
   build: "make"
   run: "make run"
   test: "make test"
+  clean: "make clean"
 files:
   editable: [src/filter.c, include/filter.h]
   readonly: [Makefile, src/gwsim.c, tests/test_filter.c, tests/small_stack.h, data/incident-rules.txt]

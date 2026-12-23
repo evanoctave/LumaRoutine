@@ -1,0 +1,10 @@
+id: assess-elec-02-interfaces-and-power
+title: "Electrical 2: Interfaces and power"
+level: electrical
+domains: [electronics, embedded]
+time_limit_minutes: 150
+parts:
+  - {kind: quiz, file: quiz.yaml, weight: 60}
+  - {kind: written, file: written.md, weight: 40, rubric: rubric.md}
+passing_score: 70
+mastery_evidence: "Timed, no AI or simulator; numeric answers auto-graded, judgement self-scored against rubric."

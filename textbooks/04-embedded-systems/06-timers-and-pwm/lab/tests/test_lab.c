@@ -50,7 +50,7 @@ static void test_plan(void)
     CHECK(plan(16000000u, 8000000000u, 16u, PP_EDGE, 2u, &p));      /* 8 MHz */
     CHECK(p.psc == 0u && p.arr == 1u);
     CHECK(plan(16000000u, 50u, 16u, PP_EDGE, 2u, &p));              /* 0.05 Hz */
-    CHECK(p.actual_mhz == 50u && (uint64_t)(p.psc + 1u) * (p.arr + 1u) >= 316000000u);
+    CHECK(p.actual_mhz == 50u && (uint64_t)(p.psc + 1u) * (p.arr + 1u) == 320000000u);
 
     pp_plan_t keep = { 7u, 7u, 7u, 7u };
     CHECK(!plan(16000000u, 20000000u, 16u, PP_EDGE, 1000u, &keep)); /* only 800 steps */

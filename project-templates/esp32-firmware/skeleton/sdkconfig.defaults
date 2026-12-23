@@ -1,0 +1,5 @@
+# Settings that differ from the ESP-IDF defaults. Commit this file, not sdkconfig.
+# After editing it, delete sdkconfig (or run "idf.py set-target esp32") so it is read again.
+CONFIG_IDF_TARGET="esp32"
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"

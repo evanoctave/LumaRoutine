@@ -1,0 +1,101 @@
+bank_id: iq-tb-4-06-timers-and-pwm
+category: embedded
+source: tb-4-06-timers-and-pwm
+title: "Timers and PWM"
+questions:
+  - id: iq-tb-4-06-timers-and-pwm-01
+    question: |
+      You need a 1 kHz interrupt from a timer. Walk me through everything from the clock to the handler.
+    level: intern
+    difficulty: 2
+    tags: [time-base, interrupts]
+    answer: |
+      First I find the timer's input clock from the clock tree, remembering that on STM32 it can be twice the APB clock. I enable the peripheral clock, choose PSC and ARR so that f_tim / ((PSC+1)(ARR+1)) is 1000, force an update to load the prescaler and clear the flag it sets. Then I enable the update interrupt in the timer and the IRQ in the NVIC with a priority, and start the counter. The handler clears the update flag first, with a plain write of the complemented mask, does minimal work and communicates through volatile data. I verify the rate with a pin on a logic analyzer.
+    key_points: ["Timer clock is derived, not assumed", "The +1 terms", "Two-level interrupt enable", "Flag clearing", "Measure the result"]
+    follow_ups: ["What would you see if the flag were not cleared?"]
+    common_mistakes: ["Using PCLK as the timer clock", "Omitting the NVIC or peripheral clock enable"]
+    references: [tb-4-06-timers-and-pwm]
+  - id: iq-tb-4-06-timers-and-pwm-02
+    question: |
+      Why do timers have preload registers?
+    level: intern
+    difficulty: 2
+    tags: [preload]
+    answer: |
+      Software writes at an arbitrary point in the period. Without buffering, a new compare value can produce an extra or truncated pulse, and a smaller auto-reload written below the current count makes the counter run to its maximum before wrapping. With preload, the write goes to a holding register that is copied to the active one at the update event, so each period is internally consistent. UDIS lets several registers change as one set.
+    key_points: ["Glitch and overrun mechanisms", "Copy at the update event", "Forced update at init"]
+    follow_ups: ["When would you want preload disabled?"]
+    common_mistakes: ["Calling it a performance feature"]
+    references: [tb-4-06-timers-and-pwm]
+  - id: iq-tb-4-06-timers-and-pwm-03
+    question: |
+      How do you implement a timeout that survives tick counter rollover?
+    level: intern
+    difficulty: 2
+    tags: [wraparound]
+    answer: |
+      Store the start tick and the duration, and test (uint32_t)(now - start) >= duration. Unsigned subtraction is modular, so it gives the true elapsed time across a wrap as long as that time is under 2^32 ticks. Comparing now >= start + duration is wrong near the wrap. I test it with a fake clock that starts just below the maximum.
+    key_points: ["Difference, not absolute comparison", "Range limit", "How to test"]
+    follow_ups: ["What if you store only an absolute deadline?", "What about a 16-bit counter in C?"]
+    common_mistakes: ["Special-casing the overflow with extra branches", "Forgetting integer promotion for 16-bit types"]
+    references: [tb-4-06-timers-and-pwm]
+  - id: iq-tb-4-06-timers-and-pwm-04
+    question: |
+      What limits PWM resolution, and how would you choose a PWM frequency?
+    level: new-grad
+    difficulty: 3
+    tags: [pwm]
+    answer: |
+      The number of duty steps is the number of timer counts in a period, f_tim divided by prescaler times f_pwm, so resolution and frequency trade off directly. The frequency is set by the load: high enough that the load averages it (flicker for LEDs, current ripple and audibility for motors), low enough for switching losses and for the resolution I need. Then I check that the step count meets the requirement; center-aligned halves it at the same frequency.
+    key_points: ["steps x frequency = counter clock", "Load-driven choice", "Switching loss", "Alignment"]
+    follow_ups: ["How can you get more effective resolution than the timer offers?"]
+    common_mistakes: ["Claiming 16-bit resolution because the timer is 16-bit"]
+    references: [tb-4-06-timers-and-pwm]
+  - id: iq-tb-4-06-timers-and-pwm-05
+    question: |
+      How would you measure the frequency and duty cycle of an incoming signal?
+    level: new-grad
+    difficulty: 3
+    tags: [capture]
+    answer: |
+      Input capture, or PWM input mode where two channels on the same pin capture opposite edges and the rising edge resets the counter, giving period and high time directly. I choose the counter clock for resolution and range, count overflows for slow signals and handle the pending-overflow race, and add a signal-lost timeout. For high frequencies the one-count quantisation dominates, so I count edges over a gate time instead.
+    key_points: ["Hardware timestamps", "Resolution/range trade-off", "Overflow handling", "Gate counting for fast signals"]
+    follow_ups: ["How do you reject glitches?"]
+    common_mistakes: ["Reading CNT inside a GPIO interrupt and ignoring latency"]
+    references: [tb-4-06-timers-and-pwm]
+  - id: iq-tb-4-06-timers-and-pwm-06
+    question: |
+      Why is `TIMx->SR &= ~TIM_SR_UIF` a bug?
+    level: new-grad
+    difficulty: 3
+    tags: [flags, concurrency]
+    answer: |
+      The status bits are cleared by writing zero and ignore writes of one. The compound assignment reads the register and writes back a copy; if hardware sets another flag in between, the copy contains zero there and clears it, losing an event. The correct form writes the complemented mask directly, which touches only the intended bit.
+    key_points: ["rc_w0 semantics", "Race between hardware and read-modify-write", "Correct form"]
+    follow_ups: ["How does a write-1-to-clear register change the answer?"]
+    common_mistakes: ["Saying volatile or a critical section fixes it: hardware is not stopped by masking interrupts"]
+    references: [tb-4-06-timers-and-pwm]
+  - id: iq-tb-4-06-timers-and-pwm-07
+    question: |
+      A periodic control task has too much jitter. How do you find out why and fix it?
+    level: experienced
+    difficulty: 4
+    tags: [latency, jitter, debugging]
+    answer: |
+      I measure first: toggle a pin at handler entry and exit and capture it over a long run, or timestamp with the cycle counter and keep a histogram and maximum. Then I list what can delay the handler: interrupt-masked sections, same or higher priority handlers, long instructions and wait states. Fixes are raising its priority, shortening or narrowing critical sections with BASEPRI, moving work elsewhere, and above all letting hardware own the timing: compare outputs for actuation and timer-triggered ADC with DMA for sampling.
+    key_points: ["Measure worst case", "Enumerate sources", "Priorities and critical sections", "Move edges and sampling into hardware"]
+    follow_ups: ["What is the difference between jitter and drift?"]
+    common_mistakes: ["Averaging instead of looking at the maximum", "Fixing by adding delays"]
+    references: [tb-4-05-interrupts-and-exceptions]
+  - id: iq-tb-4-06-timers-and-pwm-08
+    question: |
+      Design a software timer service for firmware with a few hundred timeouts.
+    level: experienced
+    difficulty: 4
+    tags: [software-timers, design]
+    answer: |
+      I fix the operations and their rates first: most protocol timeouts are started and cancelled and rarely expire, so cancel and insert should be O(1), which suggests a hashed timer wheel with intrusive doubly linked lists owned by the callers, so there is no allocation. The tick interrupt only advances a count; expiry runs in one task context, so callbacks need no interrupt safety but must not block. I define semantics precisely: wraparound, maximum delay, periodic rescheduling on the grid, cancel and restart from a callback, and handle reuse. The clock is injected so that everything is tested on a host.
+    key_points: ["Workload drives the data structure", "Execution context", "Edge-case semantics", "Testability"]
+    follow_ups: ["How would you support tickless sleep?"]
+    common_mistakes: ["Running callbacks in the tick interrupt", "Ignoring cancel-during-callback"]
+    references: [tb-4-06-timers-and-pwm]

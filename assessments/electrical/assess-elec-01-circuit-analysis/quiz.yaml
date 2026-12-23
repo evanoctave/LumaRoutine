@@ -1,0 +1,21 @@
+quiz_id: assess-elec-01-circuit-analysis-quiz
+source: assess-elec-01-circuit-analysis
+title: "Electrical 1: final numeric answers"
+questions:
+  - {id: q01, type: numeric, prompt: "P1(a): V_A in volts.", answer: 8.516, tolerance: 0.02, explanation: "13 V_A - 4 V_B = 72 and -2 V_A + 3 V_B = 12 give V_A = 264/31 V."}
+  - {id: q02, type: numeric, prompt: "P1(b): V_B in volts.", answer: 9.677, tolerance: 0.02, explanation: "V_B = (12 + 2 V_A)/3 = 300/31 V."}
+  - {id: q03, type: numeric, prompt: "P1(c): power delivered by the 12 V source, in mW.", answer: 20.90, tolerance: 0.1, explanation: "I = (12 - V_A)/2k = 1.742 mA; multiply by the source voltage, not by the drop across R1."}
+  - {id: q04, type: numeric, prompt: "P2(a): R_th in ohms.", answer: 2000, tolerance: 5, explanation: "Source shorted: R3 + (R1 parallel R2) = 1000 + 1000."}
+  - {id: q05, type: numeric, prompt: "P2(b): current in the 500 ohm load, in mA.", answer: 2.4, tolerance: 0.01, explanation: "6 V / (2000 + 500) ohm."}
+  - {id: q06, type: numeric, prompt: "P2(c): maximum load power in mW.", answer: 4.5, tolerance: 0.02, explanation: "V_th^2 / (4 R_th) = 36 / 8000 W."}
+  - {id: q07, type: numeric, prompt: "P3(b): loaded divider output in volts.", answer: 2.791, tolerance: 0.01, explanation: "R2 parallel 100k = 9.09k; 12 x 9.09/39.09."}
+  - {id: q08, type: numeric, prompt: "P3(c): loaded output of the 3k/1k divider in volts.", answer: 2.978, tolerance: 0.005, explanation: "R2 parallel 100k = 990.1 ohm; 12 x 990.1/3990.1."}
+  - {id: q09, type: numeric, prompt: "P4(a): time to reach 2.0 V, in ms.", answer: 43.78, tolerance: 0.3, explanation: "t = -RC ln(1 - 2.0/3.3). Using ln(2.0/3.3) is the usual slip."}
+  - {id: q10, type: numeric, prompt: "P4(d): time to fall from 3.3 V to 0.8 V, in ms.", answer: 66.6, tolerance: 0.4, explanation: "t = RC ln(3.3/0.8)."}
+  - {id: q11, type: numeric, prompt: "P5(a): cutoff frequency in Hz.", answer: 994.7, tolerance: 3, explanation: "1/(2 pi R C). Omitting 2 pi gives rad/s."}
+  - {id: q12, type: numeric, prompt: "P5(b): gain at 10 kHz in dB (include the sign).", answer: -20.09, tolerance: 0.15, explanation: "20 log10(1/sqrt(1 + (f/fc)^2))."}
+  - {id: q13, type: numeric, prompt: "P5(c): phase at 10 kHz in degrees (include the sign).", answer: -84.3, tolerance: 0.5, explanation: "-atan(f/fc); the output lags."}
+  - {id: q14, type: numeric, prompt: "P6(b): LED current with 390 ohm, in mA.", answer: 7.69, tolerance: 0.05, explanation: "(5 - 2)/390."}
+  - {id: q15, type: numeric, prompt: "P6(c): output voltage for 0.25 V input.", answer: 2.75, tolerance: 0.01, explanation: "Non-inverting gain is 1 + Rf/Rg = 11, not Rf/Rg."}
+  - {id: q16, type: numeric, prompt: "P6(e): closed-loop bandwidth in kHz.", answer: 90.9, tolerance: 1, explanation: "GBW divided by the noise gain 11."}
+  - {id: q17, type: numeric, prompt: "P7(b): base resistor in ohms.", answer: 677, tolerance: 5, explanation: "(3.3 - 0.7) V / 3.84 mA."}

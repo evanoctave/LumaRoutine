@@ -1,0 +1,39 @@
+menu "Device configuration"
+
+    config DEVICE_WIFI_SSID
+        string "Wi-Fi network name (SSID)"
+        default "CHANGE_ME_SSID"
+
+    config DEVICE_WIFI_PASSWORD
+        string "Wi-Fi password"
+        default ""
+        help
+            Stored in sdkconfig and in the firmware image, both as plain text.
+
+    config DEVICE_MQTT_URI
+        string "MQTT broker URI"
+        default "mqtt://broker.example.com:1883"
+        help
+            mqtt:// is unencrypted. Use mqtts:// with certificate verification outside a
+            network you control; that needs extra configuration in main.c.
+
+    config DEVICE_MQTT_USERNAME
+        string "MQTT user name (empty for none)"
+        default ""
+
+    config DEVICE_MQTT_PASSWORD
+        string "MQTT password or token (empty for none)"
+        default ""
+
+    config DEVICE_ID
+        string "Device identifier (letters, digits, '-' and '_', at most 32)"
+        default "device-01"
+        help
+            Used in the topic and as the MQTT client ID, so it must be unique per broker.
+
+    config DEVICE_SAMPLE_PERIOD_MS
+        int "Sampling period in milliseconds"
+        range 100 3600000
+        default 5000
+
+endmenu

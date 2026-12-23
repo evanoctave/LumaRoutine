@@ -1,0 +1,15 @@
+P3 divider loading
+V1 s 0 12
+R1 s a 30k
+R2 a 0 10k
+RL a 0 100k
+R3 s b 3k
+R4 b 0 1k
+RL2 b 0 100k
+.control
+op
+let vhi = v(a)
+let vlo = v(b)
+print vhi vlo
+.endc
+.end

@@ -1,0 +1,22 @@
+quiz_id: assess-elec-02-interfaces-and-power-quiz
+source: assess-elec-02-interfaces-and-power
+title: "Electrical 2: numeric answers"
+questions:
+  - {id: q01, type: numeric, prompt: "P1(a): minimum pull-up in ohms.", answer: 967, tolerance: 5, explanation: "(3.3 - 0.4) V / 3 mA. The V_OL has to be subtracted."}
+  - {id: q02, type: numeric, prompt: "P1(b): maximum pull-up in ohms.", answer: 2361, tolerance: 15, explanation: "t_r = R C ln(0.7/0.3) = 0.8473 R C."}
+  - {id: q03, type: numeric, prompt: "P1(c): rise time with 4.7k, in ns.", answer: 597, tolerance: 6, explanation: "0.8473 x 4700 x 150 pF; twice the limit."}
+  - {id: q04, type: numeric, prompt: "P2(a): peripheral A baud error in percent (signed).", answer: -3.55, tolerance: 0.03, explanation: "N = 9 gives 111111 baud."}
+  - {id: q05, type: numeric, prompt: "P2(b): peripheral B baud error in percent (signed).", answer: -0.079, tolerance: 0.005, explanation: "N = 139/16 gives 115108 baud."}
+  - {id: q06, type: numeric, prompt: "P2(c): time for 64 bytes in ms.", answer: 5.556, tolerance: 0.02, explanation: "8N1 is 10 bit times per byte."}
+  - {id: q07, type: numeric, prompt: "P3(a): divider high level in volts.", answer: 3.235, tolerance: 0.01, explanation: "5 x 3.3/5.1."}
+  - {id: q08, type: numeric, prompt: "P3(b): 10-90 rise time in ns.", answer: 38.4, tolerance: 0.6, explanation: "2.2 x (R1 parallel R2) x C."}
+  - {id: q09, type: numeric, prompt: "P3(c): rise time with 180k/330k, in us.", answer: 3.84, tolerance: 0.05, explanation: "Thevenin resistance is 100 times larger."}
+  - {id: q10, type: numeric, prompt: "P4(a): regulator dissipation in W.", answer: 0.430, tolerance: 0.006, explanation: "(5 - 3.3) x 0.25 + 5 x 0.001."}
+  - {id: q11, type: numeric, prompt: "P4(b): junction temperature in degrees C.", answer: 103, tolerance: 0.6, explanation: "60 + 0.430 x 100."}
+  - {id: q12, type: numeric, prompt: "P4(c): maximum load current in mA.", answer: 379, tolerance: 3, explanation: "Allowed 0.65 W, less quiescent power, over 1.7 V."}
+  - {id: q13, type: numeric, prompt: "P4(d): buck input current from 12 V, in mA.", answer: 76.4, tolerance: 0.6, explanation: "P_in = P_out / efficiency."}
+  - {id: q14, type: numeric, prompt: "P5(a): average current in mA.", answer: 2.094, tolerance: 0.01, explanation: "Time-weighted average plus the regulator's constant current."}
+  - {id: q15, type: numeric, prompt: "P5(b): life in days.", answer: 31.8, tolerance: 0.3, explanation: "1600 mAh / 2.094 mA / 24."}
+  - {id: q16, type: numeric, prompt: "P6(a): minimum capacitance in uF.", answer: 125, tolerance: 1.5, explanation: "ESR takes 20 mV, leaving 80 mV: C = I t / dV."}
+  - {id: q17, type: numeric, prompt: "P7(a): stored energy in uJ.", answer: 255, tolerance: 3, explanation: "L I^2 / 2 with I = 5/70 A."}
+  - {id: q18, type: numeric, prompt: "P7(b): time to zero current in ms.", answer: 3.0, tolerance: 0.05, explanation: "(L/R) ln(1 + I R / V_d); not simply five time constants."}

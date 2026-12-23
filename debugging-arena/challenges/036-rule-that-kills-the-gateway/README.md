@@ -1,5 +1,5 @@
 ---
-id: dbg-036-rule-that-kills-the-gateway
+id: dbg-036-rule-that-kills-the-gateway-readme
 title: "The rule that takes the gateway down"
 type: challenge
 domain: debugging

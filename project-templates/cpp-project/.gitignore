@@ -1,0 +1,2 @@
+# The repository root ignores .vscode/; the template ships one, so re-include it.
+!skeleton/.vscode/

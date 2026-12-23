@@ -1,0 +1,26 @@
+id: dbg-038-plan-reload-takes-down-the-scheduler
+title: "The reload that takes the scheduler with it"
+kind: debugging
+category: stack-overflow
+difficulty: 3
+language: c
+estimated_minutes: 60
+tools: [gdb, asan, fstack-usage]
+summary: "A job scheduler crashes on reload at one site and not at another, although both plan sets follow the documented format."
+commands:
+  build: "make"
+  run: "make run"
+  test: "make test"
+  clean: "make clean"
+files:
+  editable: [src/plan.c, include/plan.h]
+  readonly: [Makefile, src/schedsim.c, tests/test_plan.c, tests/small_stack.h, docs/plan-format.md, data]
+hints: hints.md
+solution_dir: solution
+verify:
+  broken_must_fail: true
+  solution_must_pass: true
+  timeout_seconds: 120
+requires: [gcc, make]
+platforms: [linux, macos]
+skills: [tb-1-03-memory-model-stack-heap-static, tb-1-10-data-structures-in-c, tb-6-02-processes-and-threads, tb-3-09-debugging-tools-and-methodology]

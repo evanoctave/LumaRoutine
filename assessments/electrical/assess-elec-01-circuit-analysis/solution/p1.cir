@@ -1,0 +1,15 @@
+P1 nodal
+V1 s 0 12
+R1 s a 2k
+R2 a 0 4k
+R3 a b 3k
+R4 b 0 6k
+I1 0 b 2m
+.control
+op
+let va = v(a)
+let vb = v(b)
+let pmw = -v1#branch*12*1000
+print va vb pmw
+.endc
+.end

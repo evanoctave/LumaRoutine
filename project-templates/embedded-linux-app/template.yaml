@@ -1,0 +1,12 @@
+name: embedded-linux-app
+title: "Embedded Linux application"
+description: "C11 app for a small Linux board: hardware behind an interface with a mock, aarch64 cross build run under QEMU, systemd unit, deploy script"
+variables:
+  - {name: project_name, prompt: "Project name", default: "my-board-app"}
+  - {name: description, prompt: "One-line description", default: "A small application for an embedded Linux board."}
+  - {name: author, prompt: "Author (for the licence)", default: "Your Name"}
+post_create: ["git init -q", "echo 'Run: make test'"]
+verify:
+  build: "cmake --preset debug && cmake --build --preset debug"
+  test: "ctest --preset debug"
+requires: [cmake, make, gcc]

@@ -1,0 +1,12 @@
+E5 duty-cycled load, one 60 s period
+Iload n 0 PULSE(40u 80m 1 1m 1m 1.499 60)
+Iq n 0 55u
+V1 n 0 3.3
+.control
+tran 1m 60 0 1m
+let i_ma = -v1#branch*1000
+meas tran avg_ma avg i_ma from=0 to=60
+let days = 0.8*2000/avg_ma/24
+print avg_ma days
+.endc
+.end

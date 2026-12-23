@@ -1,0 +1,13 @@
+name: linux-driver
+title: "Out-of-tree Linux kernel module"
+description: "Misc character device skeleton, Kbuild, DKMS, userspace test program, host unit test, VM-only test script"
+variables:
+  - {name: project_name, prompt: "Project name", default: "my-driver"}
+  - {name: description, prompt: "One-line description", default: "A small misc character device driver for Linux."}
+  - {name: author, prompt: "Author (for the licence and MODULE_AUTHOR)", default: "Your Name"}
+post_create: ["git init -q", "echo 'Run: make && make test (load the module only inside a disposable VM)'"]
+verify:
+  build: 'make all KDIR="$(ls -d /usr/src/linux-headers-*-generic | sort -V | tail -n 1)"'
+  test: "make test && make test SAN=1"
+requires: [make, gcc, "linux headers (/usr/src/linux-headers-*-generic)"]
+platforms: [linux]

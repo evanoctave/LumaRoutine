@@ -1,0 +1,21 @@
+E3 divider edges
+V1 s 0 PULSE(0 5 0 10p 10p 50u 100u)
+R1 s a 1.8k
+R2 a 0 3.3k
+C1 a 0 15p
+R3 s b 180k
+R4 b 0 330k
+C2 b 0 15p
+.control
+tran 1n 40u 0 1n
+let vfinal = 5*3.3/5.1
+meas tran a1 when v(a)=0.32353 rise=1
+meas tran a2 when v(a)=2.91176 rise=1
+meas tran b1 when v(b)=0.32353 rise=1
+meas tran b2 when v(b)=2.91176 rise=1
+meas tran vhigh find v(a) at=20u
+let tr_a_ns = (a2-a1)*1e9
+let tr_b_us = (b2-b1)*1e6
+print vhigh tr_a_ns tr_b_us
+.endc
+.end

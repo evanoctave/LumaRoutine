@@ -1,0 +1,13 @@
+P4 RC charge and discharge
+V1 s 0 PWL(0 0 1n 3.3 1 3.3 1.000001 0)
+R1 s c 47k
+C1 c 0 1u
+.control
+tran 100u 1.3 0 100u
+meas tran t_hi when v(c)=2.0 rise=1
+meas tran t_lo when v(c)=0.8 fall=1
+let t_rise_ms = t_hi*1000
+let t_fall_ms = (t_lo-1)*1000
+print t_rise_ms t_fall_ms
+.endc
+.end

@@ -1,0 +1,11 @@
+name: esp32-firmware
+title: "ESP32 firmware (ESP-IDF)"
+description: "ESP-IDF project layout with the application logic in a component that is also unit-tested on the host with plain CMake"
+variables:
+  - {name: project_name, prompt: "Project name", default: "my-esp32-app"}
+  - {name: description, prompt: "One-line description", default: "Firmware for an ESP32."}
+  - {name: author, prompt: "Author (for the licence)", default: "Your Name"}
+post_create: ["git init -q", "echo 'Host tests: cmake -S host_test -B build-host && cmake --build build-host && ctest --test-dir build-host'"]
+# verify covers the host tests only. idf.py build needs ESP-IDF and has not been run.
+verify: {build: "cmake -S host_test -B build-host -DCMAKE_BUILD_TYPE=Debug && cmake --build build-host", test: "ctest --test-dir build-host --output-on-failure --no-tests=error"}
+requires: [cmake, cc]

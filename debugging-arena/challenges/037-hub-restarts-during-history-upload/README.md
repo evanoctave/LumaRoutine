@@ -1,5 +1,5 @@
 ---
-id: dbg-037-hub-restarts-during-history-upload
+id: dbg-037-hub-restarts-during-history-upload-readme
 title: "The hub that restarts while sensors catch up"
 type: challenge
 domain: debugging

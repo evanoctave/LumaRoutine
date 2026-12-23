@@ -1,0 +1,13 @@
+P5 low pass
+V1 s 0 DC 0 AC 1
+R1 s o 1.6k
+C1 o 0 100n
+.control
+set units=degrees
+ac dec 1000 10 100k
+meas ac gain_db find vdb(o) at=10k
+meas ac phase_deg find vp(o) at=10k
+meas ac fc when vdb(o)=-3.0103 fall=1
+print gain_db phase_deg fc
+.endc
+.end

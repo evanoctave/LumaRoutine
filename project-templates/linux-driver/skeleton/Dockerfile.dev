@@ -1,0 +1,17 @@
+# Reproducible BUILD environment. A container shares the host kernel, so it can compile the
+# module against Debian's headers but must never be used to load it.
+#   docker build -f Dockerfile.dev --build-arg UID="$(id -u)" -t kmod-dev .
+#   docker run --rm -v "$PWD:/work" kmod-dev \
+#     sh -c 'make KDIR="$(ls -d /usr/src/linux-headers-*-$(dpkg --print-architecture) | sort -V | tail -n 1)"'
+FROM debian:bookworm-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        build-essential "linux-headers-$(dpkg --print-architecture)" \
+        clang-format cppcheck ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+ARG UID=1000
+RUN useradd --create-home --uid "$UID" --shell /bin/bash dev
+USER dev
+WORKDIR /work
+CMD ["bash"]

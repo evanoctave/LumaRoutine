@@ -1,0 +1,13 @@
+# Approximates the Linux kernel coding style (tabs of 8, 80 columns).
+# The kernel source tree ships its own .clang-format; checkpatch has the last word.
+---
+BasedOnStyle: LLVM
+IndentWidth: 8
+TabWidth: 8
+UseTab: Always
+ColumnLimit: 80
+BreakBeforeBraces: Linux
+AllowShortFunctionsOnASingleLine: None
+AllowShortIfStatementsOnASingleLine: Never
+IndentCaseLabels: false
+SortIncludes: Never

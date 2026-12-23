@@ -67,7 +67,7 @@ Then answer without looking at the code: why can your planner stop searching whe
 
 ## Troubleshooting
 
-- *Planner is right on exact cases, wrong on one other:* compare errors on the values the header defines (rounded millihertz), not on `ARR` differences.
+- *Planner returns an early prescaler for 1 Hz:* you are comparing rounded frequencies. Compare the exact integer residual the header defines.
 - *Planner hangs:* you are looping over `ARR` as well as `PSC`. For a given `PSC` only the neighbours of one `ARR` can be best.
 - *Pool passes until the wrap test:* you compare deadlines with `<`. Compare distances from `now`.
 - *A callback runs twice in one poll, or forever:* decide which timers are due before running any callback, or mark what was created during this poll.

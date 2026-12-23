@@ -1,0 +1,121 @@
+deck_id: tb-1-07-undefined-behavior-and-integer-rules-cards
+source: tb-1-07-undefined-behavior-and-integer-rules
+title: Undefined behavior and the integer rules
+cards:
+- id: c01
+  front: What does the standard require of a program execution that has undefined behaviour?
+  back: Nothing at all, including for what happens before the undefined operation.
+  tags:
+  - categories
+- id: c02
+  front: How does implementation-defined behaviour differ from unspecified behaviour?
+  back: Both are permitted choices; implementation-defined choices must be documented.
+  tags:
+  - categories
+- id: c03
+  front: What is the as-if rule?
+  back: The compiler may transform the program in any way that preserves the abstract machine's observable
+    behaviour.
+  tags:
+  - optimizer
+- id: c04
+  front: What are the integer promotions?
+  back: Types ranked below int convert to int if int holds all their values, otherwise to unsigned int.
+  tags:
+  - promotion
+- id: c05
+  front: '32-bit int: what type does `uint8_t + uint8_t` have?'
+  back: int (signed).
+  tags:
+  - promotion
+- id: c06
+  front: 'Signed and unsigned operands of equal rank: what is the common type?'
+  back: The unsigned type.
+  tags:
+  - conversions
+- id: c07
+  front: What determines the type of `a << b`?
+  back: Only the promoted left operand.
+  tags:
+  - shifts
+- id: c08
+  front: Which shift counts are undefined?
+  back: Negative counts and counts >= the width of the promoted left operand.
+  tags:
+  - shifts
+- id: c09
+  front: Result of converting an out-of-range value to an unsigned type?
+  back: The value modulo 2^N (defined).
+  tags:
+  - conversions
+- id: c10
+  front: Result of converting an out-of-range integer to a signed type?
+  back: Implementation-defined (or an implementation-defined signal).
+  tags:
+  - conversions
+- id: c11
+  front: Converting a float whose integral part does not fit the integer type is what?
+  back: Undefined behaviour.
+  tags:
+  - conversions
+- id: c12
+  front: Which integer division, besides division by zero, is undefined?
+  back: 'INT_MIN / -1 (and INT_MIN % -1): the quotient does not fit.'
+  tags:
+  - division
+- id: c13
+  front: Wrap-safe timeout test for an unsigned tick counter?
+  back: (now - start) >= timeout, computed in the counter's unsigned width.
+  tags:
+  - wraparound
+- id: c14
+  front: Value of `n - 1` when `size_t n` is 0?
+  back: SIZE_MAX.
+  tags:
+  - size_t
+- id: c15
+  front: Overflow-free test that [off, off+len) fits in cap?
+  back: off <= cap && len <= cap - off
+  tags:
+  - bounds
+- id: c16
+  front: Overflow-free precondition for size_t a * b?
+  back: b == 0 || a <= SIZE_MAX / b
+  tags:
+  - overflow
+- id: c17
+  front: Which lvalue types may always access any object's bytes?
+  back: Character types (char, signed char, unsigned char).
+  tags:
+  - aliasing
+- id: c18
+  front: Portable way to get the bits of a float as uint32_t?
+  back: memcpy the object representation into a uint32_t.
+  tags:
+  - aliasing
+- id: c19
+  front: Is plain `char` signed?
+  back: 'Implementation-defined: signed on x86, unsigned in the Arm (Cortex-M) ABI.'
+  tags:
+  - implementation-defined
+- id: c20
+  front: In which order are function arguments evaluated in C?
+  back: Unspecified.
+  tags:
+  - sequencing
+- id: c21
+  front: Which GCC/Clang builtin detects multiplication overflow?
+  back: __builtin_mul_overflow(a, b, &result); returns true if the result does not fit.
+  tags:
+  - builtins
+- id: c22
+  front: What does -fno-sanitize-recover=all do?
+  back: Makes a sanitizer report terminate the program with failure instead of continuing.
+  tags:
+  - tools
+- id: c23
+  front: What does -fwrapv do?
+  back: Defines signed overflow of add, subtract and multiply to wrap, removing the optimizer's no-overflow
+    assumption.
+  tags:
+  - tools

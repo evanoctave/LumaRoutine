@@ -1,0 +1,153 @@
+quiz_id: tb-4-06-timers-and-pwm-quiz
+source: tb-4-06-timers-and-pwm
+title: "Timers and PWM: knowledge check"
+questions:
+  - id: q01
+    type: numeric
+    prompt: |
+      A timer's input clock is 84 MHz, `PSC = 83`, `ARR = 4999`. What is the update frequency in Hz?
+    answer: 200
+    tolerance: 0.01
+    explanation: |
+      84 MHz / 84 = 1 MHz; 1 MHz / 5000 = 200 Hz. Forgetting either "+1" gives a slightly different value.
+    tags: [time-base]
+    difficulty: 1
+  - id: q02
+    type: mcq
+    prompt: |
+      STM32F446, HCLK = 180 MHz, APB1 prescaler 4, TIMPRE = 0. What clock reaches the TIM2 prescaler?
+    choices: ["45 MHz", "90 MHz", "180 MHz", "22.5 MHz"]
+    answer: 1
+    explanation: |
+      PCLK1 is 45 MHz, and because the APB1 prescaler is not 1 the timer clock is twice PCLK1. 45 MHz is the classic mistake; 180 MHz would apply with TIMPRE = 1.
+    tags: [clocks]
+    difficulty: 2
+  - id: q03
+    type: mcq
+    prompt: |
+      Up-counting, `ARPE = 0`, 16-bit timer. `ARR` is changed from 999 to 499 while `CNT = 700`. What happens?
+    choices:
+      - "The counter reloads to 0 immediately"
+      - "The counter runs to 65535, wraps, and then uses 499"
+      - "The change takes effect at CNT = 999"
+      - "The timer stops"
+    answer: 1
+    explanation: |
+      The reload happens on a match with ARR, which the counter has already passed. An immediate reload would need a greater-or-equal comparison, which the hardware does not do. Waiting until 999 is the behaviour with preload enabled.
+    tags: [preload]
+    difficulty: 3
+  - id: q04
+    type: mcq
+    prompt: |
+      Which statement clears only the update flag safely?
+    choices:
+      - "`TIM2->SR &= ~TIM_SR_UIF;`"
+      - "`TIM2->SR = ~TIM_SR_UIF;`"
+      - "`TIM2->SR = TIM_SR_UIF;`"
+      - "`TIM2->SR |= TIM_SR_UIF;`"
+    answer: 1
+    explanation: |
+      SR bits are cleared by writing 0 and unaffected by writing 1. The read-modify-write form can clear a flag that was set between the read and the write. Writing TIM_SR_UIF alone writes 0 to every other flag and leaves UIF set.
+    tags: [flags]
+    difficulty: 2
+  - id: q05
+    type: numeric
+    prompt: |
+      Edge-aligned PWM mode 1, `ARR = 1999`, `CCR1 = 500`. Duty cycle in percent?
+    answer: 25
+    tolerance: 0.01
+    explanation: |
+      500 / 2000. The output is active for counts 0 to 499.
+    tags: [pwm]
+    difficulty: 1
+  - id: q06
+    type: numeric
+    prompt: |
+      Center-aligned PWM, counter clock 90 MHz, `ARR = 2250`. PWM frequency in kHz?
+    answer: 20
+    tolerance: 0.01
+    explanation: |
+      One period is 2 x ARR = 4500 counts. Using ARR+1 (edge-aligned) would give about 40 kHz.
+    tags: [pwm, center-aligned]
+    difficulty: 2
+  - id: q07
+    type: mcq
+    prompt: |
+      With a fixed timer clock and prescaler, you double the PWM frequency. What happens to duty resolution?
+    choices: ["Unchanged", "Halved number of steps (one bit lost)", "Doubled", "Depends on PWM mode 1 or 2"]
+    answer: 1
+    explanation: |
+      Steps = counts per period = f_cnt / f_pwm. The PWM mode changes polarity relative to the compare value, not the number of counts.
+    tags: [pwm]
+    difficulty: 2
+  - id: q08
+    type: multi
+    prompt: |
+      `uint32_t` tick counter that wraps. Which tests for "at least `t` ticks since `start`" are correct for all `start` and `t < 2^31`, assuming the check runs often enough?
+    choices:
+      - "`now - start >= t`"
+      - "`now >= start + t`"
+      - "`(uint32_t)(now - (start + t)) < 0x80000000u`"
+      - "`now - t >= start`"
+    answer: [0, 2]
+    explanation: |
+      The first compares elapsed time; the third compares the modular distance to the deadline. The second and fourth compare absolute positions on a circle and break when a wrap falls between them.
+    tags: [wraparound]
+    difficulty: 3
+  - id: q09
+    type: mcq
+    prompt: |
+      A 16-bit capture reads 0x0004 and the update flag is also pending. The handler has counted 7 overflows. Which overflow count belongs to this capture?
+    choices: ["6", "7", "8", "Cannot be determined even if the handler ran promptly"]
+    answer: 2
+    explanation: |
+      A small captured value means the counter had already wrapped when the edge arrived, so the uncounted overflow precedes it. With a value near 0xFFFF it would be 7.
+    tags: [capture]
+    difficulty: 3
+  - id: q10
+    type: numeric
+    prompt: |
+      A clock is off by 20 ppm. How many seconds of error accumulate per day?
+    answer: 1.728
+    tolerance: 0.01
+    explanation: |
+      86400 x 20e-6 = 1.728 s.
+    tags: [accuracy]
+    difficulty: 1
+  - id: q11
+    type: truefalse
+    prompt: |
+      If TIM2 and SysTick agree to within 1 ppm over an hour, the board's timekeeping is accurate to about 1 ppm.
+    answer: false
+    explanation: |
+      Both count the same oscillator. Agreement proves consistent configuration, not accuracy.
+    tags: [accuracy]
+    difficulty: 2
+  - id: q12
+    type: mcq
+    prompt: |
+      A pin must toggle with the least possible jitter at 10 kHz. Which approach?
+    choices:
+      - "Toggle in a high-priority timer ISR"
+      - "Output compare toggle mode driving the pin"
+      - "Busy-wait delay loop with interrupts enabled"
+      - "A 10 kHz SysTick handler"
+    answer: 1
+    explanation: |
+      Hardware produces the edge, so interrupt latency does not appear on the pin. Even a top-priority ISR sees critical sections and variable entry time; the delay loop is stretched by every interrupt.
+    tags: [jitter]
+    difficulty: 2
+  - id: q13
+    type: mcq
+    prompt: |
+      Init code writes PSC and ARR, then `EGR = TIM_EGR_UG`, then `DIER = TIM_DIER_UIE`, enables the NVIC line and sets CEN. On hardware with URS = 0, what goes wrong?
+    choices:
+      - "PSC is not loaded"
+      - "An interrupt fires immediately, before a full period"
+      - "The counter never starts"
+      - "ARR is ignored"
+    answer: 1
+    explanation: |
+      UG loads the shadows (so PSC is fine) but also sets UIF. Clear it before enabling UIE, or set URS.
+    tags: [init]
+    difficulty: 3

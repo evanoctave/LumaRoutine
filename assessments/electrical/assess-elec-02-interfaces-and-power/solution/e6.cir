@@ -1,0 +1,11 @@
+E6 hold-up capacitor with ESR, regulator not responding
+C1 c 0 125u ic=3.3
+Resr out c 0.1
+Iload out 0 PULSE(0 0.2 1u 10n 10n 50u 1)
+.control
+tran 0.1u 60u 0 0.1u uic
+meas tran vmin min v(out)
+let droop_mv = (3.3-vmin)*1000
+print droop_mv
+.endc
+.end

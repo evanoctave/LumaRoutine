@@ -1,0 +1,10 @@
+id: assess-elec-01-circuit-analysis
+title: "Electrical 1: Circuit analysis"
+level: electrical
+domains: [electronics]
+time_limit_minutes: 120
+parts:
+  - {kind: quiz, file: quiz.yaml, weight: 60}
+  - {kind: written, file: written.md, weight: 40, rubric: rubric.md}
+passing_score: 70
+mastery_evidence: "Timed, no AI or simulator; numeric answers auto-graded, method self-scored against rubric."

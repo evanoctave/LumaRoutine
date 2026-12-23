@@ -1,0 +1,90 @@
+pack_id: mock-07-rtos-concurrency
+title: "RTOS and concurrency"
+format: technical on-site
+difficulty: 4
+duration_minutes: 60
+chapters: [tb-4-17-rtos-fundamentals-and-freertos, tb-4-05-interrupts-and-exceptions, tb-6-02-processes-and-threads, tb-6-03-scheduling]
+summary: "Scheduling, synchronisation primitives, ISR hand-off, priority inversion and schedulability."
+candidate_brief: |
+  One hour. FreeRTOS names are fine; equivalents from any RTOS are accepted.
+setup: |
+  Draw timelines. Ask 'show me the interleaving' whenever a race is claimed.
+sections:
+  - id: s1
+    title: Basics
+    minutes: 12
+    script: "Start with the scheduler."
+    questions:
+      - id: q1
+        category: rtos
+        prompt: "What states can a task be in, and what moves it between them?"
+        strong: ["Running, ready, blocked, suspended", "A blocked task uses no CPU; events or timeouts make it ready; priority decides what runs"]
+        probes: ["What does a context switch save?"]
+      - id: q2
+        category: rtos
+        prompt: "Mutex, binary semaphore, counting semaphore, queue: when do you use each?"
+        strong: ["Mutex for ownership with priority inheritance", "Semaphore for signalling or counting resources", "Queue to move data"]
+        probes: ["Why can a mutex not be given from an ISR?"]
+  - id: s2
+    title: Failure modes
+    minutes: 18
+    script: "Now things go wrong."
+    questions:
+      - id: q3
+        category: rtos
+        prompt: "Draw a timeline of priority inversion with three tasks and give two fixes."
+        strong: ["Low holds the lock, high blocks on it, medium preempts low and so delays high without bound", "Priority inheritance or priority ceiling; also short critical sections or a single owner task"]
+        probes: ["Does priority inheritance prevent deadlock?"]
+      - id: q4
+        category: rtos
+        prompt: "Task A locks X then Y; task B locks Y then X. Show the deadlock and prevent it."
+        strong: ["Each holds one and waits for the other", "Global lock order, or take with timeout and back off, or one lock"]
+        probes: ["Name the four conditions for deadlock."]
+      - id: q5
+        category: rtos
+        prompt: "How should a UART receive interrupt hand data to a task?"
+        strong: ["Short ISR, queue or stream buffer or task notification using the FromISR call", "Request a context switch if a higher priority task woke", "Interrupt priority must be one the kernel allows to call its API"]
+        probes: ["What happens if the queue is full?"]
+  - id: s3
+    title: Schedulability
+    minutes: 12
+    script: "Numbers now. Fixed priorities, rate monotonic, deadlines equal periods."
+    questions:
+      - id: q6
+        category: rtos
+        prompt: "Tasks (period, cost in ms): (10, 4), (20, 6), (50, 14). Do they all meet their deadlines?"
+        strong:
+          - "Utilisation 0.98, above the three-task bound of about 0.78, so the bound test is inconclusive"
+          - "Response time analysis of the third task passes 50 ms (reaches 52), so it misses"
+        probes: ["Which change would you make first?", "What does the bound ignore?"]
+  - id: s4
+    title: Coding
+    minutes: 13
+    script: "Pseudocode with real API names is fine."
+    questions:
+      - id: q7
+        category: rtos
+        prompt: "Write a task that samples every 10 ms without drift and sends readings to a logging task that may stall."
+        strong:
+          - "Periodic delay relative to the last wake time, not a relative delay"
+          - "Bounded queue send with zero or short timeout, drop counter, explicit policy when full"
+          - "Sizes the stack and says how to check its high-water mark"
+        probes: ["Where is jitter coming from?"]
+  - id: s5
+    title: Wrap-up
+    minutes: 5
+    script: "Questions for me?"
+    questions:
+      - id: q8
+        category: rtos
+        prompt: "When would you not use an RTOS?"
+        strong: ["Few simple jobs, very tight memory, or hard timing handled entirely by hardware and interrupts"]
+        probes: []
+criteria:
+  - {id: c1, name: "Primitives and scheduling", weight: 25, strong: "Picks the primitive for a stated reason", weak: "Mutex for everything"}
+  - {id: c2, name: "Failure-mode reasoning", weight: 30, strong: "Produces the interleaving", weak: "Names the term only"}
+  - {id: c3, name: "Real-time analysis", weight: 20, strong: "Computes and interprets correctly", weak: "No method"}
+  - {id: c4, name: "Design and code", weight: 25, strong: "Bounded, drift-free, observable", weak: "Unbounded waits"}
+debrief:
+  - "Redo the response-time iteration by hand."
+  - "Which of your blocking calls had no timeout?"

@@ -1,0 +1,26 @@
+id: dbg-025-autosampler-wrong-vial
+title: "The autosampler that files a result under the wrong vial"
+kind: debugging
+category: use-after-free
+difficulty: 5
+language: c
+estimated_minutes: 120
+tools: [gdb, qemu, map file]
+summary: "Bare-metal motion control for a lab autosampler occasionally measures the previous vial and records it as the next one, shortly after a motion timeout."
+commands:
+  build: "make"
+  run: "make run"
+  test: "make test"
+  clean: "make clean"
+files:
+  editable: [src/motion.c, src/soft_timer.c, include/motion.h, include/soft_timer.h]
+  readonly: [include/axis_hal.h, src/demo.c, tests/test_motion.c, kit/block_pool.c, kit/block_pool.h, kit/libc_min.c, kit/startup.c, kit/semihost.h, kit/uart_console.h, kit/stm32f4_qemu.ld, Makefile]
+hints: hints.md
+solution_dir: solution
+verify:
+  broken_must_fail: true
+  solution_must_pass: true
+  timeout_seconds: 120
+requires: [arm-none-eabi-gcc, qemu-system-arm, make]
+platforms: [linux, macos]
+skills: [tb-4-06-timers-and-pwm, tb-4-22-firmware-architecture-patterns, tb-1-09-function-pointers-callbacks-state-machines, tb-1-04-dynamic-memory-management, tb-3-09-debugging-tools-and-methodology, tb-4-23-firmware-testing]

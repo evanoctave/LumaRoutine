@@ -1,0 +1,102 @@
+pack_id: mock-03-onsite-protocols
+title: "Embedded on-site technical B: buses, framing, driver design"
+format: technical on-site
+difficulty: 3
+duration_minutes: 60
+chapters: [tb-4-10-uart, tb-4-11-spi, tb-4-12-i2c, tb-4-13-can-bus, tb-4-21-hal-and-driver-design]
+summary: "Communication peripherals: timing, electrical behaviour, failure recovery and a testable driver."
+candidate_brief: |
+  One hour. You will draw waveforms, so have paper ready.
+setup: |
+  Ask the candidate to draw. A correct drawing with labelled levels scores higher than a list.
+sections:
+  - id: s1
+    title: UART
+    minutes: 12
+    script: "Start with the simplest link."
+    questions:
+      - id: q1
+        category: embedded
+        prompt: "Draw one 8N1 frame carrying 0x55. At 115200 baud, how long is it and what is the best byte throughput?"
+        strong:
+          - "Idle high, low start bit, data least significant bit first (1,0,1,0,1,0,1,0), high stop bit"
+          - "10 bit times, about 87 microseconds, 11520 bytes per second"
+        probes: ["How does the receiver find the middle of each bit?", "What does a 5 percent baud mismatch do?"]
+      - id: q2
+        category: debugging
+        ref: iq-tb-4-01-microcontroller-architecture-05
+        prompt: "A UART printed correctly at the default clock and prints garbage after you enable the PLL. Why?"
+        strong:
+          - "Baud divider was computed from the old peripheral clock"
+          - "Recompute from the actual bus clock; confirm by measuring one bit on the wire"
+        probes: ["No scope available. How else can you confirm?"]
+  - id: s2
+    title: I2C and SPI
+    minutes: 18
+    script: "Now buses with a clock."
+    questions:
+      - id: q3
+        category: embedded
+        prompt: "Draw an I2C register read from a sensor, from START to STOP, and say who drives SDA in each part."
+        strong:
+          - "START, address plus write, ACK, register number, ACK, repeated START, address plus read, ACK, data, NACK on the last byte, STOP"
+          - "Target drives ACK after address and writes, controller drives ACK or NACK after reads"
+        probes: ["Why open-drain?", "How do you choose the pull-up value?"]
+      - id: q4
+        category: debugging
+        prompt: "After a reset in the middle of a transfer, SDA stays low and every I2C transaction fails. Explain and recover."
+        strong:
+          - "The target is still shifting out a 0 bit and waiting for clocks"
+          - "Toggle SCL as a GPIO, up to nine pulses, until SDA releases, then send STOP and reinitialise"
+        probes: ["Where in your driver does this live, and what bounds the wait?"]
+      - id: q5
+        category: embedded
+        prompt: "What do CPOL and CPHA mean, and how do you find the right SPI mode for a new device?"
+        strong:
+          - "CPOL is the idle clock level; CPHA selects sampling on the first or second edge"
+          - "Read the timing diagram in the datasheet, then confirm with a capture or a known ID register"
+        probes: ["The ID register reads 0xFF. List causes."]
+  - id: s3
+    title: CAN
+    minutes: 10
+    script: "A few questions about CAN."
+    questions:
+      - id: q6
+        category: embedded
+        prompt: "How do two CAN nodes that start transmitting together resolve it without losing data?"
+        strong:
+          - "Bitwise arbitration: dominant overrides recessive, a node that sends recessive and reads dominant backs off"
+          - "Lower identifier wins and continues undisturbed; the loser retries"
+        probes: ["Why termination at both ends?", "What is bus-off and what should firmware do about it?"]
+  - id: s4
+    title: Driver design and code
+    minutes: 15
+    script: "Design the interface, then write the body of one function."
+    questions:
+      - id: q7
+        category: firmware-design
+        ref: iq-tb-4-03-memory-mapped-io-and-registers-07
+        prompt: "Design a driver for an I2C temperature sensor so that most of it can be unit-tested on your laptop. Show the header."
+        strong:
+          - "Bus operations injected as function pointers or a small interface"
+          - "Every call can fail and returns an error code; timeouts are explicit"
+          - "Raw-to-degrees conversion is a pure function with its own tests, no floating point required"
+        probes: ["Write the conversion for a signed 16-bit big-endian value with 1/256 degree per count, returning millidegrees."]
+  - id: s5
+    title: Wrap-up
+    minutes: 5
+    script: "Questions for me?"
+    questions:
+      - id: q8
+        category: behavioral
+        prompt: "What questions do you have about the hardware we work with?"
+        strong: ["Asks how boards are brought up and what tools engineers have at their desks"]
+        probes: []
+criteria:
+  - {id: c1, name: "Protocol knowledge", weight: 30, strong: "Draws correct waveforms and names drivers of each line", weak: "Confuses the buses"}
+  - {id: c2, name: "Failure handling", weight: 25, strong: "Timeouts, recovery and error returns without being asked", weak: "Assumes success"}
+  - {id: c3, name: "Design and testability", weight: 30, strong: "Clean interface, testable core", weak: "Globals and register access everywhere"}
+  - {id: c4, name: "Communication", weight: 15, strong: "Thinks aloud, checks assumptions", weak: "Jumps to code"}
+debrief:
+  - "Which waveform could you not draw from memory?"
+  - "Which failure did your driver ignore?"

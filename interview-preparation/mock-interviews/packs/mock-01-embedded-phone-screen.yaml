@@ -1,0 +1,118 @@
+pack_id: mock-01-embedded-phone-screen
+title: "Embedded firmware intern: phone screen"
+format: phone screen
+difficulty: 2
+duration_minutes: 30
+chapters: [tb-1-05-structs-unions-layout-endianness, tb-1-06-bit-manipulation, tb-4-03-memory-mapped-io-and-registers, tb-4-05-interrupts-and-exceptions]
+summary: "Breadth check: can you explain fundamentals aloud, clearly, without a screen to lean on?"
+candidate_brief: |
+  30 minute call. Camera optional, one shared text editor for a single short function.
+setup: |
+  Keep a brisk pace. Do not teach. If an answer stalls for 30 seconds, offer one hint, note it
+  on the sheet, and move on.
+sections:
+  - id: s1
+    title: Introduction
+    minutes: 3
+    script: "Thanks for joining. I will ask some fundamentals, you will write one small function, and you can ask me questions at the end."
+    questions:
+      - id: q1
+        category: behavioral
+        prompt: "Give me the two-minute version of who you are and what you want to work on."
+        strong:
+          - "Under two minutes: degree and expected graduation, one or two relevant things actually built, the kind of work wanted"
+          - "Ends on why embedded, with a concrete reason"
+        probes: ["Which part of that did you do yourself?"]
+  - id: s2
+    title: C fundamentals
+    minutes: 10
+    script: "Some C questions. Short answers are fine; say when you are unsure."
+    questions:
+      - id: q2
+        category: embedded
+        ref: iq-tb-4-03-memory-mapped-io-and-registers-02
+        prompt: "Why must a pointer to a hardware register be volatile, and what does volatile not guarantee?"
+        strong:
+          - "Each access in the source must happen; the compiler may not cache, merge or drop it"
+          - "No atomicity, and no ordering against non-volatile accesses or hardware memory barriers"
+        probes: ["Is counter++ on a volatile variable safe between an ISR and main?"]
+      - id: q3
+        category: c-language
+        ref: iq-tb-1-03-memory-model-stack-heap-static-06
+        prompt: "What are the two meanings of static in C?"
+        strong:
+          - "Block scope: static storage duration, value persists between calls"
+          - "File scope: internal linkage, not visible to other translation units"
+        probes: ["When is a static local zero-initialised, and by whom on a microcontroller?"]
+      - id: q4
+        category: c-language
+        ref: iq-tb-1-05-structs-unions-layout-endianness-01
+        prompt: "A struct holds a char, an int, then a char. Why is its size usually 12, and how would you shrink it?"
+        strong:
+          - "Padding to align the int, plus tail padding so arrays stay aligned"
+          - "Reorder to int, char, char for a size of 8 on a typical 32-bit ABI"
+        probes: ["Why not just mark it packed?"]
+  - id: s3
+    title: Embedded fundamentals
+    minutes: 10
+    script: "Now some hardware-facing questions."
+    questions:
+      - id: q5
+        category: embedded
+        prompt: "Compare polling and interrupts. When would you deliberately choose polling?"
+        strong:
+          - "Polling: simple and predictable, wastes cycles, latency bounded by loop time"
+          - "Interrupts: low latency and allows sleep, adds shared-state and priority hazards"
+          - "Polling when events are very frequent, timing is fixed, or during bring-up"
+        probes: ["What goes wrong if an ISR takes longer than the interrupt period?"]
+      - id: q6
+        category: embedded
+        ref: iq-tb-4-04-gpio-04
+        prompt: "A button on a GPIO sometimes registers two or three presses. What is happening and what do you do?"
+        strong:
+          - "Mechanical contact bounce over milliseconds"
+          - "Time-based debounce in software, or an RC filter with a Schmitt input"
+          - "Does not put a delay loop inside the ISR"
+        probes: ["Sketch the debounce logic driven by a 1 ms tick."]
+      - id: q7
+        category: embedded
+        prompt: "Name the differences between UART, SPI and I2C that would decide which you use."
+        strong:
+          - "Wires, clocked or not, addressing, speed, point to point or bus"
+          - "I2C is open-drain with pull-ups; SPI needs a chip select per device; UART needs matching baud rates"
+        probes: ["You have six sensors and three free pins. Which bus?"]
+  - id: s4
+    title: Short coding
+    minutes: 4
+    script: "Write this in the shared editor and talk while you do it."
+    questions:
+      - id: q8
+        category: c-language
+        prompt: |
+          Write `uint32_t set_field(uint32_t reg, unsigned pos, unsigned width, uint32_t value)`
+          that replaces the `width`-bit field starting at bit `pos` with `value`.
+        strong:
+          - "Builds a mask, clears the field, ORs in the masked shifted value"
+          - "Asks about or handles width equal to 32 (shifting a 32-bit value by 32 is undefined)"
+          - "Uses unsigned constants"
+        probes: ["What does your function do for width 32?", "Name three test cases."]
+  - id: s5
+    title: Your questions
+    minutes: 3
+    script: "What would you like to ask me?"
+    questions:
+      - id: q9
+        category: behavioral
+        prompt: "What questions do you have?"
+        strong:
+          - "Two specific questions about the work, the team or how interns are supported"
+          - "Nothing that a public job posting already answers"
+        probes: []
+criteria:
+  - {id: c1, name: "C fundamentals", weight: 30, strong: "Correct, precise, knows the limits of each statement", weak: "Guesses or recites keywords"}
+  - {id: c2, name: "Embedded fundamentals", weight: 30, strong: "Links behaviour to hardware and names trade-offs", weak: "Definitions only"}
+  - {id: c3, name: "Coding", weight: 20, strong: "Correct including edges, narrated", weak: "Does not compile in principle or silent"}
+  - {id: c4, name: "Communication", weight: 20, strong: "Concise, structured, admits gaps", weak: "Rambles or bluffs"}
+debrief:
+  - "Which answer took longest to start, and what would the first sentence be next time?"
+  - "Which term did you use that you could not have defined if asked?"

@@ -35,13 +35,14 @@ test-host: host
 	./$(B)/ring_test
 	./$(B)/exti_test
 
+# The pause matters: QEMU 8.2 discards bytes that arrive before UE and RE are set.
 test-fw: fw
 	@echo "== ticks";   $(call FW,ticks,ticks.c)     test </dev/null
 	@echo "== frame";   $(call FW,frame,frame.c)     test </dev/null
 	@echo "== preempt"; $(call FW,preempt,preempt.c) test </dev/null
 	@echo "== race";    $(call FW,race,race.c)       test </dev/null
-	@echo "== relatch"; printf 'Z' | $(call FW,relatch,relatch.c) test
-	@echo "== uart_rx"; printf 'motor on\nspeed 40\nstop\n' | $(call FW,uart_rx,uart_rx.c) test
+	@echo "== relatch"; (sleep 1; printf 'Z') | $(call FW,relatch,relatch.c) test
+	@echo "== uart_rx"; (sleep 1; printf 'motor on\nspeed 40\nstop\n') | $(call FW,uart_rx,uart_rx.c) test
 
 run test: test-host test-fw
 

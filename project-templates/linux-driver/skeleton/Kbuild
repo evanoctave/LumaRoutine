@@ -1,0 +1,4 @@
+# Read by the kernel build system (it takes precedence over Makefile there).
+obj-m += {{project_slug}}.o
+{{project_slug}}-y := src/chardev.o
+ccflags-y += -I$(src)/include

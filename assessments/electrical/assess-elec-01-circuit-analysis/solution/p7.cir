@@ -1,0 +1,15 @@
+P7 saturated switch arithmetic check
+V5 v 0 5
+Rcoil v c 125
+Vce c 0 0.2
+Vg g 0 3.3
+Rb g b 680
+Vbe b 0 0.7
+.control
+op
+let ic_ma = vce#branch*1000
+let ib_ma = vbe#branch*1000
+let rb = (3.3-0.7)/(vce#branch/10)
+print ic_ma ib_ma rb
+.endc
+.end

@@ -1,0 +1,32 @@
+# Pushing a tag such as v1.2.0 tests that commit, builds the firmware and publishes a release.
+name: release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test
+        run: |
+          cmake -S host_test -B build-host -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-host --parallel
+          ctest --test-dir build-host --output-on-failure --no-tests=error
+      - name: Firmware
+        run: docker run --rm -v "$PWD:/project" -w /project espressif/idf:release-v5.3 idf.py build
+      - name: Source archive
+        run: git archive --format=tar.gz --prefix=src/ -o "source-$GITHUB_REF_NAME.tar.gz" HEAD
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" "source-$GITHUB_REF_NAME.tar.gz"
+          build/{{project_slug}}.bin build/bootloader/bootloader.bin
+          build/partition_table/partition-table.bin
+          --verify-tag --generate-notes

@@ -1,0 +1,110 @@
+pack_id: mock-02-onsite-peripherals
+title: "Embedded on-site technical A: registers, interrupts, timers, DMA"
+format: technical on-site
+difficulty: 3
+duration_minutes: 60
+chapters: [tb-4-03-memory-mapped-io-and-registers, tb-4-04-gpio, tb-4-05-interrupts-and-exceptions, tb-4-06-timers-and-pwm, tb-4-08-dma]
+summary: "Depth on the peripheral level of a Cortex-M microcontroller, ending in a driver-shaped coding task."
+candidate_brief: |
+  One hour. Whiteboard or plain editor. Assume a 32-bit Cortex-M part; you may invent register
+  names if you say what each bit does.
+setup: |
+  The interviewer does not need the reference manual: score the reasoning, not register names.
+sections:
+  - id: s1
+    title: Warm-up
+    minutes: 8
+    script: "Let us start with a pin."
+    questions:
+      - id: q1
+        category: embedded
+        ref: iq-tb-4-04-gpio-03
+        prompt: "From reset, what has to happen to blink an LED on a GPIO pin with no vendor library?"
+        strong:
+          - "Enable the port clock, configure the mode, write the output through a set/reset register, delay with a timer or counted loop"
+          - "Knows that an unclocked peripheral ignores writes"
+        probes: ["All registers read as zero and writes do nothing. First guess?"]
+  - id: s2
+    title: Registers and interrupts
+    minutes: 17
+    script: "Now concurrency between the main loop and hardware."
+    questions:
+      - id: q2
+        category: embedded
+        ref: iq-tb-4-03-memory-mapped-io-and-registers-03
+        prompt: "A status register has write-1-to-clear flags. What is wrong with REG |= FLAG?"
+        strong:
+          - "Read-modify-write writes back every flag that reads as 1, clearing them all"
+          - "Write only the bit to be cleared: REG = FLAG"
+        probes: ["How would a lost interrupt show up, and how would you catch it?"]
+      - id: q3
+        category: embedded
+        ref: iq-tb-4-03-memory-mapped-io-and-registers-04
+        prompt: "The main loop toggles one pin with PORT->ODR ^= (1 << 5) while an ISR changes another pin on the same port. What can go wrong?"
+        strong:
+          - "The ISR can run between the read and the write, and its change is overwritten"
+          - "Fix with the set/reset register, or a short critical section"
+        probes: ["Write the critical section so that it nests correctly."]
+      - id: q4
+        category: embedded
+        prompt: "What does a Cortex-M do between an interrupt request and the first instruction of your handler, and how does it get back?"
+        strong:
+          - "Hardware stacks R0-R3, R12, LR, PC and xPSR (plus FP state if in use)"
+          - "Fetches the handler address from the vector table, puts EXC_RETURN in LR"
+          - "That is why a handler can be a plain C function"
+        probes: ["What is tail-chaining?", "Two pending interrupts have equal priority. Which runs first?"]
+  - id: s3
+    title: Timers and DMA
+    minutes: 15
+    script: "A timer question with numbers. Talk through the arithmetic."
+    questions:
+      - id: q5
+        category: embedded
+        prompt: "A timer is clocked at 84 MHz. Choose a prescaler and period for a 20 kHz PWM, and state the duty resolution."
+        strong:
+          - "84 MHz / 20 kHz = 4200 counts: prescaler divides by 1, period register 4199"
+          - "4200 duty steps, about 12 bits"
+          - "Remembers the minus one in both registers"
+        probes: ["Why 20 kHz for a motor?", "What happens if you change the period while it runs?"]
+      - id: q6
+        category: embedded
+        prompt: "You sample an ADC at 100 kHz. Why use DMA, and how do you know which half of the buffer is safe to read?"
+        strong:
+          - "An interrupt per sample costs entry and exit 100000 times a second"
+          - "Circular mode with half-transfer and transfer-complete interrupts, or double buffering"
+          - "Processing one half must finish before DMA wraps back into it"
+        probes: ["What changes on a part with a data cache?"]
+  - id: s4
+    title: Coding
+    minutes: 15
+    script: "Write a ring buffer for bytes, filled by a receive ISR and drained by the main loop."
+    questions:
+      - id: q7
+        category: firmware-design
+        prompt: |
+          Write `int rb_put(rb_t *r, uint8_t b)` and `int rb_get(rb_t *r, uint8_t *out)` for a
+          single-producer (ISR), single-consumer (main loop) byte queue. No malloc.
+        strong:
+          - "Each index written by exactly one side"
+          - "Full and empty distinguished (free-running indices or one spare slot)"
+          - "Stores data before publishing the index; mentions volatile or atomics"
+          - "Counts overflow instead of silently overwriting"
+        probes: ["What breaks with two producers?", "Which test would catch an index wrap bug?"]
+  - id: s5
+    title: Wrap-up
+    minutes: 5
+    script: "Questions for me?"
+    questions:
+      - id: q8
+        category: behavioral
+        prompt: "What would you check first if your queue lost bytes on real hardware?"
+        strong: ["UART overrun flag, overflow counter, ISR latency, interrupts disabled too long"]
+        probes: []
+criteria:
+  - {id: c1, name: "Register-level reasoning", weight: 25, strong: "Predicts what the hardware sees", weak: "Treats registers as variables"}
+  - {id: c2, name: "Interrupt and concurrency safety", weight: 30, strong: "Finds races unprompted and fixes them minimally", weak: "Adds volatile and stops"}
+  - {id: c3, name: "Coding", weight: 30, strong: "Correct, edge cases tested aloud", weak: "Off-by-one, no testing"}
+  - {id: c4, name: "Communication", weight: 15, strong: "States assumptions before solving", weak: "Silent for long stretches"}
+debrief:
+  - "Which race did you miss, and what question would have exposed it?"
+  - "Redo the ring buffer from memory tomorrow: did full and empty still hold?"

@@ -1,0 +1,12 @@
+name: iot-device
+title: "IoT telemetry device (ESP-IDF, Wi-Fi + MQTT)"
+description: "ESP-IDF Wi-Fi and MQTT telemetry skeleton with portable, host-tested device logic and a host simulator for a local mosquitto"
+variables:
+  - {name: project_name, prompt: "Project name", default: "my-iot-device"}
+  - {name: description, prompt: "One-line description", default: "A Wi-Fi telemetry device that publishes over MQTT."}
+  - {name: author, prompt: "Author (for the licence)", default: "Your Name"}
+post_create: ["git init -q", "echo 'Host tests: cmake -S host_test -B build-host && cmake --build build-host && ctest --test-dir build-host'"]
+# verify covers the host tests and simulator only. idf.py build needs ESP-IDF and has not been run.
+# The MQTT integration test is skipped by CTest when mosquitto is not installed.
+verify: {build: "cmake -S host_test -B build-host -DCMAKE_BUILD_TYPE=Debug && cmake --build build-host", test: "ctest --test-dir build-host --output-on-failure --no-tests=error"}
+requires: [cmake, cc, bash]

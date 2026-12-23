@@ -4,6 +4,16 @@
 #include <string.h>
 #include <time.h>
 
+static void spin_ns(long ns)
+{
+    struct timespec a, b;
+
+    clock_gettime(CLOCK_MONOTONIC, &a);
+    do {
+        clock_gettime(CLOCK_MONOTONIC, &b);
+    } while ((b.tv_sec - a.tv_sec) * 1000000000L + (b.tv_nsec - a.tv_nsec) < ns);
+}
+
 static void *module_main(void *arg)
 {
     module_sim_t *m = arg;
@@ -18,10 +28,10 @@ static void *module_main(void *arg)
         }
         pthread_mutex_unlock(&m->mu);
 
-        /* EEPROM page write: 20 to 80 microseconds in this model. */
+        /* EEPROM page write: 0 to 15 microseconds in this model (an unchanged page is
+         * answered almost at once). */
         m->seed = m->seed * 1103515245u + 12345u;
-        const struct timespec t = { 0, (long)(20000u + (m->seed >> 16) % 60000u) };
-        nanosleep(&t, NULL);
+        spin_ns((long)((m->seed >> 16) % 15000u));
 
         unsigned done[MODULE_SIM_QUEUE];
         pthread_mutex_lock(&m->mu);

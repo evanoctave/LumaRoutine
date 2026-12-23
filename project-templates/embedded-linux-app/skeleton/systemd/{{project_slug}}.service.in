@@ -1,0 +1,23 @@
+[Unit]
+Description={{description}}
+
+[Service]
+# Runs once at boot and exits. A long-running program would use Type=exec and Restart=on-failure.
+Type=oneshot
+# Set the real name in /etc/default/{{project_slug}} on the board (ls /sys/class/leds).
+Environment=LED_NAME=demo
+EnvironmentFile=-/etc/default/{{project_slug}}
+ExecStart=@CMAKE_INSTALL_FULL_BINDIR@/{{project_slug}} -l ${LED_NAME}
+
+# Runs as root because the LED files in sysfs are writable only by root unless a udev rule
+# says otherwise. These lines remove what root does not need here. ProtectSystem=strict leaves
+# /sys writable; do not add ProtectKernelTunables=, which would make it read-only.
+CapabilityBoundingSet=
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+RestrictAddressFamilies=AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

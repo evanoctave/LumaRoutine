@@ -1,0 +1,13 @@
+E7 coil current decay through a 0.7 V diode
+L1 0 a 100m ic=71.4286m
+R1 a b 70
+Vd b 0 0.7
+.control
+tran 2u 5m 0 2u uic
+let il = i(vd)
+meas tran t0 when il=0 fall=1
+let t_ms = t0*1000
+let e_uj = 0.5*0.1*il[1]*il[1]*1e6
+print t_ms e_uj
+.endc
+.end

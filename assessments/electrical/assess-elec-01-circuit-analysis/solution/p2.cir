@@ -1,0 +1,27 @@
+P2 thevenin: copy A open, copy B 500 ohm load, copy C matched load, copy D test source for Rth
+V1 s 0 9
+R1a s xa 1.5k
+R2a xa 0 3k
+R3a xa ya 1k
+R1b s xb 1.5k
+R2b xb 0 3k
+R3b xb yb 1k
+VLb yb mb 0
+RLb mb 0 500
+R1c s xc 1.5k
+R2c xc 0 3k
+R3c xc yc 1k
+RLc yc 0 2k
+R1d 0 xd 1.5k
+R2d xd 0 3k
+R3d xd yd 1k
+Id 0 yd 1m
+.control
+op
+let vth = v(ya)
+let rth = v(yd)/1m
+let iload_ma = vlb#branch*1000
+let pmax_mw = v(yc)*v(yc)/2000*1000
+print vth rth iload_ma pmax_mw
+.endc
+.end

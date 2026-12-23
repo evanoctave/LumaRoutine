@@ -62,3 +62,11 @@ id_rsa*
 
 build-san/
 build-tsan/
+
+# crash dumps (can contain environment secrets) - never commit
+core
+core.[0-9]*
+mycore
+vgcore.*
+*.core
+*.dmp

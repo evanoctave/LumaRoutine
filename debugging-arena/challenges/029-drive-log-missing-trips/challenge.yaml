@@ -1,0 +1,26 @@
+id: dbg-029-drive-log-missing-trips
+title: "The black box that loses a trip now and then"
+kind: debugging
+category: race-condition
+difficulty: 4
+language: c
+estimated_minutes: 75
+tools: [gdb, tsan]
+summary: "A conveyor drive's black-box log sometimes lacks records that no drop counter accounts for, and occasionally holds damaged or repeated ones."
+commands:
+  build: "make"
+  run: "make run"
+  test: "make test"
+  clean: "make clean"
+files:
+  editable: [src/evring.c, src/faults.c, src/recorder.c, src/drive.c, include/evring.h, include/recorder.h, include/faults.h]
+  readonly: [tests/test_recorder.c, Makefile, src/main.c, include/drive.h]
+hints: hints.md
+solution_dir: solution
+verify:
+  broken_must_fail: true
+  solution_must_pass: true
+  timeout_seconds: 120
+requires: [cc, make]
+platforms: [linux, macos]
+skills: [tb-6-02-processes-and-threads, tb-2-07-concurrency-and-multithreading, tb-3-09-debugging-tools-and-methodology, tb-1-07-undefined-behavior-and-integer-rules]

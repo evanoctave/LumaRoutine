@@ -9,4 +9,4 @@ homelab, academic-resources, research, knowledge-base/projects, knowledge-base/a
 accomplishments and companies folders of interview-preparation. Links into those directories
 will not resolve here. The complete tree belongs in a private repository.
 
-Source commit (private history): a3c057953659f18c37f1a85691039bc3740e82cd
+Source commit (private history): 982baeeea3eb62e31f468b753bd883c5723b1cba
