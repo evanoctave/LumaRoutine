@@ -1,0 +1,26 @@
+id: dbg-015-extruder-faults-after-profile-download
+title: "The extruder that faults after a successful download"
+kind: debugging
+category: buffer-overflow
+difficulty: 5
+language: c
+estimated_minutes: 90
+tools: [qemu-system-arm, gdb-multiarch, "gdb watchpoints", "linker map file", arm-none-eabi-nm]
+summary: "Cortex-M firmware accepts every frame of a heating-profile download, starts, and takes a hard fault shortly afterwards."
+commands:
+  build: "make"
+  run: "make run"
+  test: "make test"
+  clean: "make clean"
+files:
+  editable: [src/params.c, src/protocol.c, src/heater.c, src/main.c]
+  readonly: [include/params.h, include/protocol.h, include/heater.h, data/session.h, tests/test_fw.c, Makefile, kit/startup.c, kit/semihost.h, kit/uart_console.h, kit/stm32f4_qemu.ld]
+hints: hints.md
+solution_dir: solution
+verify:
+  broken_must_fail: true
+  solution_must_pass: true
+  timeout_seconds: 90
+requires: [make, arm-none-eabi-gcc, qemu-system-arm]
+platforms: [linux, macos]
+skills: [tb-3-02-arm-cortex-m-architecture, tb-3-07-linkers-loaders-and-object-files, tb-4-09-watchdogs-and-fault-handling, tb-3-09-debugging-tools-and-methodology, tb-1-12-defensive-c-and-coding-standards]

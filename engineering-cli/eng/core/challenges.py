@@ -4,6 +4,11 @@ Rules this module enforces (they are what makes "solved" mean something):
 
 * **start** copies the item into ``$ENGOS_HOME/workspaces/<id>/`` *without* its solution
   directory and *without* its hints file. The repository copy is never modified.
+  A challenge is self-contained and is copied flat. A lab may use shared code through relative
+  paths (``../../../../reusable-libraries``, ``../examples``, ``../common``), so its workspace
+  mirrors the repository layout: the lab sits at ``workspaces/<id>/<its repository path>``,
+  next to copies of the chapter's examples and ``firmware-labs/common`` and links to the
+  shared libraries (see :func:`_provide_shared`).
 * **test** runs the manifest's ``commands.test`` in the workspace, in its own process group,
   with the manifest timeout; the whole group is killed on timeout. Every run is recorded.
 * A passing run marks the item **solved** only if it was not given up before and no file the
@@ -27,7 +32,7 @@ import sys
 import tempfile
 import time
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 from . import activity, content, db
@@ -43,6 +48,10 @@ _IGNORE_COPY = shutil.ignore_patterns("build", "build-*", "*.o", "*.obj", "*.elf
 _HINT_RE = re.compile(r"^##\s+Hint\b.*$", re.M)
 _NOT_SOLUTION_FILES = {"SOLUTION.md", "NOTES.md", "README.md"}
 STATUSES = ("new", "started", "solved", "gave_up")
+#: Read-only shared trees a lab may reference; linked, because they are large and never built in.
+SHARED_LINKS = ("reusable-libraries", "third_party")
+#: Shared code that lab Makefiles may build in place; copied, so the repository stays clean.
+SHARED_COPY = "firmware-labs/common"
 
 
 @dataclass(frozen=True)
@@ -51,11 +60,12 @@ class WorkSpec:
 
     item: Workable
     source_dir: Path                         # copied to the workspace
-    excluded: tuple[str, ...]                # top-level entries of source_dir that are not copied
+    excluded: tuple[str, ...]                # paths relative to source_dir that are not copied
     extra_files: tuple[tuple[Path, str], ...]  # (file outside source_dir, name in the workspace)
     solution_dir: Path
     hints_file: Path | None
     readonly: tuple[str, ...]
+    mirrored: bool = False                   # workspace reproduces the repository layout (labs)
 
 
 @dataclass(frozen=True)
@@ -88,6 +98,11 @@ def get_workable(app: App, ref: str, kind: str = "challenge") -> Workable:
     return item
 
 
+def _relative(path: str) -> str:
+    """Normalise a manifest path (``./solution/`` -> ``solution``) so exclusion cannot be missed."""
+    return PurePosixPath(path).as_posix()
+
+
 def spec_for(app: App, item: Workable) -> WorkSpec:
     """Compute the :class:`WorkSpec` of a challenge, a manifest lab or a chapter lab."""
     root = app.require_root()
@@ -95,12 +110,13 @@ def spec_for(app: App, item: Workable) -> WorkSpec:
     solution = (source / item.solution_dir).resolve()
     if item.kind == "challenge":
         hints = source / str(item.data.get("hints") or "hints.md")
-        return WorkSpec(item, source, (item.solution_dir, hints.name), (), solution,
+        excluded = (_relative(item.solution_dir), _relative(str(item.data.get("hints") or "hints.md")))
+        return WorkSpec(item, source, excluded, (), solution,
                         hints if hints.is_file() else None, tuple(item.data.get("readonly") or ()))
     extra: tuple[tuple[Path, str], ...] = ()
     if item.data.get("track") == "chapter":
         extra = ((root / item.path, "LAB.md"),)
-    return WorkSpec(item, source, (item.solution_dir,), extra, solution, None, ())
+    return WorkSpec(item, source, (_relative(item.solution_dir),), extra, solution, None, (), mirrored=True)
 
 
 def work_row(app: App, item_id: str) -> dict[str, Any] | None:
@@ -148,7 +164,41 @@ def list_challenges(app: App, kind: str | None = None, category: str | None = No
 
 # --------------------------------------------------------------------------- workspace
 def workspace_path(app: App, item_id: str) -> Path:
+    """Top directory of the item's workspace (see :func:`workdir` for where the learner works).
+    Ids come from content files, so one that would escape
+    the workspaces directory is refused."""
+    if not item_id or item_id.startswith(".") or "/" in item_id or "\\" in item_id:
+        raise ContentError(f"'{item_id}' cannot be used as a workspace name; fix the id in its manifest.")
     return app.dirs.workspaces / item_id
+
+
+def workdir(app: App, item: Item) -> Path:
+    """The directory the learner edits and the tests run in."""
+    top = workspace_path(app, item.id)
+    return top / item.dir if item.kind == "lab" else top
+
+
+def _provide_shared(app: App, spec: WorkSpec, top: Path) -> None:
+    """Give a mirrored lab workspace the shared code its relative paths expect.
+
+    Idempotent and run before every test: links are not part of backups and break when the
+    repository moves. Nothing named ``solution``/``solutions`` is ever provided.
+    """
+    if not spec.mirrored:
+        return
+    root = app.require_root()
+    for name in SHARED_LINKS:
+        link, target = top / name, root / name
+        if link.is_symlink() and link.resolve() != target.resolve():
+            link.unlink()
+        if target.is_dir() and not link.exists():
+            link.symlink_to(target, target_is_directory=True)
+    copies = [SHARED_COPY]
+    if spec.item.data.get("track") == "chapter":
+        copies.append((PurePosixPath(spec.item.dir).parent / "examples").as_posix())
+    for relative in copies:
+        if (root / relative).is_dir() and not (top / relative).exists():
+            shutil.copytree(root / relative, top / relative, ignore=_IGNORE_COPY, symlinks=True)
 
 
 def _copy_fresh(spec: WorkSpec, dest: Path) -> None:
@@ -158,8 +208,8 @@ def _copy_fresh(spec: WorkSpec, dest: Path) -> None:
 
     def ignore(directory: str, names: list[str]) -> set[str]:
         skipped = set(_IGNORE_COPY(directory, names))
-        if Path(directory) == spec.source_dir:
-            skipped |= excluded & set(names)
+        inside = Path(directory).relative_to(spec.source_dir)
+        skipped |= {name for name in names if (inside / name).as_posix() in excluded}
         return skipped
 
     shutil.copytree(spec.source_dir, dest, ignore=ignore, symlinks=True)
@@ -174,13 +224,14 @@ def start(app: App, item: Workable) -> dict[str, Any]:
     Starting again never overwrites existing work; use :func:`reset` for a fresh copy.
     """
     spec = spec_for(app, item)
-    dest = workspace_path(app, item.id)
+    dest, work = workspace_path(app, item.id), workdir(app, item)
     row = work_row(app, item.id)
     created = False
-    if not dest.exists():
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        _copy_fresh(spec, dest)
+    if not work.exists():
+        work.parent.mkdir(parents=True, exist_ok=True)
+        _copy_fresh(spec, work)
         created = True
+    _provide_shared(app, spec, dest)
     with db.transaction(app.conn) as conn:
         if row is None:
             db.insert(conn, "work_items", {"item_id": item.id, "item_kind": item.kind, "workspace": str(dest),
@@ -188,7 +239,7 @@ def start(app: App, item: Workable) -> dict[str, Any]:
             activity.log_event(app, "work_start", item.id, {"kind": item.kind})
         elif row["workspace"] != str(dest):
             db.update(conn, "work_items", {"workspace": str(dest)}, "item_id = ?", (item.id,))
-    return {"workspace": dest, "created": created, "status": status_of(app, item.id)}
+    return {"workspace": work, "created": created, "status": status_of(app, item.id)}
 
 
 def _require_started(app: App, item: Item) -> dict[str, Any]:
@@ -210,18 +261,21 @@ def reset(app: App, item: Workable, confirm: bool = False) -> dict[str, Any]:
     if dest.exists():
         trash = app.dirs.workspaces / ".trash"
         trash.mkdir(parents=True, exist_ok=True)
-        moved_to = trash / f"{item.id}-{app.now().strftime('%Y%m%dT%H%M%SZ')}"
-        suffix = 1
+        base = f"{item.id}-{app.now().strftime('%Y%m%dT%H%M%SZ')}"
+        moved_to, suffix = trash / base, 1
         while moved_to.exists():
             suffix += 1
-            moved_to = trash / f"{moved_to.name}-{suffix}"
+            moved_to = trash / f"{base}-{suffix}"
         shutil.move(str(dest), str(moved_to))
-    _copy_fresh(spec_for(app, item), dest)
+    spec, work = spec_for(app, item), workdir(app, item)
+    work.parent.mkdir(parents=True, exist_ok=True)
+    _copy_fresh(spec, work)
+    _provide_shared(app, spec, dest)
     with db.transaction(app.conn) as conn:
         db.update(conn, "work_items", {"reset_count": row["reset_count"] + 1, "workspace": str(dest)},
                   "item_id = ?", (item.id,))
         activity.log_event(app, "work_reset", item.id, {})
-    return {"workspace": dest, "previous": moved_to}
+    return {"workspace": work, "previous": moved_to}
 
 
 # --------------------------------------------------------------------------- running tests
@@ -248,6 +302,9 @@ def run_command(command: str, cwd: Path, timeout: int) -> tuple[int, str, float,
     """
     env = dict(os.environ)
     env.setdefault("LC_ALL", "C")
+    # Python validates .pyc files by size and whole-second mtime, so a quick same-length fix
+    # (``-`` to ``+``) could be tested against the old bytecode. Do not write any.
+    env.setdefault("PYTHONDONTWRITEBYTECODE", "1")
     started = time.monotonic()
     timed_out = False
     with tempfile.TemporaryFile() as log:
@@ -304,13 +361,14 @@ def run_tests(app: App, item: Workable, timeout: int | None = None) -> TestRun:
     if not command:
         raise ContentError(f"{item.id} has no automated test (no commands.test in its manifest). "
                            "Follow the test procedure in its README instead.")
-    workspace = Path(row["workspace"])
+    workspace = workdir(app, item)
     if not workspace.is_dir():
         raise StateError(f"The workspace {workspace} is missing. Run: eng {item.kind} reset {item.id} --yes")
     missing = missing_tools(item)
     if missing:
         raise MissingToolsError(missing)
     spec = spec_for(app, item)
+    _provide_shared(app, spec, workspace_path(app, item.id))
     tampered = tampered_files(spec, workspace)
     code, output, seconds, timed_out = run_command(command, workspace, timeout or item.timeout_seconds)
     passed = code == 0 and not timed_out
@@ -411,7 +469,10 @@ def solution(app: App, item: Workable) -> dict[str, Any]:
     """
     row = work_row(app, item.id)
     state = row["status"] if row else "new"
-    if state not in ("solved", "gave_up"):
+    # Bench labs have no test that could unlock the solution; the completion statement does.
+    completed_bench_lab = (item.kind == "lab" and not item.test_command and bool(db.scalar(
+        app.conn, "SELECT 1 FROM lab_completions WHERE lab_id = ? LIMIT 1", (item.id,))))
+    if state not in ("solved", "gave_up") and not completed_bench_lab:
         raise StateError(
             f"The solution of {item.id} is locked until its tests pass (eng {item.kind} test {item.id}) "
             f"or you give up (eng {item.kind} giveup {item.id}). Hints: eng {item.kind} hint {item.id}")

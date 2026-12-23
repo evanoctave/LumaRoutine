@@ -1,0 +1,53 @@
+# Build and test on two compilers, run sanitizers and static analysis.
+# Two compilers catch different warnings; sanitizers run separately so the plain build
+# stays representative. Expressions keep spaces inside the braces so that the template
+# generator does not mistake them for its own placeholders.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {cc: gcc, cxx: g++}
+          - {cc: clang, cxx: clang++}
+    env:
+      CC: ${{ matrix.cc }}
+      CXX: ${{ matrix.cxx }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build --parallel
+      - run: ctest --test-dir build --output-on-failure --no-tests=error
+
+  sanitizers:
+    runs-on: ubuntu-24.04
+    env:
+      CC: clang
+      CXX: clang++
+      SAN: -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer
+    steps:
+      - uses: actions/checkout@v4
+      - run: >
+          cmake -B build -DCMAKE_BUILD_TYPE=Debug
+          -DCMAKE_C_FLAGS="$SAN" -DCMAKE_CXX_FLAGS="$SAN" -DCMAKE_EXE_LINKER_FLAGS="$SAN"
+      - run: cmake --build build --parallel
+      - run: ctest --test-dir build --output-on-failure --no-tests=error
+
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y clang-format clang-tidy
+      - run: make format-check
+      - run: make tidy

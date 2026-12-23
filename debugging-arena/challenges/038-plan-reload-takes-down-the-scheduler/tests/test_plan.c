@@ -223,7 +223,7 @@ static int t_include_names(void *arg)
     CHECK(job_is(7, "last", 1, "z", "site/plant.plan", 5), 10);
 
     /* a resolved name of 255 bytes is legal, 256 is not */
-    char name255[300], inc[300];
+    char name255[300], inc[320];
     memset(name255, 'n', 255);
     memcpy(name255, "d/", 2);
     name255[255] = '\0';
@@ -289,7 +289,7 @@ static int t_include_errors(void *arg)
 struct chain_spec {
     int         levels;       /* deepest level number; the chain has levels+1 plans */
     const char *dir_stem;     /* each level lives one directory deeper: <stem><i>/ */
-    bool        siblings;     /* every level also includes two small leaf plans */
+    bool        siblings;     /* every level between root and deepest also includes a leaf plan */
 };
 
 static void chain_name(const struct chain_spec *c, int level, char *out, size_t cap)
@@ -309,7 +309,7 @@ static void chain_build(struct mem_source *s, const struct chain_spec *c)
         size_t len = 0;
         chain_name(c, i, name, sizeof name);
         len += (size_t)snprintf(text + len, sizeof text - len, "job pre-%d every %dm run enter %d\n", i, i + 1, i);
-        if (c->siblings && i > 0) {
+        if (c->siblings && i > 0 && i < c->levels) {
             len += (size_t)snprintf(text + len, sizeof text - len, "include ../leaf-a%d.plan\n", i);
             chain_name(c, i - 1, leaf, sizeof leaf);
             snprintf(strrchr(leaf, '/') ? strrchr(leaf, '/') + 1 : leaf, 40, "leaf-a%d.plan", i);
@@ -333,14 +333,14 @@ static int chain_check(const struct chain_spec *c)
 {
     char name[320], job[40], cmd[40], leaf[360];
     size_t k = 0;
-    size_t expect = 2u * (size_t)(c->levels + 1) + (c->siblings ? (size_t)c->levels : 0u);
+    size_t expect = 2u * (size_t)(c->levels + 1) + (c->siblings ? (size_t)c->levels - 1u : 0u);
     CHECK(g_plan.count == expect, 20);
     for (int i = 0; i <= c->levels; i++) {
         chain_name(c, i, name, sizeof name);
         snprintf(job, sizeof job, "pre-%d", i);
         snprintf(cmd, sizeof cmd, "enter %d", i);
         CHECK(job_is(k++, job, (uint32_t)(i + 1) * 60u, cmd, name, 1), 21);
-        if (c->siblings && i > 0) {
+        if (c->siblings && i > 0 && i < c->levels) {
             chain_name(c, i - 1, leaf, sizeof leaf);
             snprintf(strrchr(leaf, '/') ? strrchr(leaf, '/') + 1 : leaf, 40, "leaf-a%d.plan", i);
             snprintf(job, sizeof job, "leaf-a%d", i);

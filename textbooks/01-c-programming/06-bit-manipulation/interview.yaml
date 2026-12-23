@@ -1,0 +1,181 @@
+bank_id: iq-tb-1-06-bit-manipulation
+category: c-language
+source: tb-1-06-bit-manipulation
+title: "Bit manipulation"
+questions:
+  - id: iq-tb-1-06-bit-manipulation-01
+    question: |
+      How do you set, clear, toggle and test bit n of a register? What is wrong with
+      `if (reg & mask == 0)`?
+    level: intern
+    difficulty: 1
+    tags: [masks, precedence]
+    answer: |
+      With `m = 1u << n`: set `reg |= m`, clear `reg &= ~m`, toggle `reg ^= m`, test
+      `(reg & m) != 0`. The test must compare with zero because the result is `m`, not 1. The quoted
+      condition parses as `reg & (mask == 0)` because `==` binds tighter than `&`, so with a non-zero
+      mask it is always false. I parenthesise bitwise expressions and compile with `-Wall -Wextra`.
+      On a shared hardware register I would also ask whether read-modify-write is safe.
+    key_points:
+      - "Unsigned mask of adequate width"
+      - "Precedence of == over &"
+      - "Result of a test is 0 or the mask"
+    follow_ups: ["How would you set bit 40 of a uint64_t on a 32-bit MCU?"]
+    common_mistakes: ["Testing with `== 1`", "Using signed `1 << 31`"]
+    references: [tb-1-06-bit-manipulation]
+  - id: iq-tb-1-06-bit-manipulation-02
+    question: |
+      `uint8_t x = 0x80; uint32_t y = x << 24;` What can go wrong?
+    level: new-grad
+    difficulty: 3
+    tags: [promotion, shifts]
+    answer: |
+      `x` is promoted to signed `int`, so this shifts the int 128 left by 24. The result 2^31 is not
+      representable in a 32-bit int, which is undefined behaviour in C11, even though many compilers
+      produce 0x80000000. On a 16-bit int target the count 24 exceeds the width, also undefined. The
+      fix is `(uint32_t)x << 24`: convert to the destination width before shifting. The same bug
+      hides in byte-to-word assembly, and widening to uint64_t would then expose sign extension.
+    key_points:
+      - "Integer promotion to signed int"
+      - "Overflow into the sign bit is UB"
+      - "Cast before shifting"
+    follow_ups: ["How would UBSan report this?", "What about `1 << 40` assigned to a uint64_t?"]
+    common_mistakes: ["Claiming the uint32_t destination changes how the shift is evaluated"]
+    references: [tb-1-07-undefined-behavior-and-integer-rules]
+  - id: iq-tb-1-06-bit-manipulation-03
+    question: |
+      Count the set bits in a 32-bit word. Give several methods and compare them.
+    level: intern
+    difficulty: 2
+    tags: [popcount]
+    answer: |
+      The naive loop tests each of 32 bits. Better, loop on `x &= x - 1`, which clears one set bit per
+      iteration, so it runs once per one. A lookup table over bytes uses four lookups and 256 bytes of
+      flash. The parallel (SWAR) method adds adjacent 1-bit, 2-bit and 4-bit groups and sums bytes
+      with a multiply, in constant time without a table. In production I call `__builtin_popcount` or
+      C23 `stdc_count_ones`; it compiles to an instruction where the CPU has one and to a library or
+      inline sequence otherwise.
+    key_points:
+      - "x & (x - 1) and why it works"
+      - "Time/space trade-off of a table"
+      - "Knows builtins and that hardware support varies"
+    follow_ups: ["How do you visit the index of each set bit?"]
+    common_mistakes: ["Using a signed type and right-shifting until zero, which never ends for negatives"]
+  - id: iq-tb-1-06-bit-manipulation-04
+    question: |
+      How do you test whether x is a power of two, and round an address up to an alignment a?
+    level: intern
+    difficulty: 2
+    tags: [alignment]
+    answer: |
+      A power of two has one set bit, so `x && !(x & (x - 1))`. For a power-of-two alignment,
+      `(addr + a - 1) & ~(a - 1)`: adding a-1 pushes any unaligned address into the next block and the
+      mask clears the low bits. I check that the addition cannot overflow and that the mask has the
+      same width as the address, otherwise a 32-bit mask silently clears the upper half of a 64-bit
+      address. If a is not a power of two I need division.
+    key_points:
+      - "Zero is not a power of two"
+      - "Requires power-of-two alignment"
+      - "Overflow and mask width"
+    follow_ups: ["Where does firmware need alignment?"]
+    common_mistakes: ["Accepting x = 0", "Using (addr + a) which moves already aligned addresses"]
+  - id: iq-tb-1-06-bit-manipulation-05
+    question: |
+      Write a function that replaces a field in a peripheral register. What can still go wrong on real
+      hardware?
+    level: new-grad
+    difficulty: 3
+    tags: [registers, fields]
+    answer: |
+      `uint32_t t = *reg; t &= ~(mask << pos); t |= (val & mask) << pos; *reg = t;` with `reg`
+      volatile and unsigned arithmetic, one read and one write. It can still fail because the
+      sequence is not atomic: an interrupt or DMA-driven change between read and write is lost, so I
+      use a critical section or a set/reset register such as STM32 BSRR. Write-1-to-clear bits in the
+      same register get acknowledged by the write-back unless I force them to zero. Write-only bits
+      read as something other than what was written, some registers may only be written in certain
+      states, and the access width may be restricted.
+    key_points:
+      - "Single read, single write"
+      - "Lost update with interrupts"
+      - "w1c and write-only bits; read the reference manual"
+    follow_ups: ["Does volatile make this atomic?"]
+    common_mistakes: ["Saying volatile solves the race", "Two separate statements on the register"]
+    references: [tb-1-08-preprocessor-linkage-and-qualifiers]
+  - id: iq-tb-1-06-bit-manipulation-06
+    question: |
+      A sensor returns a 12-bit two's complement reading left-aligned in two big-endian bytes (the low
+      4 bits of the second byte are unused). Turn it into a C integer.
+    level: new-grad
+    difficulty: 3
+    tags: [sign-extension, endianness]
+    answer: |
+      Assemble with unsigned arithmetic: `uint32_t raw = ((uint32_t)b[0] << 4) | (b[1] >> 4);` which
+      gives a 12-bit value independent of host endianness. Then sign-extend explicitly:
+      `int v = (raw & 0x800u) ? (int)raw - 4096 : (int)raw;`. This is fully defined, unlike relying on
+      casting to int16_t and arithmetic right shift, which is implementation-defined. I test 0x000,
+      0x7FF, 0x800 and 0xFFF, expecting 0, 2047, -2048 and -1.
+    key_points:
+      - "Correct assembly for the stated alignment"
+      - "Explicit sign extension"
+      - "Boundary test values"
+    follow_ups: ["How does the answer change if the data is right-aligned?"]
+    common_mistakes: ["Type-punning the byte buffer as int16_t", "Forgetting the unused low nibble"]
+  - id: iq-tb-1-06-bit-manipulation-07
+    question: |
+      Why would you not describe a network packet with a struct of bit-fields?
+    level: new-grad
+    difficulty: 2
+    tags: [bit-fields, protocols]
+    answer: |
+      The standard leaves bit-field allocation order, straddling and unit alignment to the
+      implementation, so two compilers or targets can lay out the same declaration differently. The
+      struct may also have padding, and multi-byte members carry host byte order. I define the format
+      byte by byte in a document and encode and decode with shifts and masks, which behaves the same
+      everywhere, lets me range-check, and can be tested with fixed byte vectors.
+    key_points:
+      - "Implementation-defined layout"
+      - "Padding and endianness"
+      - "Explicit serialisation and test vectors"
+    follow_ups: ["When are bit-fields fine?"]
+    common_mistakes: ["Believing __attribute__((packed)) also fixes bit order and endianness"]
+    references: [tb-1-05-structs-unions-layout-endianness]
+  - id: iq-tb-1-06-bit-manipulation-08
+    question: |
+      How does a CRC work, and why choose it over a checksum?
+    level: experienced
+    difficulty: 3
+    tags: [crc]
+    answer: |
+      The message is treated as a polynomial over GF(2) and the CRC is the remainder after dividing by
+      a generator. In code that is shifting a register and XOR-ing the polynomial whenever a one falls
+      out, optionally table-driven a byte at a time or done by a peripheral. Unlike a sum it depends
+      on bit position, so it catches reordering, and a degree-r CRC detects all bursts up to r bits
+      and all single-bit errors. Both ends must agree on polynomial, initial value, reflection and
+      final XOR, which I verify with the standard "123456789" check value. It is not a defence against
+      tampering; that needs a MAC.
+    key_points:
+      - "Polynomial division with XOR"
+      - "Burst-error guarantee versus checksum weaknesses"
+      - "Parameters and check value"
+      - "Integrity against noise, not attackers"
+    follow_ups: ["What does a table-driven implementation cost?"]
+    common_mistakes: ["Calling a CRC a hash that provides security"]
+  - id: iq-tb-1-06-bit-manipulation-09
+    question: |
+      Design the free map for a pool of fixed-size blocks in firmware. What does it cost?
+    level: new-grad
+    difficulty: 3
+    tags: [bitmap, allocation]
+    answer: |
+      A static array of uint32_t with one bit per block. Allocate by finding the first word whose
+      complement is non-zero and using count-trailing-zeros to pick the block; free by clearing the
+      bit, rejecting indices that are out of range or already free. Cost is one bit per block and a
+      search linear in the number of words, which is small and bounded for realistic pools. Unused
+      tail bits must never be handed out. If interrupts allocate too, the find-and-set needs a
+      critical section. A free list is the alternative when constant time matters.
+    key_points:
+      - "One bit per item, ctz to find a free one"
+      - "Tail bits and double free"
+      - "Concurrency and comparison with a free list"
+    follow_ups: ["How would you find n contiguous free blocks?"]
+    common_mistakes: ["Calling ctz on zero", "Ignoring the race between finding and setting the bit"]

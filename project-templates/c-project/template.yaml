@@ -1,0 +1,12 @@
+name: c-project
+title: "General C project"
+description: "C11, CMake presets, vendored unit tests, sanitizers, clang-format/tidy, cppcheck, Doxygen, CI"
+variables:
+  - {name: project_name, prompt: "Project name", default: "my-project"}
+  - {name: description, prompt: "One-line description", default: "A small C11 command-line program."}
+  - {name: author, prompt: "Author (for the licence)", default: "Your Name"}
+post_create: ["git init -q", "echo 'Run: make test'"]
+verify:
+  build: "cmake --preset debug && cmake --build --preset debug"
+  test: "ctest --preset debug"
+requires: [cmake, make, gcc]

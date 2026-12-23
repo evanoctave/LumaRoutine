@@ -1,0 +1,18 @@
+# ARM Cortex-M development container (cross compiler and QEMU). Copy to Dockerfile.dev.
+# Debian 12 (bookworm) pins the major toolchain versions. No flashing tools: USB debug probes
+# are easier to use from the host.
+#   docker build -f Dockerfile.dev --build-arg UID="$(id -u)" -t arm-dev .
+#   docker run --rm -it -v "$PWD:/work" arm-dev
+FROM debian:bookworm-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib \
+        binutils-arm-none-eabi gdb-multiarch qemu-system-arm \
+        build-essential cmake ninja-build git ca-certificates curl \
+    && rm -rf /var/lib/apt/lists/*
+
+ARG UID=1000
+RUN useradd --create-home --uid "$UID" --shell /bin/bash dev
+USER dev
+WORKDIR /work
+CMD ["bash"]

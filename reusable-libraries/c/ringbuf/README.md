@@ -17,7 +17,7 @@ in the main loop). The capacity must be a power of two; in return every byte of 
 usable and one producer and one consumer can share the buffer without a lock. It offers byte,
 bulk and zero-copy access and an optional overwrite-oldest mode. No dynamic allocation, no
 global state, nothing blocks. Freestanding: it needs only `<stddef.h>`, `<stdint.h>`,
-`<stdbool.h>` and `memcpy` (plus `<stdatomic.h>` in the atomic build).
+`<stdbool.h>`, `<stdatomic.h>` and `memcpy`.
 
 **What it is not.** Not a queue of items (use `../cqueue/` when the unit is a struct, not a
 byte), not safe for several producers or several consumers, not a driver: it knows nothing
@@ -186,9 +186,9 @@ symbol in the object file is `memcpy` (checked with `arm-none-eabi-nm -u`).
 
 | Target, compiler, flags | Index type | text | data | bss |
 |---|---|---|---|---|
-| Cortex-M4, arm-none-eabi-gcc 13.2.1, `-Os` | plain (default) | 762 | 0 | 0 |
+| Cortex-M4, arm-none-eabi-gcc 13.2.1, `-Os` | plain (default) | 782 | 0 | 0 |
 | Cortex-M4, arm-none-eabi-gcc 13.2.1, `-Os` | atomic (`-DEOS_RINGBUF_ATOMIC=1`) | 1056 | 0 | 0 |
-| x86-64, gcc 13.3.0, `-Os` | plain (default) | 1511 | 0 | 0 |
+| x86-64, gcc 13.3.0, `-Os` | plain (default) | 1530 | 0 | 0 |
 | x86-64, gcc 13.3.0, `-Os` | atomic | 1905 | 0 | 0 |
 
 Exact commands (run in this directory; `$T` is a scratch directory from `mktemp -d`):
@@ -267,6 +267,15 @@ The indices are `volatile size_t`. `volatile` makes each read in the source exac
 and each write exactly one store, so the compiler can neither keep an index in a register across
 the point where an interrupt changes it nor read it twice within one operation.
 
+`volatile` is **not** enough for point 3, and this is the classic mistake in hand-written ring
+buffers. It orders volatile accesses only against other volatile accesses. The array is ordinary
+memory, so the compiler is free to move the `memcpy` of the data after the store of `head`, and
+an interrupt arriving in between would read bytes that are not there yet. The source therefore
+puts a compiler barrier, C11 `atomic_signal_fence`, after each load of the other side's index
+(acquire) and before each index store (release). It emits no instruction; it only restricts what
+the compiler may reorder. It does nothing about reordering by the processor, which is why this
+build is for one core only.
+
 Use this build when producer and consumer share **one core** and can only interrupt or preempt
 each other (interrupt handler and main loop, or tasks of a single-core RTOS). It additionally
 requires that a `size_t` is loaded and stored by a single instruction, so that an interrupt can
@@ -275,14 +284,13 @@ disassembly note above). It is not the case on 8-bit AVR, where `size_t` is 16 b
 two instructions (general knowledge about that architecture; nothing was built for AVR here):
 there, protect the calls with a critical section.
 
-One thing should be said plainly. The C standard only describes interrupts through `signal`
-handlers and promises nothing about an interrupt handler and a main loop sharing a
-`volatile size_t`. The plain build is correct because of how the compiler and the processor
-behave, not because the language guarantees it: word-sized loads and stores are single
-instructions, and the compiler emits the byte copy before the index store, as the source says
-(verified for this compiler and these flags in the disassembly above). This is the same footing
-virtually all interrupt-driven C firmware stands on. If you want the guarantee from the language
-instead, use the atomic build; on Cortex-M4 it costs the 294 bytes shown above.
+One thing should be said plainly. The C standard describes asynchronous interruption only
+through `signal` handlers, and defines `atomic_signal_fence` in those terms. It promises nothing
+about a hardware interrupt handler and a main loop. The plain build relies on how compilers and
+single-core processors treat that case: an interrupt behaves like a signal, and word-sized loads
+and stores are single instructions. This is the same footing that interrupt-driven C firmware
+normally stands on. If you want acquire/release atomics instead, use the atomic build; on
+Cortex-M4 it costs the 274 extra bytes shown above.
 
 ### Atomic build (`EOS_RINGBUF_ATOMIC=1`): several cores
 
@@ -347,7 +355,7 @@ QEMU.
 | `make test` | 3/3 CTest tests passed |
 | `make SAN=1 test` (ASan + UBSan) | 3/3 passed |
 | `make CC=clang test` | 3/3 passed |
-| `make TSAN=1 test` (ThreadSanitizer, gcc) | 3/3 passed, no reports |
+| `make TSAN=1 test` (ThreadSanitizer, gcc) | 3/3 passed |
 | `cmake -DEOS_RINGBUF_ATOMIC=ON` build + `ctest` in a scratch directory | 3/3 passed (library atomic, `test_ringbuf_plain` covers the other build) |
 | Cortex-M4 freestanding compile, both builds | compiled without warnings; sizes above |
 
@@ -366,15 +374,24 @@ The three CTest tests:
   order-sensitive checksum. Run 40 times in a row with gcc and 40 times with clang without a
   failure.
 
+The C++ and README snippets were also checked once by hand: a small C++20 program linked
+against the atomic C object ran under g++ and clang++, the Quick start compiled with `-Werror`
+and printed the expected line, and both examples ran and exited 0.
+
 Checks that the tests can fail (done once, by hand, in a scratch directory):
 
-* `test_ringbuf_spsc.c` built with `EOS_RINGBUF_ATOMIC=0` under ThreadSanitizer: 30 data-race
-  reports. This is the expected verdict on using the plain build from two threads.
+* `test_ringbuf_spsc.c` with its `#error` guard removed, built with `EOS_RINGBUF_ATOMIC=0`
+  under ThreadSanitizer: about 30 data-race reports. This is the expected verdict on using the
+  plain build from two threads.
 * `eos_ringbuf_write` changed to publish `head` before copying the bytes: the stress test
-  failed in 3 of 3 runs (hundreds of mismatched bytes, checksum differs).
-* 14 single-line faults injected into `ringbuf.c` one at a time: the unit tests failed for 13.
-  The survivor (`offset > used` instead of `offset >= used` in `peek`) does not change
-  behaviour, because the copy length is then 0 anyway.
+  failed in 3 of 3 runs.
+* 15 single-line faults injected into `ringbuf.c` one at a time: the unit tests (ASan + UBSan)
+  failed for 13. The two survivors do not change behaviour (`offset > used` instead of
+  `offset >= used` in `peek` gives a copy length of 0 anyway; `accepted = len` after
+  `len = space` is the same value).
+
+No test can show that the compiler barriers in the plain build are needed: that depends on what
+a particular compiler decides to reorder. They rest on the argument above.
 
 ## Related
 

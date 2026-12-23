@@ -57,7 +57,7 @@ qemu-run qemu-test:
 ifeq ($(and $(HAVE_CROSS),$(HAVE_QEMU)),)
 	@echo "SKIPPED $@: arm-none-eabi-gcc and/or qemu-system-arm not found"
 else
-	$(MAKE) -C qemu $(patsubst qemu-%,%,$@)
+	$(MAKE) -C qemu $(patsubst qemu-%,%,$@) CC=arm-none-eabi-gcc
 endif
 
 # Compile only: shows what the optimiser does to register accesses that lack `volatile`.

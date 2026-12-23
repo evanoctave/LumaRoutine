@@ -1,0 +1,25 @@
+id: dbg-037-hub-restarts-during-history-upload
+title: "The hub that restarts while sensors catch up"
+kind: debugging
+category: stack-overflow
+difficulty: 2
+language: c
+estimated_minutes: 45
+tools: [gdb, asan, fstack-usage]
+summary: "After a network outage the sensor hub crashes while sensors upload their stored history. Live readings are unaffected."
+commands:
+  build: "make"
+  run: "make run"
+  test: "make test"
+files:
+  editable: [src/frame.c, include/frame.h, src/conn.c, include/conn.h]
+  readonly: [Makefile, src/hubsim.c, tests/test_uplink.c, tests/small_stack.h, docs/uplink-protocol.md]
+hints: hints.md
+solution_dir: solution
+verify:
+  broken_must_fail: true
+  solution_must_pass: true
+  timeout_seconds: 120
+requires: [gcc, make]
+platforms: [linux, macos]
+skills: [tb-1-03-memory-model-stack-heap-static, tb-1-12-defensive-c-and-coding-standards, tb-6-02-processes-and-threads, tb-3-09-debugging-tools-and-methodology]

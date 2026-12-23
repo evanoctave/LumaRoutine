@@ -1,0 +1,26 @@
+id: dbg-033-telemetry-gateway-stalls-under-load
+title: "The telemetry gateway that goes quiet under load"
+kind: debugging
+category: deadlock
+difficulty: 3
+language: c
+estimated_minutes: 50
+tools: [gdb, "thread apply all bt", tsan, helgrind]
+summary: "A gateway that relays field-device frames to the cloud passes every bench test with one device, then stops completely within a second when many devices connect and disconnect."
+commands:
+  build: "make"
+  run: "make run"
+  test: "make test"
+  clean: "make clean"
+files:
+  editable: [src/session.c, src/uplink.c]
+  readonly: [include/session.h, include/uplink.h, src/main.c, tests/test_gateway.c, tests/harness.h, tools/runlimit.c, Makefile]
+hints: hints.md
+solution_dir: solution
+verify:
+  broken_must_fail: true
+  solution_must_pass: true
+  timeout_seconds: 60
+requires: [cc, make]
+platforms: [linux, macos]
+skills: [tb-2-07-concurrency-and-multithreading, tb-6-02-processes-and-threads, tb-4-22-firmware-architecture-patterns, tb-3-09-debugging-tools-and-methodology]

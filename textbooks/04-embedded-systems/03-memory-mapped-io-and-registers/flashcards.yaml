@@ -1,0 +1,92 @@
+deck_id: tb-4-03-memory-mapped-io-and-registers-cards
+source: tb-4-03-memory-mapped-io-and-registers
+title: "Memory-mapped I/O and registers"
+cards:
+  - id: c01
+    front: "What is memory-mapped I/O?"
+    back: "Peripheral registers are given addresses in the CPU's address space, so ordinary load and store instructions reach them."
+    tags: [mmio]
+  - id: c02
+    front: "Which three pieces of logic surround the flip-flops of a peripheral register?"
+    back: "An address decoder, a write enable (capture on write) and a read multiplexer."
+    tags: [mmio]
+  - id: c03
+    front: "Which two guarantees does volatile give for accesses to an object?"
+    back: "Every access written in the source happens, and volatile accesses happen in the order the abstract machine specifies."
+    tags: [volatile]
+  - id: c04
+    front: "Does volatile make reg |= bit atomic?"
+    back: "No. It is still a load, a modify and a store."
+    tags: [volatile, atomicity]
+  - id: c05
+    front: "What is volatile in: uint32_t *volatile p?"
+    back: "The pointer variable p, not the object it points to."
+    tags: [volatile]
+  - id: c06
+    front: "What do __IO, __I and __O expand to in C (CMSIS)?"
+    back: "__IO: volatile. __I: volatile const. __O: volatile."
+    tags: [cmsis]
+  - id: c07
+    front: "What keeps later registers at the right offset in a CMSIS struct when the hardware map has a gap?"
+    back: "An explicit RESERVED member of the size of the gap."
+    tags: [cmsis]
+  - id: c08
+    front: "In CMSIS headers, what are FIELD_Pos and FIELD_Msk?"
+    back: "Pos is the bit number of the field's lowest bit; Msk is the field's ones shifted into place."
+    tags: [cmsis, fields]
+  - id: c09
+    front: "What does writing 1 and writing 0 do to an rc_w1 bit?"
+    back: "1 clears it; 0 has no effect."
+    tags: [access-types]
+  - id: c10
+    front: "What does writing 1 and writing 0 do to an rc_w0 bit?"
+    back: "1 has no effect; 0 clears it."
+    tags: [access-types]
+  - id: c11
+    front: "What does writing 1 do to an rs bit, and can writing 0 clear it?"
+    back: "1 sets it; writing 0 has no effect."
+    tags: [access-types]
+  - id: c12
+    front: "Why does REG |= FLAG break an rc_w1 status register?"
+    back: "It writes every pending flag back as 1, which clears all of them."
+    tags: [rc_w1]
+  - id: c13
+    front: "What value should reserved bits be written with?"
+    back: "Their reset value (read-modify-write preserves what was read in configuration registers)."
+    tags: [reserved]
+  - id: c14
+    front: "How do you write a multi-bit field without disturbing the rest of the register?"
+    back: "Read once, clear with ~Msk, OR in (value << Pos) & Msk, write once."
+    tags: [fields]
+  - id: c15
+    front: "What makes a write to GPIOx_BSRR race-free?"
+    back: "It is a single store in which only the 1 bits act; no read of the old state is needed."
+    tags: [bsrr, atomicity]
+  - id: c16
+    front: "Peripheral bit-band alias address formula?"
+    back: "0x42000000 + 32 * byte_offset + 4 * bit, with byte_offset measured from 0x40000000."
+    tags: [bit-banding]
+  - id: c17
+    front: "Why restore PRIMASK instead of calling __enable_irq() at the end of a critical section?"
+    back: "The caller may already have had interrupts masked; restoring keeps them masked."
+    tags: [critical-section]
+  - id: c18
+    front: "Symptom of a peripheral whose RCC clock enable bit is 0?"
+    back: "Writes are ignored and registers typically read 0, with no fault."
+    tags: [rcc]
+  - id: c19
+    front: "Why read the RCC enable register back after setting a peripheral clock bit?"
+    back: "It delays the next peripheral access until the enable has taken effect."
+    tags: [rcc]
+  - id: c20
+    front: "How is a register-level function made testable on a PC?"
+    back: "Take the register block pointer as a parameter (and route accesses through a seam that a fake can record)."
+    tags: [testing]
+  - id: c21
+    front: "Why can a debugger's register view change program behaviour?"
+    back: "It reads the registers, and some reads have side effects such as clearing a flag."
+    tags: [debugging]
+  - id: c22
+    front: "Name one reason vendor headers avoid C bit-fields for registers."
+    back: "Bit order and access width are not fixed by the standard, and every bit-field write is a hidden read-modify-write."
+    tags: [cmsis, fields]

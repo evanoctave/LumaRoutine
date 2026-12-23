@@ -1,0 +1,200 @@
+quiz_id: tb-1-06-bit-manipulation-quiz
+source: tb-1-06-bit-manipulation
+title: "Bit manipulation — knowledge check"
+questions:
+  - id: q01
+    type: numeric
+    prompt: |
+      A 12-bit two's complement sensor register reads `0xF38`. What signed value does it represent?
+    answer: -200
+    tolerance: 0
+    explanation: |
+      0xF38 is 3896. Bit 11 is set, so subtract 2^12 = 4096, giving -200. Answering 3896 treats it
+      as unsigned; -3896 or -1848 treat the top bit as a separate sign (sign-magnitude).
+    tags: [twos-complement]
+    difficulty: 2
+  - id: q02
+    type: mcq
+    prompt: |
+      What does this print (32-bit `int`)?
+
+      ```c
+      uint8_t x = 0x5A;
+      printf("%d\n", ~x == 0xA5);
+      ```
+    choices: ["1", "0", "-91", "The behaviour is undefined"]
+    answer: 1
+    explanation: |
+      `x` is promoted to `int` before `~`, giving 0xFFFFFFA5 (-91), which is not equal to 0xA5 (165).
+      "1" is what you get only after casting `(uint8_t)~x`. Nothing here is undefined.
+    tags: [promotion]
+    difficulty: 2
+  - id: q03
+    type: multi
+    prompt: |
+      With 32-bit `int`, which of these are **undefined** behaviour?
+    choices:
+      - "`1u << 32`"
+      - "`1 << 31`"
+      - "`-8 >> 1`"
+      - "`-1 << 4`"
+      - "`1u << 31`"
+    answer: [0, 1, 3]
+    explanation: |
+      A count equal to the width, a signed result that does not fit, and a left shift of a negative
+      value are undefined. Right shift of a negative value is implementation-defined, not undefined.
+      `1u << 31` is fine because the type is unsigned.
+    tags: [shifts, undefined-behavior]
+    difficulty: 3
+  - id: q04
+    type: mcq
+    prompt: |
+      `status & READY_MASK == 0` (where `READY_MASK` is `0x04`) is evaluated as:
+    choices:
+      - "`(status & READY_MASK) == 0`"
+      - "`status & (READY_MASK == 0)`, which is always 0"
+      - "`status & (READY_MASK == 0)`, which equals `status & 1`"
+      - "A compile error"
+    answer: 1
+    explanation: |
+      `==` binds tighter than `&`. `0x04 == 0` is 0, and `status & 0` is 0, so the condition is never
+      true. It would equal `status & 1` only if the mask were zero. It compiles, usually with a
+      `-Wparentheses` warning.
+    tags: [precedence]
+    difficulty: 2
+  - id: q05
+    type: mcq
+    prompt: |
+      A 3-bit field at bit 4 of `reg` must become `v` (already known to be 0..7). Which is correct?
+    choices:
+      - "`reg |= v << 4;`"
+      - "`reg = (reg & ~(7u << 4)) | (v << 4);`"
+      - "`reg = (reg & ~7u << 4) | (v << 4);`"
+      - "`reg &= v << 4;`"
+    answer: 1
+    explanation: |
+      Clear the field, then set it. OR alone cannot turn old ones off. `~7u << 4` parses as
+      `(~7u) << 4`, which also clears bits 0 to 3. AND-ing with the value destroys every other bit.
+    tags: [fields]
+    difficulty: 2
+  - id: q06
+    type: mcq
+    prompt: |
+      `EXTI->PR` bits are cleared by writing 1; writing 0 has no effect. Lines 0 and 13 are both
+      pending. What does `EXTI->PR |= (1u << 13);` do?
+    choices:
+      - "Clears only line 13"
+      - "Clears both pending bits"
+      - "Sets line 13 pending again and leaves line 0"
+      - "Nothing, because the bit already reads 1"
+    answer: 1
+    explanation: |
+      The read returns ones for both pending lines, the OR keeps them, and the write of 1 to each
+      clears both, losing line 0's event. The right form is the plain assignment
+      `EXTI->PR = (1u << 13);`.
+    tags: [registers, w1c]
+    difficulty: 3
+  - id: q07
+    type: mcq
+    prompt: |
+      What does `x & (x - 1u)` compute for non-zero unsigned `x`?
+    choices:
+      - "The lowest set bit of `x`, alone"
+      - "`x` with its lowest set bit cleared"
+      - "`x` with its highest set bit cleared"
+      - "1 if `x` is a power of two, else 0"
+    answer: 1
+    explanation: |
+      Subtracting 1 changes only the lowest 1 and the zeros below it, so the AND removes exactly that
+      bit. Isolating it is `x & -x`. The result is 0 (not 1) for powers of two.
+    tags: [tricks]
+    difficulty: 1
+  - id: q08
+    type: numeric
+    prompt: |
+      What is `(x + 15u) & ~15u` for `uint32_t x = 0x1231`? Give the answer in decimal.
+    answer: 4672
+    tolerance: 0
+    explanation: |
+      It rounds up to a multiple of 16: 0x1231 + 0xF = 0x1240, already aligned, which is 4672.
+      4656 (0x1230) is the round-down result.
+    tags: [alignment]
+    difficulty: 2
+  - id: q09
+    type: truefalse
+    prompt: |
+      `__builtin_ctz(0)` is guaranteed by GCC to return 32, so no zero check is needed.
+    answer: false
+    explanation: |
+      The result for 0 is documented as undefined. A particular instruction may happen to produce 32,
+      but the compiler is entitled to assume the argument is non-zero.
+    tags: [builtins]
+    difficulty: 2
+  - id: q10
+    type: mcq
+    prompt: |
+      A ring buffer uses free-running `uint32_t head, tail` and capacity 64. After the counters wrap,
+      `head` is 5 and `tail` is `0xFFFFFFFB`. How many elements are stored?
+    choices: ["0", "5", "10", "A negative number, so the buffer is corrupt"]
+    answer: 2
+    explanation: |
+      Unsigned subtraction is modulo 2^32: 5 - 0xFFFFFFFB = 10. No special case is needed at wrap,
+      provided the capacity is a power of two. Unsigned values are never negative.
+    tags: [ring-buffer]
+    difficulty: 3
+  - id: q11
+    type: multi
+    prompt: |
+      Which properties of C bit-fields make them unsuitable for a portable wire format?
+    choices:
+      - "Allocation order within the storage unit is implementation-defined"
+      - "Whether a field may straddle two storage units is implementation-defined"
+      - "Bit-fields cannot be unsigned"
+      - "The layout of the containing struct can depend on the ABI"
+    answer: [0, 1, 3]
+    explanation: |
+      The standard leaves order, straddling and unit alignment to the implementation. `unsigned`
+      bit-fields are perfectly legal.
+    tags: [bit-fields, protocols]
+    difficulty: 2
+  - id: q12
+    type: numeric
+    prompt: |
+      In Q15, what raw integer results from multiplying raw 8192 (0.25) by raw -16384 (-0.5)?
+    answer: -4096
+    tolerance: 0
+    explanation: |
+      8192 * -16384 = -134217728 in Q30; dividing by 2^15 gives -4096, which is -0.125. Forgetting the
+      shift leaves a number that does not fit in 16 bits.
+    tags: [fixed-point]
+    difficulty: 2
+  - id: q13
+    type: mcq
+    prompt: |
+      Two bytes of a message are swapped in transit. Which check is **guaranteed** to miss this?
+    choices:
+      - "8-bit additive checksum"
+      - "CRC-8 with polynomial 0x07"
+      - "CRC-32"
+      - "None of them can miss it"
+    answer: 0
+    explanation: |
+      Addition is commutative, so reordering never changes the sum. A CRC depends on position and
+      usually detects a swap, though no CRC is guaranteed to catch every multi-bit error.
+    tags: [crc, checksum]
+    difficulty: 2
+  - id: q14
+    type: mcq
+    prompt: |
+      On a 32-bit target, `uint64_t r; r &= ~0x1U;` does what?
+    choices:
+      - "Clears bit 0 only"
+      - "Clears bit 0 and bits 32 to 63"
+      - "Clears every bit"
+      - "Is undefined behaviour"
+    answer: 1
+    explanation: |
+      `~0x1U` is the 32-bit unsigned value 0xFFFFFFFE, zero-extended to 64 bits for the AND. Use
+      `~UINT64_C(1)`. It is fully defined, just wrong.
+    tags: [suffixes, promotion]
+    difficulty: 3

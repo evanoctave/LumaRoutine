@@ -65,7 +65,7 @@ static void advance_to(broker_t *b, uint32_t t, uint16_t alive_a, uint16_t alive
     }
 }
 
-int main(void)
+int main(int argc, char **argv)
 {
     static broker_t broker;
     static sim_link_t link1 = { 1, 0x012A }, link2 = { 2, 0x0133 }, link3 = { 3, 0x0151 },
@@ -95,7 +95,13 @@ int main(void)
     operator_sends(&broker, 0x0151, "led=red");
     operator_sends(&broker, 0x012A, "pump=on");
 
-    printf("\nstate at t=%lu:\n", (unsigned long)g_now);
-    broker_dump(&broker, stdout);
+    /* "brokersim -d" also prints the broker's internal tables. */
+    if (argc > 1 && strcmp(argv[1], "-d") == 0) {
+        printf("\nstate at t=%lu:\n", (unsigned long)g_now);
+        broker_dump(&broker, stdout);
+    } else {
+        printf("\n%lu session(s) at t=%lu\n", (unsigned long)broker_session_count(&broker),
+               (unsigned long)g_now);
+    }
     return 0;
 }

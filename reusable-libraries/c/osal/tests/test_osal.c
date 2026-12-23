@@ -316,6 +316,33 @@ static void taker_thread(void *arg)
     }
 }
 
+static void destroy_test_waiter(void *arg)
+{
+    (void)eos_osal_sem_take((eos_osal_sem_t *)arg, EOS_OSAL_WAIT_FOREVER);
+}
+
+TEST(sem_destroy_with_a_blocked_waiter_is_refused)
+{
+    eos_osal_sem_t s;
+    eos_osal_thread_t waiter;
+    ASSERT_EQ_INT(EOS_OK, eos_osal_sem_init(&s, 0u, 1u));
+    ASSERT_EQ_INT(EOS_OK, eos_osal_thread_create(&waiter, NULL, destroy_test_waiter, &s));
+
+    /* White box: there is no public way to ask "is somebody blocked?", so the test reads the
+     * private counter, under its lock, until the waiter has arrived. No guessed delays. */
+    uint32_t waiters = 0u;
+    while (waiters == 0u) {
+        (void)pthread_mutex_lock(&s.lock);
+        waiters = s.waiters;
+        (void)pthread_mutex_unlock(&s.lock);
+        eos_osal_yield();
+    }
+    EXPECT_EQ_INT(EOS_ERR_BUSY, eos_osal_sem_destroy(&s));
+    EXPECT_EQ_INT(EOS_OK, eos_osal_sem_give(&s)); /* still usable: releases the waiter */
+    EXPECT_EQ_INT(EOS_OK, eos_osal_thread_join(&waiter));
+    EXPECT_EQ_INT(EOS_OK, eos_osal_sem_destroy(&s));
+}
+
 TEST(sem_every_waiter_is_woken)
 {
     /* WORKERS threads block on an empty semaphore; WORKERS gives must release all of them.
@@ -551,6 +578,7 @@ int main(void)
     RUN_TEST(sem_timed_take_times_out_no_earlier_than_asked);
     RUN_TEST(sem_longest_finite_timeout_does_not_overflow);
     RUN_TEST(sem_take_is_woken_by_give_from_another_thread);
+    RUN_TEST(sem_destroy_with_a_blocked_waiter_is_refused);
     RUN_TEST(sem_every_waiter_is_woken);
     RUN_TEST(sem_units_are_conserved_under_contention);
     RUN_TEST(thread_runs_entry_with_argument_and_keeps_its_name);

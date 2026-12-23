@@ -1,0 +1,100 @@
+deck_id: tb-1-01-c-foundations-and-build-process-cards
+source: tb-1-01-c-foundations-and-build-process
+title: "C foundations and the build process"
+cards:
+  - id: c01
+    front: "Name the four stages from `.c` to executable, in order."
+    back: "Preprocess, compile, assemble, link."
+    tags: [pipeline]
+  - id: c02
+    front: "Which compiler options stop after preprocessing, after compilation, and after assembly?"
+    back: "-E, -S, -c."
+    tags: [pipeline]
+  - id: c03
+    front: "What is a translation unit?"
+    back: "One source file after preprocessing, with all its includes pasted in; the unit the compiler sees."
+    tags: [pipeline]
+  - id: c04
+    front: "What does a relocation record in an object file say?"
+    back: "At this offset, insert the address (or displacement) of this symbol, computed by this rule."
+    tags: [linker]
+  - id: c05
+    front: "In `nm` output, what do `T`, `U` and a lower-case letter mean?"
+    back: "T: defined global symbol in .text. U: used here, defined elsewhere. Lower case: local to this object file."
+    tags: [nm]
+  - id: c06
+    front: "Which section holds a file-scope variable with no initializer, and does it take file space?"
+    back: ".bss; only its size is recorded."
+    tags: [sections]
+  - id: c07
+    front: "Declaration versus definition of an object?"
+    back: "A declaration gives name and type; a definition also reserves the storage."
+    tags: [headers]
+  - id: c08
+    front: "What does an include guard protect against, and what does it not?"
+    back: "Against repeated inclusion within one translation unit; not against duplicate definitions across translation units."
+    tags: [headers]
+  - id: c09
+    front: "Guaranteed minimum width of `int` and of `long`?"
+    back: "int: 16 bits. long: 32 bits."
+    tags: [types]
+  - id: c10
+    front: "Is plain `char` signed?"
+    back: "Implementation-defined: signed on x86 and Apple arm64, unsigned in the Arm EABI."
+    tags: [types]
+  - id: c11
+    front: "Type and printf conversion of the result of `sizeof`?"
+    back: "size_t, %zu."
+    tags: [types, printf]
+  - id: c12
+    front: "Why write `3.3f` rather than `3.3` on a Cortex-M4F?"
+    back: "3.3 is a double; the FPU is single precision, so double arithmetic runs in software."
+    tags: [float]
+  - id: c13
+    front: "How is `x & MASK == 0` grouped?"
+    back: "x & (MASK == 0)"
+    tags: [precedence]
+  - id: c14
+    front: "How is `1u << n + 1` grouped?"
+    back: "1u << (n + 1)"
+    tags: [precedence]
+  - id: c15
+    front: "Which binary and ternary operators fix left-to-right evaluation order?"
+    back: "&&, ||, ?: and the comma operator."
+    tags: [evaluation-order]
+  - id: c16
+    front: "Initial value of a static-storage object with no initializer? Of an automatic one?"
+    back: "Static: zero. Automatic: indeterminate."
+    tags: [initialization]
+  - id: c17
+    front: "What does `static` do on a local variable, and on a file-scope name?"
+    back: "Local: static storage duration. File scope: internal linkage."
+    tags: [linkage]
+  - id: c18
+    front: "What does `int f();` declare in C11?"
+    back: "A function with unspecified parameters; calls are not checked. Use (void) for none."
+    tags: [prototypes]
+  - id: c19
+    front: "Which header and macro print a `uint64_t` portably?"
+    back: "<inttypes.h>, PRIu64: \"%\" PRIu64."
+    tags: [printf]
+  - id: c20
+    front: "What does `scanf` return?"
+    back: "The number of items assigned, or EOF if input ended before the first conversion."
+    tags: [scanf]
+  - id: c21
+    front: "When does `make` run a rule's recipe?"
+    back: "When the target does not exist or a prerequisite is newer than it (after updating the prerequisites)."
+    tags: [make]
+  - id: c22
+    front: "In a Make recipe, what are `$@`, `$<` and `$^`?"
+    back: "Target, first prerequisite, all prerequisites."
+    tags: [make]
+  - id: c23
+    front: "What does `.PHONY: clean` prevent?"
+    back: "A file named clean making the clean target look up to date."
+    tags: [make]
+  - id: c24
+    front: "Do you cast the result of `malloc` in C?"
+    back: "No: void * converts implicitly to any object pointer type."
+    tags: [from-cpp]

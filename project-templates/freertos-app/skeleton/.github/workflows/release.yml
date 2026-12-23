@@ -1,0 +1,31 @@
+# Pushing a tag such as v1.2.0 tests that commit, then publishes a release with the firmware.
+# Uses the preinstalled gh CLI, so no third-party release action is trusted with a write token.
+name: release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-arm-none-eabi libnewlib-arm-none-eabi qemu-system-arm
+      - name: Test and build the release image
+        run: |
+          bash scripts/fetch_freertos.sh
+          make test BUILD_TYPE=release
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME"
+          build/{{project_slug}}.elf build/{{project_slug}}.bin
+          --verify-tag --generate-notes

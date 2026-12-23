@@ -159,7 +159,8 @@ eos_status_t eos_osal_sem_init(eos_osal_sem_t *s, uint32_t initial_count, uint32
  * @brief Release the resources of a semaphore. No thread may be waiting on it or use it again.
  * @retval EOS_OK       destroyed.
  * @retval EOS_ERR_ARG  @p s is NULL.
- * @retval EOS_ERR_BUSY threads are still waiting (detected when the port can).
+ * @retval EOS_ERR_BUSY a thread is blocked in eos_osal_sem_take(); the semaphore stays usable
+ *                      (POSIX port; the no-OS port has no other thread that could wait).
  * @note O(1). Never blocks. Not ISR-safe.
  */
 eos_status_t eos_osal_sem_destroy(eos_osal_sem_t *s);

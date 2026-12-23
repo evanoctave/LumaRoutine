@@ -1,0 +1,11 @@
+name: stm32-firmware
+title: "STM32 firmware (NUCLEO-F446RE)"
+description: "app / bsp / drivers layering on CMSIS headers, own startup and linker script, OpenOCD files, host tests and a QEMU smoke run"
+variables:
+  - {name: project_name, prompt: "Project name", default: "my-stm32-app"}
+  - {name: description, prompt: "One-line description", default: "Firmware for a NUCLEO-F446RE."}
+  - {name: author, prompt: "Author (for the licence)", default: "Your Name"}
+post_create: ["git init -q", "echo 'Run: ./scripts/fetch_cmsis.sh && make && make test'"]
+# fetch_cmsis.sh needs network access unless CMSIS_DIR already points at the pinned headers.
+verify: {build: "bash scripts/fetch_cmsis.sh && make && make CONFIG=release", test: "make test"}
+requires: [make, arm-none-eabi-gcc, qemu-system-arm, cc, bash, curl]

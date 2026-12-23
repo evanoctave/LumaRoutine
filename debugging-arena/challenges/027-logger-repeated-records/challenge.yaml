@@ -1,0 +1,26 @@
+id: dbg-027-logger-repeated-records
+title: "The log with records nobody sampled"
+kind: debugging
+category: race-condition
+difficulty: 2
+language: c
+estimated_minutes: 35
+tools: [gdb, tsan]
+summary: "A data logger's output contains records that were never sampled and records that appear more than once, and its queue depth reads as an impossible number."
+commands:
+  build: "make"
+  run: "make run"
+  test: "make test"
+  clean: "make clean"
+files:
+  editable: [src/blockq.c, src/logpipe.c, include/blockq.h, include/logpipe.h]
+  readonly: [tests/test_logpipe.c, Makefile, src/main.c]
+hints: hints.md
+solution_dir: solution
+verify:
+  broken_must_fail: true
+  solution_must_pass: true
+  timeout_seconds: 120
+requires: [cc, make]
+platforms: [linux, macos]
+skills: [tb-6-02-processes-and-threads, tb-2-07-concurrency-and-multithreading, tb-3-09-debugging-tools-and-methodology]

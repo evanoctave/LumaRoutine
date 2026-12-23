@@ -579,9 +579,9 @@ these calls in the source, so you find out at link time:
 
 ```text
 ld: build/soft/work.o: in function `average_ns':
-work.c:30:(.text.average_ns+0x4): undefined reference to `__aeabi_uldivmod'
+work.c:29:(.text.average_ns+0x4): undefined reference to `__aeabi_uldivmod'
 ld: build/soft/work.o: in function `scale':
-work.c:37:(.text.scale+0x6): undefined reference to `__aeabi_fmul'
+work.c:36:(.text.scale+0x6): undefined reference to `__aeabi_fmul'
 ```
 
 (real output of `make demo-missing-libgcc` in `examples/02-freestanding`). The fix is `-lgcc`
@@ -639,9 +639,9 @@ version.
 
 ```text
 --- scale() compiled for soft float ---
- 80002ee:	f000 f8c7 	bl	8000480 <__aeabi_fmul>
+ 800048e:	f000 f815 	bl	80004bc <__aeabi_fmul>
 --- scale() compiled for hard float ---
- 80004a4:	ee20 0a27 	vmul.f32	s0, s0, s15
+ 80004b8:	ee20 0a27 	vmul.f32	s0, s0, s15
 ```
 
 but the Cortex-M4 leaves reset with its FPU disabled: fields CP10 and CP11 of `SCB->CPACR`
@@ -650,12 +650,14 @@ but the Cortex-M4 leaves reset with its FPU disabled: fields CP10 and CP11 of `S
 
 ```text
 --- hard float, FPU not enabled (expected: Default_Handler, status 70) ---
+...
 64-bit divide : 10000000000 / 4 = 2500000000
 
 [startup] unhandled exception -> Default_Handler
 exit status 70
 --- hard float, FPU enabled (expected: PASS, status 0) ---
 FPU enabled through CPACR
+...
 float multiply: 2.0 * 1.5 = 3
 PASS
 ```

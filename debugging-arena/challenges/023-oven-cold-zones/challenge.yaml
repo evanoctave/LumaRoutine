@@ -1,0 +1,26 @@
+id: dbg-023-oven-cold-zones
+title: "The long oven that only warms its far end"
+kind: debugging
+category: use-after-free
+difficulty: 3
+language: cpp
+estimated_minutes: 45
+tools: [asan, gdb]
+summary: "Reflow-oven control code that is fine on the four-zone model leaves most zones of the six-zone model stone cold, with no error reported."
+commands:
+  build: "make"
+  run: "make run"
+  test: "make test"
+  clean: "make clean"
+files:
+  editable: [src/zone.cpp, src/heater_bank.cpp, src/scheduler.cpp, include/zone.hpp, include/heater_bank.hpp, include/scheduler.hpp]
+  readonly: [tests/test_heater_bank.cpp, src/oven_sim.cpp, Makefile]
+hints: hints.md
+solution_dir: solution
+verify:
+  broken_must_fail: true
+  solution_must_pass: true
+  timeout_seconds: 120
+requires: [c++, make]
+platforms: [linux, macos]
+skills: [tb-2-02-raii-and-resource-management, tb-2-03-move-semantics-and-value-categories, tb-2-05-stl-containers-and-algorithms, tb-1-09-function-pointers-callbacks-state-machines, tb-3-09-debugging-tools-and-methodology]

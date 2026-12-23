@@ -1,0 +1,261 @@
+quiz_id: tb-1-01-c-foundations-and-build-process-quiz
+source: tb-1-01-c-foundations-and-build-process
+title: "C foundations and the build process — knowledge check"
+questions:
+  - id: q01
+    type: mcq
+    prompt: |
+      `main.c` includes `crc.h` and calls `crc8_update`. Every `.c` file compiles, then the
+      build ends with ``undefined reference to `crc8_update'``. Which cause fits?
+    choices:
+      - "`main.c` is missing `#include \"crc.h\"`"
+      - "The object file that defines `crc8_update` is not on the link command, or no file defines it"
+      - "`crc.h` has no include guard"
+      - "The prototype in `crc.h` was preprocessed away"
+    answer: 1
+    explanation: |
+      The message comes from the linker: a use exists and no definition was given to it. A
+      missing include would be reported by the compiler (implicit declaration). A missing
+      guard causes redefinition errors at compile time, if anything. Declarations are not
+      removed by preprocessing.
+    tags: [linker]
+    difficulty: 2
+  - id: q02
+    type: multi
+    prompt: |
+      Which lines can safely appear in a header that several `.c` files include?
+    choices:
+      - "`extern uint32_t error_count;`"
+      - "`uint32_t error_count = 0;`"
+      - "`struct point { int32_t x; int32_t y; };`"
+      - "`static inline int square(int v) { return v * v; }`"
+      - "`int version(void) { return 3; }`"
+    answer: [0, 2, 3]
+    explanation: |
+      A declaration, a type definition and a `static inline` function create no external
+      definition. The initialised variable and the ordinary function are external definitions,
+      so every including file defines them and the link fails.
+    tags: [headers, definitions]
+    difficulty: 2
+  - id: q03
+    type: mcq
+    prompt: |
+      One source file contains:
+
+      ```c
+      static int hits;
+      int total = 0;
+      int limit = 5;
+      int count(void) { return ++hits + total + limit; }
+      ```
+
+      Compiled with `gcc -c` (no optimisation), which `nm` letters do `hits`, `total` and
+      `limit` get?
+    choices:
+      - "`b`, `B`, `D`"
+      - "`B`, `B`, `D`"
+      - "`b`, `D`, `D`"
+      - "`d`, `B`, `R`"
+    answer: 0
+    explanation: |
+      `static` gives `hits` internal linkage (lower case), and it starts at zero (`.bss`).
+      `total` is external and zero, so the compiler places it in `.bss` even though `0` is
+      written. `limit` has a non-zero initial value, so it needs `.data`. Nothing is `const`,
+      so nothing is in read-only data.
+    tags: [nm, sections]
+    difficulty: 3
+  - id: q04
+    type: truefalse
+    prompt: |
+      An include guard in `config.h` prevents "multiple definition" when `config.h` defines a
+      variable and two `.c` files include it.
+    answer: false
+    explanation: |
+      A guard works inside one translation unit. Each `.c` file is preprocessed on its own,
+      starts with the guard macro undefined, and gets its own copy of the definition.
+    tags: [headers]
+    difficulty: 2
+  - id: q05
+    type: numeric
+    prompt: |
+      On a machine with 32-bit `int`:
+
+      ```c
+      uint8_t a = 200, b = 100;
+      printf("%d\n", a + b);
+      ```
+
+      What number is printed?
+    answer: 300
+    tolerance: 0
+    explanation: |
+      Both operands are promoted to `int` before the addition, so the result is the `int` 300.
+      The tempting answer 44 is what you get only after storing the sum back into a `uint8_t`.
+    tags: [promotion]
+    difficulty: 2
+  - id: q06
+    type: mcq
+    prompt: |
+      ```c
+      if (status & 0x04u == 0u) {
+          start_transfer();
+      }
+      ```
+
+      The intent is "start if bit 2 is clear". What does the code do?
+    choices:
+      - "Works as intended"
+      - "Calls `start_transfer` only if `status` is zero"
+      - "Never calls `start_transfer`"
+      - "Always calls `start_transfer`"
+    answer: 2
+    explanation: |
+      `==` binds tighter than `&`, so the condition is `status & (0x04u == 0u)`, which is
+      `status & 0`, always zero. Write `(status & 0x04u) == 0u`. `-Wall` reports it.
+    tags: [precedence]
+    difficulty: 2
+  - id: q07
+    type: numeric
+    prompt: |
+      What is the value of `x` after `uint32_t x = 1u << 2 + 1;`?
+    answer: 8
+    tolerance: 0
+    explanation: |
+      `+` binds tighter than `<<`, so this is `1u << 3`. Reading it as `(1u << 2) + 1` gives 5.
+    tags: [precedence, shifts]
+    difficulty: 1
+  - id: q08
+    type: numeric
+    prompt: |
+      ```c
+      int f(void)
+      {
+          static int n;
+          int m = 0;
+          n++;
+          m++;
+          return n * 10 + m;
+      }
+      ```
+
+      What does the third call to `f` return?
+    answer: 31
+    tolerance: 0
+    explanation: |
+      `n` has static storage duration: it starts at zero and keeps its value, so it is 3.
+      `m` is created and initialised on every call, so it is 1.
+    tags: [storage-duration]
+    difficulty: 2
+  - id: q09
+    type: numeric
+    prompt: |
+      Inside a function, `int v[6] = {4, 5};` is declared. What is the sum of the six elements?
+    answer: 9
+    tolerance: 0
+    explanation: |
+      A partial brace initializer zeroes the remaining elements, even for an automatic array.
+      Only a declaration with no initializer at all leaves the elements indeterminate.
+    tags: [initialization]
+    difficulty: 2
+  - id: q10
+    type: mcq
+    prompt: |
+      `uint32_t x` must be printed by code that builds for Linux x86-64 and with
+      `arm-none-eabi-gcc`, without warnings. Which call is right?
+    choices:
+      - "`printf(\"%u\\n\", x);`"
+      - "`printf(\"%lu\\n\", x);`"
+      - "`printf(\"%\" PRIu32 \"\\n\", x);`"
+      - "`printf(\"%d\\n\", x);`"
+    answer: 2
+    explanation: |
+      `uint32_t` is `unsigned int` on Linux x86-64 and `unsigned long` with the Arm embedded
+      toolchain, so `%u` and `%lu` are each wrong on one of them. `%d` expects a signed `int`.
+      `PRIu32` expands to the matching letters on each platform.
+    tags: [printf, portability]
+    difficulty: 2
+  - id: q11
+    type: mcq
+    prompt: |
+      A Makefile has the rule `main.o: main.c` and `main.c` includes `config.h`. After a
+      successful build you change a structure in `config.h` and run `make`. What happens to
+      `main.o`?
+    choices:
+      - "It is recompiled, because `make` scans C files for `#include`"
+      - "It is not recompiled and is linked as it is"
+      - "`make` stops with an error about `config.h`"
+      - "It is recompiled, because `config.h` is newer than `main.o`"
+    answer: 1
+    explanation: |
+      This explicit rule names only `main.c`. `make` compares timestamps along declared edges
+      only; it does not read C. The stale object may now disagree with the others about the
+      structure layout.
+    tags: [make]
+    difficulty: 2
+  - id: q12
+    type: multi
+    prompt: |
+      Which statements are guaranteed by C11 for every conforming implementation?
+    choices:
+      - "`int` can represent at least -32767 to 32767"
+      - "`long` is at least 32 bits"
+      - "Whether plain `char` is signed is chosen by the implementation"
+      - "`int` is 32 bits"
+      - "`uint32_t`, where it exists, is the same type as `unsigned int`"
+    answer: [0, 1, 2]
+    explanation: |
+      The standard fixes minimum ranges and leaves `char` signedness implementation-defined.
+      `int` is 16 bits on AVR, and `uint32_t` is `unsigned long` with `arm-none-eabi-gcc`.
+    tags: [types]
+    difficulty: 2
+  - id: q13
+    type: mcq
+    prompt: |
+      A program passes its tests at `-O0` and gives wrong results at `-O2`. What is the best
+      first hypothesis?
+    choices:
+      - "The optimiser changes the meaning of correct C, so ship `-O0`"
+      - "The program has undefined behaviour or depends on unspecified behaviour"
+      - "`-g` was omitted, which changes the generated code"
+      - "The linker reorders functions, which changes results in a correct program"
+    answer: 1
+    explanation: |
+      Optimisation preserves the observable behaviour of a correct program. Uninitialised
+      reads, signed overflow and out-of-bounds accesses are usual causes. A compiler bug is
+      possible but far rarer. `-g` adds debug information without changing the code.
+    tags: [flags, undefined-behaviour]
+    difficulty: 2
+  - id: q14
+    type: mcq
+    prompt: |
+      `next()` increments a static counter and returns it. The counter starts at 0. What can
+      `printf("%d %d\n", next(), next());` print in a conforming C11 implementation?
+    choices:
+      - "Only `1 2`"
+      - "Only `2 1`"
+      - "`1 2` or `2 1`"
+      - "Anything at all, because the behaviour is undefined"
+    answer: 2
+    explanation: |
+      The order in which arguments are evaluated is unspecified. The two function bodies do not
+      interleave, so each call sees a complete update: the behaviour is not undefined, but
+      either order is allowed.
+    tags: [evaluation-order]
+    difficulty: 3
+  - id: q15
+    type: mcq
+    prompt: |
+      A C11 file declares `int read_sensor();` and another file defines
+      `int read_sensor(int channel)`. What happens to a call `read_sensor()` in the first file?
+    choices:
+      - "The compiler must reject it for having too few arguments"
+      - "It compiles and links, and the behaviour is undefined"
+      - "The linker rejects it because the signatures differ"
+      - "`channel` is passed as 0"
+    answer: 1
+    explanation: |
+      In C11 empty parentheses mean the parameters are unspecified, so no argument checking is
+      done. The linker matches names, not types. The function reads a parameter nobody passed.
+      Write `(void)` or the real parameter list, and include the header in both files.
+    tags: [prototypes, from-cpp]
+    difficulty: 3

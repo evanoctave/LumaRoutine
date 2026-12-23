@@ -8,6 +8,10 @@
  * and in that mode glibc hides everything that is not ISO C unless a feature-test macro asks
  * for it. It must come before the first #include. */
 #define _POSIX_C_SOURCE 200809L
+/* macOS hides parts of its own headers once _POSIX_C_SOURCE is set; this asks for them back. */
+#if defined(__APPLE__)
+#define _DARWIN_C_SOURCE 1
+#endif
 
 #include "eos/osal.h"
 
@@ -217,6 +221,7 @@ eos_status_t eos_osal_sem_init(eos_osal_sem_t *s, uint32_t initial_count, uint32
     }
     s->count = initial_count;
     s->max = max_count;
+    s->waiters = 0u;
     return EOS_OK;
 }
 
@@ -225,9 +230,16 @@ eos_status_t eos_osal_sem_destroy(eos_osal_sem_t *s)
     if (s == NULL) {
         return EOS_ERR_ARG;
     }
-    /* Destroy the condition variable first: it reports EBUSY when threads still wait on it
-     * (where the C library can tell), and in that case the object must stay fully usable. */
-    int err = pthread_cond_destroy(&s->nonzero);
+    /* Destroying a condition variable that threads are blocked on is undefined behaviour in
+     * POSIX, and glibc's pthread_cond_destroy() hangs instead of returning EBUSY. So the
+     * waiters are counted here and the request is refused while there are any. */
+    internal_lock(&s->lock);
+    const uint32_t waiters = s->waiters;
+    internal_unlock(&s->lock);
+    if (waiters != 0u) {
+        return EOS_ERR_BUSY;
+    }
+    const int err = pthread_cond_destroy(&s->nonzero);
     if (err != 0) {
         return status_from_errno(err);
     }
@@ -317,10 +329,11 @@ eos_status_t eos_osal_sem_take(eos_osal_sem_t *s, uint32_t timeout_ms)
     internal_lock(&s->lock);
     if (timeout_ms == EOS_OSAL_NO_WAIT) {
         st = (s->count > 0u) ? EOS_OK : EOS_ERR_TIMEOUT;
-    } else if (timeout_ms == EOS_OSAL_WAIT_FOREVER) {
-        st = wait_forever(s);
     } else {
-        st = wait_until(s, deadline_mono_ns);
+        s->waiters++; /* visible to sem_destroy while the wait has the lock released */
+        st = (timeout_ms == EOS_OSAL_WAIT_FOREVER) ? wait_forever(s)
+                                                   : wait_until(s, deadline_mono_ns);
+        s->waiters--;
     }
     if (st == EOS_OK) {
         s->count--;

@@ -1,0 +1,96 @@
+deck_id: tb-4-02-bare-metal-programming-and-startup-cards
+source: tb-4-02-bare-metal-programming-and-startup
+title: "Bare-metal programming and startup"
+cards:
+  - id: c01
+    front: "Which two words does a Cortex-M read at reset, and where do they go?"
+    back: "Word 0 of the vector table into MSP; word 1 into PC, with bit 0 moved into the Thumb bit."
+    tags: [reset]
+  - id: c02
+    front: "Mode, privilege and stack pointer on entry to Reset_Handler?"
+    back: "Thread mode, privileged, main stack pointer (MSP)."
+    tags: [reset]
+  - id: c03
+    front: "Why is bit 0 of each vector set?"
+    back: "It becomes the Thumb bit; with it clear the first instruction of the handler faults (INVSTATE)."
+    tags: [vector-table]
+  - id: c04
+    front: "Which vector table entry serves device interrupt IRQ k, and at what offset?"
+    back: "Entry 16 + k, at byte offset 0x40 + 4k."
+    tags: [vector-table]
+  - id: c05
+    front: "Why can Cortex-M reset handlers be plain C functions?"
+    back: "The hardware loads a valid stack pointer before the first instruction."
+    tags: [startup]
+  - id: c06
+    front: "What is the difference between VMA and LMA?"
+    back: "VMA is the address the code uses at run time; LMA is where the section's bytes are stored in the image."
+    tags: [linker-script]
+  - id: c07
+    front: "What does .bss contribute to the flash image?"
+    back: "No bytes; only the boundaries that startup code uses to zero it."
+    tags: [bss]
+  - id: c08
+    front: "Script syntax for a section that runs in RAM and is stored in flash?"
+    back: "`> RAM AT> FLASH`"
+    tags: [linker-script]
+  - id: c09
+    front: "Which linker-script function gives the source address for the .data copy?"
+    back: "`LOADADDR(.data)`; `ADDR(.data)` would give the run address."
+    tags: [linker-script]
+  - id: c10
+    front: "How do you obtain the value of a linker symbol `_sdata` in C?"
+    back: "Take its address: `&_sdata` (or declare it as an array and use its name)."
+    tags: [linker-symbols]
+  - id: c11
+    front: "What does KEEP do, and which section always needs it?"
+    back: "Exempts an input section from --gc-sections; the vector table."
+    tags: [linker-script]
+  - id: c12
+    front: "What is an orphan section?"
+    back: "An input section no script pattern matched; the linker places it by its own rules, outside your boundary symbols."
+    tags: [linker-script]
+  - id: c13
+    front: "What do `weak` and `alias` achieve in a startup file?"
+    back: "Every handler name defaults to Default_Handler's code and is replaced by any strong definition of the same name."
+    tags: [startup]
+  - id: c14
+    front: "In nm output, how do you tell that an interrupt handler was never overridden?"
+    back: "It is listed as W (weak), at Default_Handler's address, not as T."
+    tags: [nm]
+  - id: c15
+    front: "Which four functions must a freestanding environment still provide for GCC?"
+    back: "memcpy, memmove, memset, memcmp."
+    tags: [freestanding]
+  - id: c16
+    front: "What is libgcc?"
+    back: "The compiler's run-time helpers (for example 64-bit division and soft float), not a C library."
+    tags: [freestanding]
+  - id: c17
+    front: "-nostartfiles versus -nostdlib?"
+    back: "-nostartfiles omits crt0 only; -nostdlib omits crt0 and the default libraries."
+    tags: [flags]
+  - id: c18
+    front: "What must be done before hard-float code runs on a Cortex-M4F?"
+    back: "Enable CP10 and CP11 in SCB->CPACR."
+    tags: [fpu]
+  - id: c19
+    front: "Which newlib stub does malloc depend on to obtain memory?"
+    back: "_sbrk."
+    tags: [newlib]
+  - id: c20
+    front: "How does semihosting transfer control to the host?"
+    back: "The target executes BKPT 0xAB with the operation in r0 and its parameter in r1; the debugger or emulator serves it."
+    tags: [semihosting]
+  - id: c21
+    front: "Which command shows VMA and LMA of every section?"
+    back: "arm-none-eabi-objdump -h"
+    tags: [tools]
+  - id: c22
+    front: "What protocol connects GDB to OpenOCD or QEMU?"
+    back: "The GDB Remote Serial Protocol."
+    tags: [debugging]
+  - id: c23
+    front: "Why does a .bin need a base address when flashed, unlike an ELF or Intel HEX file?"
+    back: "It holds only bytes; it carries no addresses."
+    tags: [tools]

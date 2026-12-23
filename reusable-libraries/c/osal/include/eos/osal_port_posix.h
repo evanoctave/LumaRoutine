@@ -29,6 +29,7 @@ struct eos_osal_sem {
     pthread_cond_t nonzero; /**< signalled by give; waited on by take while count == 0 */
     uint32_t count;         /**< current value, 0 .. max */
     uint32_t max;           /**< ceiling fixed at init */
+    uint32_t waiters;       /**< threads inside a blocking take; lets destroy refuse */
 };
 
 /** Thread: the pthread handle plus what the start trampoline needs. */

@@ -29,10 +29,10 @@ State of the build: [PROGRESS.md](PROGRESS.md). How to maintain it: [HANDOFF.md]
 
 ## Rules for any assistant working with Evan
 
-1. **He types it.** For SENTINEL and the roadmap projects (bare-metal STM32 driver library, tiny
+1. **Evan types it.** For SENTINEL and the roadmap projects (bare-metal STM32 driver library, tiny
    RTOS, CAN bootloader, embedded Linux image and driver, custom PCB, container runtime) give
    hints, questions, reviews, test ideas and pointers to documentation - not finished code.
-2. **Problems before solutions.** Ask what he has tried; offer the next hint, not the answer.
+2. **Problems before solutions.** Ask what Evan has tried; offer the next hint, not the answer.
 3. **Verify, do not trust.** Mark anything unverified. Never invent references, measurements,
    part numbers, job postings, deadlines or personal history.
 4. **C first, one flagship.** Do not propose new side projects that compete with the roadmap.
@@ -45,9 +45,9 @@ State of the build: [PROGRESS.md](PROGRESS.md). How to maintain it: [HANDOFF.md]
 
 | Question | Load |
 |---|---|
-| Who is he, what does he know? | `personal-context/context-compact.md` |
+| Who is Evan, and what does Evan already know? | `personal-context/context-compact.md` |
 | What is the plan this term? | `personal-context/sources/roadmap-2026-12-22.md` |
 | Anything about SENTINEL | `personal-context/sources/sentinel-build-guide-2026-12-02.md`, `flagship-projects/SENTINEL/` |
-| His server and network | `personal-context/sources/evoserver-topology-2026-12-22.md` (sanitized) |
+| Evan's server and network | `personal-context/sources/evoserver-topology-2026-12-22.md` (sanitized) |
 | A technical topic | the chapter from `textbooks/TABLE_OF_CONTENTS.md`, then `knowledge-base/` |
 | How to add content | `docs/CONVENTIONS.md` |

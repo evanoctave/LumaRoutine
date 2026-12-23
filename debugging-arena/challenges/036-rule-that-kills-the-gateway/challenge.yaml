@@ -1,0 +1,25 @@
+id: dbg-036-rule-that-kills-the-gateway
+title: "The rule that takes the gateway down"
+kind: debugging
+category: stack-overflow
+difficulty: 1
+language: c
+estimated_minutes: 30
+tools: [gdb, asan]
+summary: "A telemetry gateway dies with a segmentation fault while compiling one subscriber's filter rule. Ordinary rules work."
+commands:
+  build: "make"
+  run: "make run"
+  test: "make test"
+files:
+  editable: [src/filter.c, include/filter.h]
+  readonly: [Makefile, src/gwsim.c, tests/test_filter.c, tests/small_stack.h, data/incident-rules.txt]
+hints: hints.md
+solution_dir: solution
+verify:
+  broken_must_fail: true
+  solution_must_pass: true
+  timeout_seconds: 120
+requires: [gcc, make]
+platforms: [linux, macos]
+skills: [tb-1-03-memory-model-stack-heap-static, tb-1-10-data-structures-in-c, tb-1-12-defensive-c-and-coding-standards, tb-3-09-debugging-tools-and-methodology]

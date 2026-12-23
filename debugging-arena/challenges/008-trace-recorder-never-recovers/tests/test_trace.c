@@ -6,6 +6,7 @@
  * its quota (stands in for the drive's 256 KiB diagnostics heap) and its fault injection
  * (make the n-th allocation fail, for every n).
  */
+#include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -210,14 +211,15 @@ static void test_recorder_recovers_from_a_full_heap(void)
 }
 
 /* Two 3000-sample captures on a fresh recorder. Any call may report TRACE_ERR_NOMEM; the
- * recorder must stay usable and must not lose track of memory. */
-static void two_captures(unsigned *completed)
+ * recorder must stay usable and must not lose track of memory. Returns false when not even
+ * the recorder itself could be created. */
+static bool two_captures(unsigned *completed)
 {
     trace_rec_t *rec = trace_create();
     trace_status_t status;
 
     if (rec == NULL) {
-        return;
+        return false;
     }
     for (int n = 0; n < 2; n++) {
         trace_capture_t *capture = NULL;
@@ -237,6 +239,7 @@ static void two_captures(unsigned *completed)
         trace_capture_free(capture);
     }
     trace_destroy(rec);
+    return true;
 }
 
 static void test_every_single_allocation_failure(void)
@@ -256,10 +259,12 @@ static void test_every_single_allocation_failure(void)
     for (long nth = 0; nth < (long)allocations; nth++) {
         completed = 0;
         mt_fail_after(nth);
-        two_captures(&completed);
+        bool created = two_captures(&completed);
         CHECK(!mt_fail_pending()); /* the failure must actually have been hit */
         mt_fail_after(-1);
-        CHECK(completed >= 1);     /* one failure costs at most one capture */
+        if (created) {
+            CHECK(completed >= 1); /* one failed allocation costs at most one capture */
+        }
         if (mt_live_blocks() != baseline) {
             leaking++;
             if (first_leaking < 0) {

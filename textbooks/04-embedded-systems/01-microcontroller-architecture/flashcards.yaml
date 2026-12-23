@@ -1,0 +1,88 @@
+deck_id: tb-4-01-microcontroller-architecture-cards
+source: tb-4-01-microcontroller-architecture
+title: "Microcontroller architecture"
+cards:
+  - id: c01
+    front: "Meaning of XIP, and which memory of an MCU allows it?"
+    back: "Execute in place: the core fetches instructions directly from on-chip flash, with no copy to RAM."
+    tags: [mcu]
+  - id: c02
+    front: "Two unrelated meanings of MPU?"
+    back: "Microprocessor unit (a processor needing external memory) and memory protection unit (a Cortex-M block restricting access to address ranges)."
+    tags: [vocabulary]
+  - id: c03
+    front: "Three bus master interfaces of the Cortex-M4 core?"
+    back: "I-bus (instruction fetch from code region), D-bus (data in code region), S-bus (SRAM, peripherals, the rest)."
+    tags: [bus]
+  - id: c04
+    front: "Base of the Code, SRAM, Peripheral and Private Peripheral Bus regions?"
+    back: "0x00000000, 0x20000000, 0x40000000, 0xE0000000."
+    tags: [memory-map]
+  - id: c05
+    front: "Where does STM32 main flash really live, and why is it also visible at 0?"
+    back: "0x08000000. The core reads its stack pointer and reset vector at 0, so the boot memory is aliased there."
+    tags: [memory-map, boot]
+  - id: c06
+    front: "SRAM of the STM32F446: sizes and contiguous range?"
+    back: "112 KiB SRAM1 + 16 KiB SRAM2, 0x20000000 to 0x2001FFFF."
+    tags: [memory-map]
+  - id: c07
+    front: "First two words of a Cortex-M flash image?"
+    back: "Initial main stack pointer, then the reset handler address with bit 0 set."
+    tags: [boot]
+  - id: c08
+    front: "System clock source and frequency of an STM32F446 right after reset?"
+    back: "HSI, the internal RC oscillator, 16 MHz."
+    tags: [clock]
+  - id: c09
+    front: "Main PLL output frequency formula (P output)?"
+    back: "f_in / PLLM * PLLN / PLLP."
+    tags: [pll]
+  - id: c10
+    front: "Maximum HCLK, PCLK1 and PCLK2 of the STM32F446?"
+    back: "180, 45 and 90 MHz."
+    tags: [clock]
+  - id: c11
+    front: "Timer clock on an APB bus when its prescaler is not 1 (TIMPRE = 0)?"
+    back: "Twice PCLK."
+    tags: [timers]
+  - id: c12
+    front: "Difference between SW and SWS in RCC->CFGR?"
+    back: "SW requests the system clock source; SWS reports the source actually in use."
+    tags: [clock]
+  - id: c13
+    front: "What must change before raising HCLK?"
+    back: "Flash wait states (FLASH->ACR LATENCY) must be increased first."
+    tags: [flash]
+  - id: c14
+    front: "State of every peripheral clock enable bit after reset (GPIO, UART, timer)?"
+    back: "Off (0). Enable it in the register of the peripheral's bus before touching its registers."
+    tags: [rcc]
+  - id: c15
+    front: "Which RCC register records why the chip reset, and which bit clears the record?"
+    back: "RCC->CSR; write RMVF."
+    tags: [reset]
+  - id: c16
+    front: "BOOT0 = 1, BOOT1 = 0 selects what at address 0?"
+    back: "System memory: ST's factory boot loader."
+    tags: [boot]
+  - id: c17
+    front: "The four GPIO MODER values?"
+    back: "00 input, 01 output, 10 alternate function, 11 analog."
+    tags: [gpio]
+  - id: c18
+    front: "Which pins are the SWD debug port on the STM32F446?"
+    back: "PA13 (SWDIO) and PA14 (SWCLK)."
+    tags: [debug]
+  - id: c19
+    front: "NUCLEO-F446RE: LED LD2, button B1, virtual COM port pins?"
+    back: "PA5; PC13; USART2 on PA2 (TX) and PA3 (RX)."
+    tags: [nucleo]
+  - id: c20
+    front: "Purpose of a decoupling capacitor at a VDD pin?"
+    back: "Supplies fast current spikes locally, keeping the high di/dt loop short."
+    tags: [power]
+  - id: c21
+    front: "STM32 documents: registers, pinout and limits, core registers, silicon bugs?"
+    back: "Reference manual (RM0390), datasheet (DS10693), programming manual (PM0214), errata sheet."
+    tags: [documents]

@@ -1,0 +1,26 @@
+id: dbg-004-bootloader-agent-line-two
+title: "The loader that dies on the rework bench"
+kind: debugging
+category: segfault
+difficulty: 4
+language: c
+estimated_minutes: 75
+tools: [gdb, "core dumps", "x and print/x on memory"]
+summary: "A field-update loader that programs every unit on the production line dies with SIGSEGV on the rework bench, and the backtrace starts in no function at all."
+commands:
+  build: "make"
+  run: "make run"
+  test: "make test"
+  clean: "make clean"
+files:
+  editable: [src/loader.c, src/proto.c, src/main.c]
+  readonly: [include/loader.h, include/proto.h, tests/test_loader.c, tests/harness.h, Makefile, data/station1-2026-12-15.hex, data/rework-2026-12-16.hex]
+hints: hints.md
+solution_dir: solution
+verify:
+  broken_must_fail: true
+  solution_must_pass: true
+  timeout_seconds: 60
+requires: [cc, make]
+platforms: [linux, macos]
+skills: [tb-1-09-function-pointers-callbacks-state-machines, tb-1-07-undefined-behavior-and-integer-rules, tb-3-09-debugging-tools-and-methodology]

@@ -1,0 +1,26 @@
+id: dbg-009-gateway-memory-since-monday
+title: "The gateway that has been growing since Monday"
+kind: debugging
+category: memory-leak
+difficulty: 4
+language: c
+estimated_minutes: 70
+tools: ["gdb (hardware watchpoints)", memtrack live-block dump, "valgrind or LeakSanitizer (Linux, optional)"]
+summary: "A plant telemetry gateway ran flat for months, then its memory started climbing steadily after a change in the control room."
+commands:
+  build: "make"
+  run: "make run"
+  test: "make test"
+  clean: "make clean"
+files:
+  editable: [src/broker.c, src/outq.c, src/msg.c, src/topic.c]
+  readonly: [include/broker.h, include/outq.h, include/msg.h, include/topic.h, kit/memtrack.h, kit/memtrack.c, tests/test_broker.c, tests/check.h, tools/replay.c, Makefile]
+hints: hints.md
+solution_dir: solution
+verify:
+  broken_must_fail: true
+  solution_must_pass: true
+  timeout_seconds: 120
+requires: [cc, make]
+platforms: [linux, macos]
+skills: [tb-1-04-dynamic-memory-management, tb-1-10-data-structures-in-c, tb-3-09-debugging-tools-and-methodology, tb-6-13-application-protocols-and-mqtt]

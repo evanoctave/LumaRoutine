@@ -1,0 +1,26 @@
+id: dbg-005-greenhouse-silent-until-0250
+title: "The greenhouse controller that dies at ten to three"
+kind: debugging
+category: segfault
+difficulty: 5
+language: c
+estimated_minutes: 100
+tools: [gdb, "hardware watchpoints", "core dumps"]
+summary: "A greenhouse controller loads its plan, runs correctly all evening, then jumps to a nonsense address in the middle of a cold night, far from anything that looks wrong."
+commands:
+  build: "make"
+  run: "make run"
+  test: "make test"
+  clean: "make clean"
+files:
+  editable: [src/plan.c, src/control.c, src/registry.c, src/main.c]
+  readonly: [include/registry.h, include/plan.h, include/control.h, tests/test_control.c, tests/harness.h, Makefile, data/plan.conf, data/plan-november.conf, data/night-2026-12-18.csv]
+hints: hints.md
+solution_dir: solution
+verify:
+  broken_must_fail: true
+  solution_must_pass: true
+  timeout_seconds: 60
+requires: [cc, make]
+platforms: [linux, macos]
+skills: [tb-1-02-pointers-arrays-strings, tb-1-09-function-pointers-callbacks-state-machines, tb-3-09-debugging-tools-and-methodology]

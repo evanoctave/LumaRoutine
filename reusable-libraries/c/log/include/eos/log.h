@@ -193,6 +193,7 @@ typedef struct eos_log {
     uint32_t dropped;         /**< records lost because the ring was full (saturating) */
     uint32_t dropped_reported; /**< value of `dropped` at the last drop notice */
     eos_log_level_t level;    /**< global threshold */
+    bool flushing;            /**< true while ::eos_log_flush runs (a nested call does nothing) */
 } eos_log_t;
 
 /* ============================================================================================
@@ -375,7 +376,8 @@ eos_status_t eos_log_set_deferred(eos_log_t *log, eos_log_record_t *ring, size_t
  * ("N log record(s) dropped: ring full", tag "eos_log") is delivered after the others. It is not
  * counted in the return value.
  *
- * @return the number of records delivered; 0 for a NULL logger or in immediate mode.
+ * @return the number of records delivered; 0 for a NULL logger, in immediate mode, for
+ *         `max_records == 0`, and for a nested call from a sink.
  *
  * O(records delivered) plus the sinks' own cost.
  */
@@ -399,8 +401,8 @@ uint32_t eos_log_dropped(const eos_log_t *log);
  * pointers: they must outlive the record (string literals and `__FILE__` do).
  *
  * Cost when filtered out: one lock/unlock pair, up to `EOS_LOG_MAX_MODULES` string comparisons
- * and `EOS_LOG_MAX_SINKS` level comparisons. Cost when accepted: that, plus one `vsnprintf`,
- * plus the sinks (immediate mode) or a second lock/unlock pair (deferred mode).
+ * and `EOS_LOG_MAX_SINKS` level comparisons. Cost when accepted: that, plus one `vsnprintf` and
+ * a second lock/unlock pair; in immediate mode the sinks run inside that second pair.
  *
  * **Interrupt handlers.** Immediate mode: not safe - the sinks run inside the call. Deferred
  * mode: safe, bounded and non-blocking, provided that (1) lock callbacks that mask interrupts

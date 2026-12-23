@@ -12,10 +12,26 @@ updated: 2026-12-23
 Single source of truth for what exists, what was actually verified, and what to do next.
 Updated after every significant module. Times are UTC.
 
-**Last update:** 2026-12-23 00:55 - **paused at Evan's request** (he had to leave). Before that, all
-four build streams had been stopped by the account's usage limit at about 00:45 (most of their
-agents were already lost at 00:20). Partial output is committed. Nothing is scheduled to restart
-by itself; section 4 says exactly how to continue.
+**Last update:** 2026-12-23 07:35 - build **resumed** at Evan's request after a pause (00:55-07:17).
+Eight streams are running from `docs/build-briefs/` (unfinished items only, cheaper model tiers,
+bounded queues that stop after two consecutive failures). Nothing below is finished until its
+stream reports and the checks in section 1 are re-run.
+
+| Stream | Brief (script) | Run id |
+|---|---|---|
+| Textbook wave 1 (25 chapters left of 27) | `textbook-wave-1-v2.js` | `wf_7090281c-7ce` |
+| Textbook wave 2 (scopes, then 67 chapters) | `textbook-wave-2.js` | `wf_2bac6cd3-191` |
+| Knowledge base (515 notes, tooling, maps) | `knowledge-base.js` | `wf_e83b5556-dda` |
+| Reusable libraries | `reusable-libraries-v2.js` | `wf_b31958d5-935` |
+| Debugging arena (110 challenges) | `debugging-arena-v2.js` | `wf_978768a9-a21` |
+| `eng` CLI and web application | `engos-platform-v2.js` | `wf_d721f549-1dd` |
+| Project templates, firmware labs, hardware labs | `templates-and-labs.js` | `wf_a7167330-944` |
+| Assessments, career, homelab, tools, docs | `ecosystem-content.js` | `wf_91aa2b62-c17` |
+| Interview bank (576 questions) and 104 programming challenges | `interview-and-challenges.js` | not launched yet |
+
+To resume a stream that stopped: `Workflow({scriptPath: <script>, resumeFromRunId: <run id>})`
+(finished agents are replayed from cache). Without Claude: each brief is a readable work order -
+the prompt text inside it says exactly what each unit must contain and how to verify it.
 **Git state:** full history is local only, in a cloud container that can be reclaimed.
 A **public-safe snapshot** (no `personal-context/`, no `flagship-projects/`, no `docs/build-briefs/`)
 is pushed to branch `claude/loving-cray-pxh422` of the LumaRoutine repository as an orphan commit -
@@ -51,17 +67,15 @@ sanitizers), cmake 3.28, arm-none-eabi-gcc 13.2.1, QEMU 8.2.2, Python 3.13, SQLi
 | Reusable libraries | Tests pass: `c/common`, `c/ringbuf`, `c/cqueue`, `c/mempool`, `c/error`, `c/osal`, `c/threadsafe`, `c/timing`. READMEs exist only for common, ringbuf, cqueue. Incomplete (do not build): `c/fsm`, `c/log`, `c/cmdparse`. Not started: crc, serialize, hal, packet, telemetry, sched, event, uart, spi, i2c, can, sensor, daq, net, mqtt, config, C++ set. No library has been reviewed. | `make test` in each directory (gcc 13.3): 100% passed for the eight listed | `docs/build-briefs/reusable-libraries-*.js` |
 | Debugging arena (110 planned) | **13 verified**: 001, 002, 006, 007, 011, 012, 016, 017, 018, 021, 022, 031, 032. Ten more directories are partial (003, 008, 013, 019, 023, 026, 033, 036, 037, 038). | `python3 scripts/verify_challenges.py`: 13 passed, 0 failed (broken tree fails, solution passes) | `docs/build-briefs/debugging-arena-*.js` |
 | `eng` CLI + shared core + web app | `engineering-cli/eng/core/` modules written (about 4,400 lines: paths, content indexer, db, search, srs, quiz grading, challenges, labs, assessments, interview, activity). No commands, no tests run by the orchestrator, no web application. | none yet | `docs/build-briefs/engos-platform-*.js` |
-| `personal-context/` package | `sources/` (sanitized copies of the roadmap, SENTINEL build guide, topology, winter plan, resume, parts lists, Notion pages, this project's brief), `ABOUT_ME.md`, `ENGINEERING_PROFILE.md`, `context-compact.md`. Remaining 16 files + README + manual-export checklist: in progress. | - | brief section 14 |
-| `flagship-projects/SENTINEL/` | 57 files: `interfaces/`, node simulator, fault lab, oracle library with tests, `adr/`, `harnesses/`, `scaffolding/` started; the documents under `docs/` are not written. | not yet run by the orchestrator | brief section 10 |
+| `personal-context/` package | **Complete**: 19 profile files, `context.json` (964 facts, each with provenance and source), `README.md` (loading order, 80 questions only Evan can answer), `MANUAL_EXPORT_CHECKLIST.md`, `build_context_json.py` (regenerates and checks the JSON, fails on addresses/e-mails/phone numbers), sanitized `sources/`. 21 conflicts between the source documents are recorded, none resolved. | `validate_content.py`: 30 files, 0 errors; `check_links.py`: 290 links, 0 broken; `build_context_json.py --check`: up to date | brief section 17 |
+| `flagship-projects/SENTINEL/` | 129 files: 19 engineering documents (34,700 words: problem statement through recruiter demo strategy and open questions), decision records (accepted ones taken from Evan's documents, proposed ones marked as such), interface definitions with proposed protocol defaults, node simulator, loopback fault lab, conformance / fuzz / soak harnesses, repository scaffolding to copy. **No SENTINEL code.** The writer stopped at its turn limit during final checks, so the documents have had no second read. | `./run_selftests.sh`: all kit tests passed (lib, node_sim 35, fault_lab 33, probe conformance 19, protocol conformance 52, fuzz 9, soak 22, interfaces 7); `validate_content.py`: 86 files, 0 errors; `check_links.py`: 418 links, 0 broken | brief section 13 |
 | Knowledge base | `knowledge-base/_meta/vault-manifest.yaml` only: the planned vault (31 groups, 515 unique note names, 23 maps). No notes yet. | uniqueness of names asserted by the generator | CONVENTIONS section 4 |
 
 ## 3. Not started
 
-Textbook Parts 2, 3, 5, 6, 7 and Part 4 chapters 16-27 (67 chapters) · knowledge base · project
-templates · firmware labs · hardware labs · engineering programming challenges (100) · interview
-question bank (500+) and mock-interview content · assessments · company research database ·
-accomplishment database · homelab documentation · engineering tools · academic resources ·
-research · automation · directory READMEs · final verification pass.
+Interview question bank and engineering programming challenges (brief written:
+`docs/build-briefs/interview-and-challenges.js`) · independent technical review of chapters ·
+final verification pass. Everything else is in progress in a stream listed at the top.
 
 ## 4. How to continue
 

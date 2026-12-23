@@ -1,0 +1,194 @@
+quiz_id: tb-4-04-gpio-quiz
+source: tb-4-04-gpio
+title: "GPIO — knowledge check"
+questions:
+  - id: q01
+    type: mcq
+    prompt: |
+      A pin is an open-drain output with `PUPDR = 00`, nothing external is connected, and its
+      `ODR` bit is 1. What is the voltage on the pad?
+    choices: ["VDD", "0 V", "Undefined: the pad is floating", "Half of VDD, set by the two transistors"]
+    answer: 2
+    explanation: |
+      In open-drain mode the P-MOS is never used, and a 1 turns the N-MOS off. Nothing drives the
+      pad. "VDD" is push-pull behaviour or needs a pull-up.
+    tags: [open-drain]
+    difficulty: 2
+  - id: q02
+    type: multi
+    prompt: "Which statements about `GPIOx_BSRR` are true?"
+    choices:
+      - "Writing 0 to any bit has no effect"
+      - "It reads as zero"
+      - "If the set and reset bits of one pin are both 1, reset wins"
+      - "One write can set some pins and reset others at the same time"
+      - "It also makes changes to MODER atomic"
+    answer: [0, 1, 3]
+    explanation: |
+      Set has priority over reset. BSRR acts only on the output latch; configuration registers have
+      no equivalent and need read-modify-write.
+    tags: [bsrr]
+    difficulty: 2
+  - id: q03
+    type: numeric
+    prompt: "At which bit number does the `MODER` field of PC13 start (its least significant bit)?"
+    answer: 26
+    tolerance: 0
+    explanation: "MODER has two bits per pin, so pin 13 starts at bit 26. 13 is the position in one-bit registers such as ODR."
+    tags: [moder]
+    difficulty: 1
+  - id: q04
+    type: numeric
+    prompt: |
+      PA9 and PA10 must use AF7 and every other field of `AFR[1]` is 0. What is the value of
+      `GPIOA->AFR[1]`, in decimal?
+    answer: 1904
+    tolerance: 0
+    explanation: |
+      AFR[1] holds pins 8 to 15. PA9 is bits 7:4 and PA10 bits 11:8, giving 0x770 = 1904. 0x7700000
+      or 0x77 come from indexing with the wrong base.
+    tags: [afr]
+    difficulty: 2
+  - id: q05
+    type: mcq
+    prompt: |
+      Right after reset, with the port A clock enabled, firmware executes
+      `GPIOA->MODER = 0x00000400;`. What is the most serious consequence?
+    choices:
+      - "PA5 does not become an output"
+      - "PA13 and PA14 stop being SWD pins, so the debugger loses the target"
+      - "All other port A pins start driving low"
+      - "A hard fault, because reserved bits are written"
+    answer: 1
+    explanation: |
+      The reset value 0xA8000000 keeps the debug pins in alternate mode. Assigning the register
+      clears those fields. PA5 does become an output; the other pins become inputs, which drive nothing.
+    tags: [moder, swd]
+    difficulty: 2
+  - id: q06
+    type: mcq
+    prompt: |
+      Main code runs `GPIOA->ODR |= 1u << 5;`. An interrupt handler runs
+      `GPIOA->ODR &= ~(1u << 7);`. Nothing else uses the port and only this one interrupt exists.
+      What can go wrong?
+    choices:
+      - "The handler's clear of bit 7 can be undone"
+      - "The main code's set of bit 5 can be undone by the handler"
+      - "Both updates can be lost"
+      - "Nothing: the two statements touch different bits"
+    answer: 0
+    explanation: |
+      If the interrupt lands between main's load and store, main writes back a stale bit 7. The
+      handler cannot lose main's update here, because main does not run during the handler.
+      Different bits do not help when the whole register is written.
+    tags: [race, odr]
+    difficulty: 3
+  - id: q07
+    type: truefalse
+    prompt: "Because the GPIO registers are declared `volatile`, `GPIOA->ODR ^= mask` cannot be disturbed by an interrupt."
+    answer: false
+    explanation: |
+      `volatile` forces the load and the store to be performed. It does not make the pair
+      indivisible; an interrupt can still be taken between them.
+    tags: [volatile, race]
+    difficulty: 2
+  - id: q08
+    type: mcq
+    prompt: |
+      Bus recovery code must find out whether another device is holding an open-drain SDA line low
+      while this MCU has released it. What must it read?
+    choices: ["The ODR bit", "The IDR bit", "The BSRR bit", "The OTYPER bit"]
+    answer: 1
+    explanation: |
+      IDR reflects the pad. ODR only holds what this MCU asked for (1, released), BSRR reads as zero
+      and OTYPER is configuration.
+    tags: [idr, open-drain]
+    difficulty: 2
+  - id: q09
+    type: numeric
+    prompt: |
+      An LED with forward voltage 1.8 V is connected from a pin to ground through a resistor. The
+      pin shows 3.0 V when driving high at this load. What resistance, in ohms, gives 4 mA?
+    answer: 300
+    tolerance: 1
+    explanation: "R = (3.0 - 1.8) / 0.004 = 300 ohm. Using 3.3 V and forgetting the LED drop gives 825 ohm."
+    tags: [led]
+    difficulty: 2
+  - id: q10
+    type: mcq
+    prompt: |
+      Suppose a datasheet guarantees V_OL at most 0.4 V at a sink current of 8 mA, and V_IL of the
+      receiver is 1.0 V. A design sinks 20 mA through the pin and also uses it as a logic signal.
+      Which conclusion is justified?
+    choices:
+      - "The low level is still at most 0.4 V, because V_OL is a property of the pin"
+      - "The pin is certainly destroyed"
+      - "The low level is no longer guaranteed and may exceed what the receiver accepts as low"
+      - "The pin limits itself to 8 mA"
+    answer: 2
+    explanation: |
+      The guarantee holds only under its test condition. The output behaves like a resistance, so
+      more current means a higher low level. Damage is judged from the absolute maximum ratings, and
+      a GPIO output is not a current limiter.
+    tags: [electrical, datasheet]
+    difficulty: 3
+  - id: q11
+    type: mcq
+    prompt: |
+      A lock-out debouncer (accept the first change, then ignore the input for 10 ms) sees an idle
+      button and then a single 2 ms noise spike. What does it report?
+    choices:
+      - "Nothing, because 2 ms is shorter than the lock-out time"
+      - "A press, followed by a release about 10 ms after the spike began"
+      - "A press that never releases"
+      - "Two presses"
+    answer: 1
+    explanation: |
+      It believes the first edge immediately, holds "pressed" through the lock-out, then sees an
+      open input and releases. Rejecting short pulses requires confirming before accepting.
+    tags: [debounce]
+    difficulty: 2
+  - id: q12
+    type: numeric
+    prompt: |
+      An integrator debouncer has N = 5, starts at counter 0 and output "released". The samples
+      (1 = closed) are `1 1 0 1 1 1 1 1`. On which sample, counting from 1, does the output first
+      become "pressed"?
+    answer: 7
+    tolerance: 0
+    explanation: |
+      The counter runs 1, 2, 1, 2, 3, 4, 5: it reaches 5 on sample 7. A state machine demanding five
+      consecutive closed samples would fire on sample 8.
+    tags: [debounce, integrator]
+    difficulty: 3
+  - id: q13
+    type: mcq
+    prompt: |
+      An active-low chip select is configured by setting `MODER` to output first and then writing 1
+      through `BSRR`. Starting from reset, what does the device see?
+    choices:
+      - "A clean high"
+      - "A brief low pulse, or a longer one if an interrupt lands between the two writes"
+      - "A permanent low"
+      - "Nothing, because BSRR is ignored after MODER changes"
+    answer: 1
+    explanation: |
+      The latch resets to 0, so the pin drives low from the MODER write until the BSRR write. Write
+      the latch first; it is writable while the pin is still an input.
+    tags: [glitch, init]
+    difficulty: 2
+  - id: q14
+    type: multi
+    prompt: "A 5 V signal is to be connected directly to an STM32F4 input. Which checks are required?"
+    choices:
+      - "The pin definition table marks the pin FT"
+      - "The pin will not be in analog mode"
+      - "The voltage rating, including its dependence on VDD, covers the case where the MCU is unpowered or in brown-out"
+      - "The internal pull-up is enabled so that the pin is pulled to 5 V"
+      - "Any pin will do if OSPEEDR is set to low speed"
+    answer: [0, 1, 2]
+    explanation: |
+      Tolerance is per pin and conditional. The internal pull-up goes to VDD, not 5 V, and the
+      datasheet restricts internal pulls for voltages above VDD. Output speed is unrelated.
+    tags: [ft, electrical]
+    difficulty: 3

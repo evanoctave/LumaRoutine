@@ -1,0 +1,10 @@
+# KiCad per-user state, locks, caches and backups. Append to .gitignore.
+# Do commit .kicad_pro, .kicad_sch, .kicad_pcb and project libraries.
+*.kicad_prl
+fp-info-cache
+*-backups/
+_autosave-*
+~*.lck
+*.bak
+*.kicad_sch-bak
+*.kicad_pcb-bak

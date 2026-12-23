@@ -1,0 +1,26 @@
+id: dbg-028-two-valves-one-address
+title: "Two valve nodes, one address"
+kind: debugging
+category: race-condition
+difficulty: 3
+language: c
+estimated_minutes: 50
+tools: [gdb, tsan]
+summary: "After a site-wide power cycle, several valve nodes end up with the same bus address and the server's lease table forgets some of them; commissioning one node at a time never shows it."
+commands:
+  build: "make"
+  run: "make run"
+  test: "make test"
+  clean: "make clean"
+files:
+  editable: [src/lease.c, include/lease.h]
+  readonly: [tests/test_lease.c, Makefile, src/main.c]
+hints: hints.md
+solution_dir: solution
+verify:
+  broken_must_fail: true
+  solution_must_pass: true
+  timeout_seconds: 120
+requires: [cc, make]
+platforms: [linux, macos]
+skills: [tb-6-02-processes-and-threads, tb-2-07-concurrency-and-multithreading, tb-3-09-debugging-tools-and-methodology]

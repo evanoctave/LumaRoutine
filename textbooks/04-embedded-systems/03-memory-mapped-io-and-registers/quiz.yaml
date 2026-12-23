@@ -1,0 +1,200 @@
+quiz_id: tb-4-03-memory-mapped-io-and-registers-quiz
+source: tb-4-03-memory-mapped-io-and-registers
+title: "Memory-mapped I/O and registers — knowledge check"
+questions:
+  - id: q01
+    type: mcq
+    prompt: |
+      What happens in the hardware when software writes a 1 to a bit of `GPIOx_BSRR`?
+    choices:
+      - "The bit is stored in BSRR and copied to ODR on the next system tick"
+      - "The write strobe sets or resets a flip-flop in ODR; BSRR itself stores nothing"
+      - "The processor reads ODR, ORs in the bit and writes ODR back"
+      - "The bit is stored in BSRR until software writes a 0 to it"
+    answer: 1
+    explanation: |
+      BSRR is write-only: the written ones act on ODR flip-flops and zeros do nothing. No read
+      happens anywhere, which is why one store is enough and cannot lose another pin's update.
+    tags: [bsrr, mmio]
+    difficulty: 2
+  - id: q02
+    type: short
+    prompt: |
+      `GPIOC_BASE` is `AHB1PERIPH_BASE + 0x0800`, `AHB1PERIPH_BASE` is `0x40020000`, and
+      `BSRR` has offset `0x18`. Give the address of `GPIOC->BSRR` in hexadecimal (`0x...`).
+    answer: ["0x40020818", "0x40020818u", "40020818"]
+    explanation: |
+      0x40020000 + 0x800 + 0x18 = 0x40020818.
+    tags: [addresses]
+    difficulty: 1
+  - id: q03
+    type: mcq
+    prompt: |
+      ```c
+      uint32_t *sr = (uint32_t *)0x40004400u;
+      while ((*sr & (1u << 7)) == 0u) { }
+      ```
+      The flag is 0 on entry and becomes 1 a millisecond later. What may optimised code do?
+    choices:
+      - "Exit after about a millisecond, only slightly slower than with volatile"
+      - "Fault, because a peripheral address needs a volatile pointer"
+      - "Read once, find 0, and loop forever without reading again"
+      - "Read the register exactly twice and then exit"
+    answer: 2
+    explanation: |
+      Nothing in the loop can change `*sr` as far as the abstract machine knows, so one load is
+      enough. The hardware neither knows nor cares how the C pointer was qualified.
+    tags: [volatile]
+    difficulty: 2
+  - id: q04
+    type: mcq
+    prompt: |
+      Which declaration best describes a fixed pointer to a read-only status register that
+      hardware changes?
+    choices:
+      - "const uint32_t *volatile p"
+      - "uint32_t *volatile const p"
+      - "volatile uint32_t *const p"
+      - "const volatile uint32_t *const p"
+    answer: 3
+    explanation: |
+      The pointee is volatile (hardware changes it) and const (this code may not write it); the
+      pointer is const. The first two put volatile on the pointer variable, and the third
+      permits writes through p.
+    tags: [volatile, qualifiers]
+    difficulty: 2
+  - id: q05
+    type: numeric
+    prompt: |
+      `EXTI->PR` (all flags `rc_w1`) reads `0x00002041`. No new event occurs. After
+      `EXTI->PR |= (1u << 13);` what does it read? Answer as a number.
+    answer: 0
+    tolerance: 0
+    explanation: |
+      The read returns 0x2041, the OR changes nothing, and the write carries a 1 for every
+      pending flag, so all three clear. The answer 0x41 is what `EXTI->PR = 1u << 13;` gives.
+    tags: [rc_w1]
+    difficulty: 3
+  - id: q06
+    type: numeric
+    prompt: |
+      `USART_SR` reads `0xF0`: TXE (bit 7, read-only), TC (bit 6, rc_w0), RXNE (bit 5, rc_w0),
+      IDLE (bit 4, read-only). After `SR = ~(1u << 6);` what does it read? Answer in decimal.
+    answer: 176
+    tolerance: 0
+    explanation: |
+      Only TC receives a 0 and clears: 0xB0 = 176. Writing 1 to rc_w0 or read-only bits has no
+      effect. (The strict form would also write 0 to reserved bits.)
+    tags: [rc_w0]
+    difficulty: 3
+  - id: q07
+    type: mcq
+    prompt: |
+      `CAN_RF0R` has a read-only count `FMP0`, `rc_w1` flags `FULL0` and `FOVR0`, and an `rs`
+      command bit `RFOM0`. `FOVR0` is pending. What does `CAN1->RF0R |= CAN_RF0R_RFOM0;` do?
+    choices:
+      - "Releases the FIFO output mailbox and also clears the pending overrun flag"
+      - "Releases the mailbox and leaves all flags alone"
+      - "Nothing, because a register with a read-only field cannot be written"
+      - "Releases the mailbox and sets FULL0"
+    answer: 0
+    explanation: |
+      The read-modify-write writes FOVR0 back as 1, which clears it. A plain assignment of
+      RFOM0 names only the action wanted.
+    tags: [rc_w1, read-modify-write]
+    difficulty: 3
+  - id: q08
+    type: numeric
+    prompt: |
+      A register reads `0x000070C0`. A 2-bit field with mask `0x00003000` must be set to 1 by
+      clear-then-set. What value is written? Answer in decimal.
+    answer: 20672
+    tolerance: 0
+    explanation: |
+      (0x70C0 AND NOT 0x3000) = 0x40C0; OR 0x1000 = 0x50C0 = 20672. OR without clearing would
+      leave the field at 3.
+    tags: [fields]
+    difficulty: 2
+  - id: q09
+    type: multi
+    prompt: |
+      `CR1` has only `rw` bits. The main loop sets one bit and an interrupt handler sets
+      another. Which changes to the main-loop code prevent a lost update on a Cortex-M4?
+    choices:
+      - "Mask interrupts around the read-modify-write and restore the previous mask"
+      - "Declare the register pointer volatile"
+      - "Write the single bit through its bit-band alias"
+      - "Split it into a separate read statement and write statement"
+      - "Use a retry loop built on LDREX and STREX"
+    answer: [0, 2, 4]
+    explanation: |
+      Those three make the update indivisible with respect to the handler. volatile fixes the
+      number and order of accesses, not their atomicity, and splitting statements leaves (or
+      widens) the window.
+    tags: [race, atomicity]
+    difficulty: 3
+  - id: q10
+    type: short
+    prompt: |
+      What is the peripheral bit-band alias address of bit 3 of the word at `0x40000010`?
+      The alias base is `0x42000000`. Answer in hexadecimal (`0x...`).
+    answer: ["0x4200020C", "0x4200020c"]
+    explanation: |
+      0x42000000 + 32 * 0x10 + 4 * 3 = 0x4200020C.
+    tags: [bit-banding]
+    difficulty: 2
+  - id: q11
+    type: mcq
+    prompt: |
+      During bring-up every register of a timer reads 0 in the debugger and writes have no
+      effect. No fault occurs. What do you check first?
+    choices:
+      - "The vector table entry of the timer"
+      - "The timer's RCC enable bit, in the register of the bus it is on"
+      - "Whether the pointers are volatile"
+      - "The GPIO alternate function selection"
+    answer: 1
+    explanation: |
+      An unclocked peripheral captures nothing. Vectors and pins do not affect register
+      access, and a missing volatile would not change what the debugger reads from the
+      hardware.
+    tags: [rcc, clock-gating]
+    difficulty: 2
+  - id: q12
+    type: truefalse
+    prompt: |
+      Writing 1 through the bit-band alias of one `rc_w1` flag clears that flag and no other.
+    answer: false
+    explanation: |
+      The alias write is a read-modify-write of the whole word in the bus interface. Other
+      pending flags are read as 1 and written back as 1, so they clear too.
+    tags: [bit-banding, rc_w1]
+    difficulty: 3
+  - id: q13
+    type: mcq
+    prompt: |
+      A driver is tested against a plain `struct` in RAM. Which defect can a test that only
+      compares register values before and after NOT detect?
+    choices:
+      - "A wrong field mask"
+      - "An assignment that wipes neighbouring configuration bits"
+      - "A read-modify-write where a single write without a read is required"
+      - "A write to the wrong register of the block"
+    answer: 2
+    explanation: |
+      RAM holds whatever was last written and keeps no record of reads. Detecting the access
+      sequence needs a seam that records traffic, and modelling the flag needs access types.
+    tags: [testing]
+    difficulty: 3
+  - id: q14
+    type: truefalse
+    prompt: |
+      If the compiler warns that an initialisation discards the `volatile` qualifier, casting
+      the address to `uint32_t *` is an appropriate fix.
+    answer: false
+    explanation: |
+      The cast only hides the warning; accesses through the new pointer are still ordinary
+      accesses, and accessing a volatile-defined object that way is undefined behaviour. Change
+      the type of the receiving pointer.
+    tags: [volatile]
+    difficulty: 1

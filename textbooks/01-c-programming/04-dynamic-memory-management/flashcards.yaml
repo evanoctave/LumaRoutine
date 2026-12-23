@@ -1,0 +1,100 @@
+deck_id: tb-1-04-dynamic-memory-management-cards
+source: tb-1-04-dynamic-memory-management
+title: "Dynamic memory management"
+cards:
+  - id: c01
+    front: "What are the contents of a block fresh from `malloc`?"
+    back: "Indeterminate. Only `calloc` zeroes (all bits zero)."
+    tags: [malloc]
+  - id: c02
+    front: "`realloc` fails. What happens to the old block?"
+    back: "Nothing: it stays allocated and unchanged. `realloc` returns `NULL`."
+    tags: [realloc]
+  - id: c03
+    front: "What is the safe way to call `realloc`?"
+    back: "Assign to a temporary, check it for `NULL`, then replace the original pointer."
+    tags: [realloc]
+  - id: c04
+    front: "After a successful `realloc` that returns the same address, are old pointers into the block valid?"
+    back: "No. The language treats the old object as gone; re-derive pointers from the returned value."
+    tags: [realloc]
+  - id: c05
+    front: "What does `malloc(0)` return?"
+    back: "Implementation-defined: `NULL`, or a unique pointer that must not be dereferenced and must still be freed."
+    tags: [malloc]
+  - id: c06
+    front: "Which overflow check does `calloc(n, size)` make that `malloc(n * size)` does not?"
+    back: "Whether `n * size` exceeds what `size_t` can hold; `calloc` fails instead of returning a short block."
+    tags: [calloc]
+  - id: c07
+    front: "To what alignment does `malloc` align a block?"
+    back: "Enough for any fundamental type: `alignof(max_align_t)`."
+    tags: [alignment]
+  - id: c08
+    front: "Which C11 function returns a block with a stricter alignment, and how is it released?"
+    back: "`aligned_alloc(alignment, size)`, released with `free`."
+    tags: [alignment]
+  - id: c09
+    front: "How does `free` know the size of a block?"
+    back: "From bookkeeping the allocator keeps, typically a header just before the returned pointer."
+    tags: [allocator]
+  - id: c10
+    front: "What is coalescing?"
+    back: "Merging a freed block with physically adjacent free blocks."
+    tags: [allocator]
+  - id: c11
+    front: "Internal versus external fragmentation?"
+    back: "Internal: unused bytes inside allocated blocks. External: free memory split into pieces too small for a request."
+    tags: [fragmentation]
+  - id: c12
+    front: "On Linux, which two mechanisms does an allocator use to get memory from the kernel?"
+    back: "Moving the program break (`brk`/`sbrk`) and anonymous `mmap`."
+    tags: [linux]
+  - id: c13
+    front: "Why does resident memory often not fall after `free`?"
+    back: "The allocator keeps the block for reuse, and the break region can shrink only from its top."
+    tags: [linux]
+  - id: c14
+    front: "In a callee-allocates API, who owns the returned block?"
+    back: "The caller, who releases it with the API's matching destroy function (or `free` if so documented)."
+    tags: [ownership]
+  - id: c15
+    front: "What two things make the goto-cleanup pattern correct at any failure point?"
+    back: "Every resource pointer starts as `NULL`, and releasing `NULL` does nothing."
+    tags: [ownership, goto]
+  - id: c16
+    front: "Which common heap bug does AddressSanitizer not detect?"
+    back: "Reading uninitialised memory."
+    tags: [asan]
+  - id: c17
+    front: "In an ASan report, what do the three stacks of a heap-use-after-free show?"
+    back: "The bad access, where the block was freed, and where it was allocated."
+    tags: [asan]
+  - id: c18
+    front: "Why can an arena not fragment?"
+    back: "It allocates by advancing one offset and frees everything at once, so it never has holes."
+    tags: [arena]
+  - id: c19
+    front: "Where does a fixed-block pool keep its free-list links?"
+    back: "Inside the free blocks themselves."
+    tags: [pool]
+  - id: c20
+    front: "What does a pool's low-water mark tell you?"
+    back: "The fewest blocks ever free since initialisation, so how close the pool came to exhaustion."
+    tags: [pool]
+  - id: c21
+    front: "State the 'allocate at init only' policy."
+    back: "Perform all dynamic allocation during start-up and none afterwards; never free."
+    tags: [firmware]
+  - id: c22
+    front: "In a newlib bare-metal program, which function supplies `malloc` with memory?"
+    back: "`_sbrk`, written by the project."
+    tags: [sbrk, firmware]
+  - id: c23
+    front: "In the usual Cortex-M RAM layout, which way do heap and stack grow?"
+    back: "The heap grows up from the end of static data; the stack grows down from the top of RAM."
+    tags: [sbrk, firmware]
+  - id: c24
+    front: "May you call `malloc` from an interrupt handler?"
+    back: "No: the interrupt may have landed inside `malloc` with its data structures half-updated."
+    tags: [firmware, interrupts]

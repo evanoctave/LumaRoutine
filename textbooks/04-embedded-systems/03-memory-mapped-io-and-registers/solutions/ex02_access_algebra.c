@@ -1,7 +1,7 @@
 /* ex02_access_algebra.c -- check for exercise 2: apply the access-type rules mechanically.
  *
  * FLAGR: bits 1:0 rw, 3:2 rc_w1, 5:4 rc_w0, 6 rs, 7 t (toggle), 31:8 reserved (read 0).
- * The function below is the whole "bus write" rule set from section 3 of the chapter.
+ * The function below is the whole "bus write" rule set from section 4 of the chapter.
  */
 #include <stdint.h>
 #include <stdio.h>

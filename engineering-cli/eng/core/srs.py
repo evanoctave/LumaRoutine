@@ -125,6 +125,22 @@ class ReviewQueue:
     active_decks: list[str]
 
 
+def find_deck(app: App, ref: str) -> str:
+    """Deck id for a deck id, a chapter id/shorthand (``4.04``) or a unique fragment of either."""
+    content.ensure_index(app)
+    exact = content.get_item(app, ref)
+    if exact is not None and exact.kind == "deck":
+        return exact.id
+    try:
+        chapter = content.resolve(app, ref, "chapter")
+    except NotFoundError:
+        return content.resolve(app, ref, "deck").id
+    deck_id = chapter.data.get("deck_id")
+    if not deck_id:
+        raise NotFoundError(f"Chapter {chapter.id} has no flashcards.yaml yet.")
+    return str(deck_id)
+
+
 def active_decks(app: App, deck_id: str | None = None, all_decks: bool = False) -> list[str]:
     """Decks that new cards may be drawn from.
 

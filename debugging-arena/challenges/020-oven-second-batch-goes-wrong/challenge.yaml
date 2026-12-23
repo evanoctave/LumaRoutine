@@ -1,0 +1,26 @@
+id: dbg-020-oven-second-batch-goes-wrong
+title: "The second batch of the day comes out scorched"
+kind: debugging
+category: dangling-pointer
+difficulty: 5
+language: c
+estimated_minutes: 120
+tools: [gdb-multiarch or arm-none-eabi-gdb, "gdb watchpoints against the QEMU gdbstub", map file, arm-none-eabi-nm, objdump]
+summary: "Cortex-M4 firmware for a cure oven runs the first batch perfectly; in the next one a stage temperature that nobody changed is far above the recipe."
+commands:
+  build: "make"
+  run: "make run"
+  test: "make test"
+  clean: "make clean"
+files:
+  editable: [src/heater.c, src/cure.c, src/preheat.c, src/swtimer.c, include/heater.h, include/swtimer.h]
+  readonly: [tests/test_oven.c, Makefile, src/main.c, sim/oven_hw.c, include/oven_hw.h, kit/startup.c, kit/mem.c, kit/semihost.h, kit/uart_console.h, kit/stm32f4_qemu.ld]
+hints: hints.md
+solution_dir: solution
+verify:
+  broken_must_fail: true
+  solution_must_pass: true
+  timeout_seconds: 120
+requires: [arm-none-eabi-gcc, qemu-system-arm, make]
+platforms: [linux, macos]
+skills: [tb-1-03-memory-model-stack-heap-static, tb-4-05-interrupts-and-exceptions, tb-4-06-timers-and-pwm, tb-4-22-firmware-architecture-patterns, tb-3-09-debugging-tools-and-methodology]

@@ -1,0 +1,114 @@
+deck_id: tb-1-05-structs-unions-layout-endianness-cards
+source: tb-1-05-structs-unions-layout-endianness
+title: Structs, unions, layout and endianness
+cards:
+- id: c01
+  front: What is the alignment of a struct?
+  back: The largest alignment among its members (unless raised with _Alignas or changed by packing).
+  tags:
+  - layout
+- id: c02
+  front: Where does the layout algorithm place each member?
+  back: At the next offset that is a multiple of the member's alignment.
+  tags:
+  - layout
+- id: c03
+  front: Why is sizeof(struct) a multiple of its alignment?
+  back: So that every element of an array of it is aligned.
+  tags:
+  - layout
+- id: c04
+  front: Which member order minimizes padding?
+  back: Decreasing alignment.
+  tags:
+  - layout
+- id: c05
+  front: Which header provides offsetof?
+  back: <stddef.h>
+  tags:
+  - layout
+- id: c06
+  front: What values do padding bytes have after storing to a struct member?
+  back: Unspecified.
+  tags:
+  - padding
+- id: c07
+  front: How do you compare two structs for equality in C?
+  back: Member by member; never memcmp, and there is no == for structs.
+  tags:
+  - padding
+- id: c08
+  front: What two things does __attribute__((packed)) do?
+  back: Removes padding (alignment 1) and makes the compiler access members as possibly unaligned.
+  tags:
+  - packed
+- id: c09
+  front: Why is &packed_struct.member dangerous?
+  back: The result's pointer type claims an alignment the address may not have.
+  tags:
+  - packed
+- id: c10
+  front: Which unaligned accesses fault on Cortex-M0?
+  back: All unaligned halfword and word accesses (HardFault).
+  tags:
+  - cortex-m
+- id: c11
+  front: Name two Cortex-M4 instructions that fault on unaligned addresses even with UNALIGN_TRP clear.
+  back: LDRD/STRD, LDM/STM (also PUSH/POP, exclusives, FPU loads and stores).
+  tags:
+  - cortex-m
+- id: c12
+  front: Is bit-field allocation order (low bit first or high) specified by C?
+  back: No, it is implementation-defined.
+  tags:
+  - bit-fields
+- id: c13
+  front: What values can a signed 1-bit field hold?
+  back: 0 and -1.
+  tags:
+  - bit-fields
+- id: c14
+  front: What must accompany a union so code knows which member is live?
+  back: A tag, set together with the payload.
+  tags:
+  - unions
+- id: c15
+  front: What is the type-punning method valid in both C and C++?
+  back: memcpy between objects (C++20 also has std::bit_cast).
+  tags:
+  - punning
+- id: c16
+  front: Which byte is at the lowest address on a little-endian machine?
+  back: The least significant byte.
+  tags:
+  - endianness
+- id: c17
+  front: What is network byte order?
+  back: Big-endian.
+  tags:
+  - endianness
+- id: c18
+  front: Why cast to uint32_t before shifting a uint8_t left by 24?
+  back: The uint8_t promotes to signed int, and shifting a set bit into the sign bit is undefined.
+  tags:
+  - serialization
+- id: c19
+  front: Name the four defects of casting a byte buffer to a struct pointer.
+  back: Padding/layout, byte order, alignment, aliasing (effective type).
+  tags:
+  - serialization
+- id: c20
+  front: What does sizeof include for a flexible array member?
+  back: Nothing for the array itself; possibly trailing padding before it would start.
+  tags:
+  - flexible-array
+- id: c21
+  front: What is an incomplete (opaque) struct type good for?
+  back: 'Hiding members: clients can only hold pointers, so the implementation can change freely.'
+  tags:
+  - opaque
+- id: c22
+  front: What do unnamed members get in a designated initializer?
+  back: Zero initialization.
+  tags:
+  - initializers

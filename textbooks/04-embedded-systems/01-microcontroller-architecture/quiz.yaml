@@ -1,0 +1,196 @@
+quiz_id: tb-4-01-microcontroller-architecture-quiz
+source: tb-4-01-microcontroller-architecture
+title: "Microcontroller architecture — knowledge check"
+questions:
+  - id: q01
+    type: mcq
+    prompt: |
+      Why can a Cortex-M microcontroller start executing your program microseconds after reset,
+      while an application processor cannot?
+    choices:
+      - "It has a faster clock at reset"
+      - "Its program memory is on-chip flash that the core can execute from directly"
+      - "It copies the program into cache before releasing reset"
+      - "It has an MMU that maps the storage device into memory"
+    answer: 1
+    explanation: |
+      Execute-in-place flash means there is nothing to load and no DRAM to initialise. The reset
+      clock is slow (16 MHz here), the STM32F446 does not preload a program into cache, and a
+      Cortex-M has no MMU.
+    tags: [mcu, boot]
+    difficulty: 1
+  - id: q02
+    type: multi
+    prompt: |
+      Which of these can master the bus on an STM32F446, that is, start a transfer to an address?
+    choices: ["DMA1", "The debug access port", "USART2", "SRAM2", "The core's instruction bus"]
+    answer: [0, 1, 4]
+    explanation: |
+      Masters issue addresses: the core's buses, the DMA controllers and the debugger. USART2 is
+      a slave with registers; it can request DMA service but does not address memory itself.
+      SRAM only responds.
+    tags: [bus-matrix, dma]
+    difficulty: 2
+  - id: q03
+    type: mcq
+    prompt: |
+      On this chip with BOOT0 low, what happens when C code reads through a null pointer
+      (assume the compiler emits the load)?
+    choices:
+      - "HardFault, because address 0 is unmapped"
+      - "It returns 0"
+      - "It returns the first word of main flash, the initial stack pointer"
+      - "It returns the address of the reset handler"
+    answer: 2
+    explanation: |
+      Address 0 aliases main flash, whose first word is the initial stack pointer. The reset
+      vector is at address 4. That the read does not fault is why such bugs stay hidden. It is
+      still undefined behaviour in C.
+    tags: [memory-map, alias]
+    difficulty: 2
+  - id: q04
+    type: truefalse
+    prompt: |
+      Because the Cortex-M4 has separate instruction and data buses, a `const` table in flash
+      must be read with special instructions or functions, as on the AVR.
+    answer: false
+    explanation: |
+      There is a single address space, so an ordinary pointer reads flash. The AVR needs
+      `pgm_read_byte` because its program and data addresses are different spaces.
+    tags: [harvard, flash]
+    difficulty: 2
+  - id: q05
+    type: mcq
+    prompt: |
+      `RCC->APB1ENR` has been set correctly for USART2, but writes to `GPIOA->MODER` have no
+      effect and it reads as 0. What is the likeliest cause?
+    choices:
+      - "GPIOA is on AHB1 and its bit in `RCC->AHB1ENR` is not set"
+      - "`GPIOA->MODER` is read-only until the PLL is running"
+      - "USART2 has taken ownership of the whole port"
+      - "PA13 and PA14 are in use by the debugger, locking the register"
+    answer: 0
+    explanation: |
+      Each peripheral has its own clock gate. MODER needs no PLL, USART2 owns only the pins
+      routed to it, and debug pins do not lock the register.
+    tags: [rcc, gpio]
+    difficulty: 1
+  - id: q06
+    type: numeric
+    prompt: |
+      HCLK = 168 MHz and the APB1 prescaler is 4 with `TIMPRE` = 0. What is the kernel clock of
+      TIM3 (on APB1), in MHz?
+    answer: 84
+    tolerance: 0
+    explanation: |
+      PCLK1 = 42 MHz, and timers on a divided APB bus get twice PCLK. Answering 42 forgets the
+      doubling; answering 168 ignores the prescaler.
+    tags: [timers, clock-tree]
+    difficulty: 2
+  - id: q07
+    type: numeric
+    prompt: |
+      A crystal gives 8 MHz. `PLLM` = 4, `PLLN` = 168, `PLLP` = 2. What is the P output in MHz?
+    answer: 168
+    tolerance: 0
+    explanation: |
+      8 / 4 = 2 MHz at the VCO input, times 168 = 336 MHz, divided by 2 = 168 MHz.
+    tags: [pll]
+    difficulty: 1
+  - id: q08
+    type: mcq
+    prompt: |
+      Firmware raises HCLK from 16 MHz to 180 MHz. It switches the clock source and then writes
+      the flash latency. What is the problem?
+    choices:
+      - "None, the order does not matter"
+      - "The latency field can only be written while running from HSE"
+      - "Flash latency applies only to erase and program operations"
+      - "Between the two writes, instructions are fetched from flash too fast for zero wait states"
+    answer: 3
+    explanation: |
+      Wait states must be in place before the frequency rises; when slowing down the order is
+      reversed. Latency governs reads, including instruction fetch.
+    tags: [flash, clock-tree]
+    difficulty: 3
+  - id: q09
+    type: numeric
+    prompt: |
+      `BRR = 0x8B` (oversampling by 16) gives the divider 139. The peripheral clock is 45 MHz.
+      What baud rate results, in baud?
+    answer: 323741
+    tolerance: 10
+    explanation: |
+      With oversampling by 16 the bit rate is f_CK / BRR = 45 000 000 / 139. Dividing by
+      another 16 is a common slip: BRR already contains the factor.
+    tags: [uart, baud]
+    difficulty: 3
+  - id: q10
+    type: mcq
+    prompt: |
+      After a watchdog reset, `RCC->CSR` shows both `IWDGRSTF` and `PINRSTF`, and the flags were
+      cleared before the reset. What happened?
+    choices:
+      - "Two independent resets, one from the button and one from the watchdog"
+      - "The pin flag cannot be cleared, so it is meaningless"
+      - "The watchdog reset; the internal reset also pulled NRST, setting the pin flag"
+      - "The watchdog is wired to the reset button on the board"
+    answer: 2
+    explanation: |
+      Internal reset sources drive the NRST line, so PINRSTF accompanies them. Decode the most
+      specific flag first. The flag is clearable with RMVF, and this is chip behaviour, not
+      board wiring.
+    tags: [reset]
+    difficulty: 3
+  - id: q11
+    type: truefalse
+    prompt: |
+      With BOOT0 high and BOOT1 low, a chip whose main flash contains a broken program can still
+      be reprogrammed over a serial interface without a debug probe.
+    answer: true
+    explanation: |
+      The factory boot loader in system memory runs instead of the flash contents. It cannot be
+      erased. Which interfaces and pins it listens on is device-specific (AN2606).
+    tags: [boot]
+    difficulty: 2
+  - id: q12
+    type: multi
+    prompt: |
+      Which statements about supply pins are correct?
+    choices:
+      - "Every VDD/VSS pair needs to be connected, each with its own nearby capacitor"
+      - "VDDA may be left unconnected if the ADC is unused"
+      - "VCAP is an input for an external 1.2 V supply on every board"
+      - "VBAT should be tied to VDD when there is no battery"
+    answer: [0, 3]
+    explanation: |
+      VDDA also feeds the PLLs, oscillators and reset circuit, so it is never optional. VCAP is
+      the output of the internal regulator and takes a capacitor.
+    tags: [power]
+    difficulty: 2
+  - id: q13
+    type: mcq
+    prompt: |
+      Where do you find which alternate-function number connects `USART2_TX` to a given pin?
+    choices:
+      - "The datasheet's alternate-function mapping table"
+      - "The reference manual's USART chapter"
+      - "The programming manual's core peripherals chapter"
+      - "The errata sheet"
+    answer: 0
+    explanation: |
+      The mapping depends on the part and package, so it is in the datasheet. The reference
+      manual explains how to program the multiplexer but the USART chapter does not list pins.
+    tags: [pins, documents]
+    difficulty: 1
+  - id: q14
+    type: short
+    prompt: |
+      A program reads a core identification register at `0xE000ED00`. What is the CMSIS name of
+      that register (the member of the `SCB` structure)?
+    answer: ["CPUID", "SCB->CPUID"]
+    explanation: |
+      `SCB->CPUID` is at offset 0 of the System Control Block and reports implementer, part
+      number and revision.
+    tags: [core, scb]
+    difficulty: 2

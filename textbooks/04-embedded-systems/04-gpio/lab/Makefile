@@ -56,3 +56,6 @@ test: all
 	done; \
 	if [ $$status -eq 0 ]; then echo "LAB: ALL SUITES PASS"; else echo "LAB: FAILING (see above)"; fi; \
 	exit $$status
+
+clean:
+	rm -rf $(BUILD)

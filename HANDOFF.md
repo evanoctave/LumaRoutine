@@ -56,7 +56,7 @@ individually.
 
 Rules that must survive every future edit: problems before solutions (answers live in separate
 `solutions/` or `solution/` directories); no fabricated references, measurements or personal
-facts; no secrets, addresses or private hostnames; and **Evan writes his own flagship and roadmap
+facts; no secrets, addresses or private hostnames; and **Evan writes the flagship and roadmap
 projects** - this repository provides teaching, harnesses and simulators, never finished
 implementations of them.
 
@@ -67,7 +67,7 @@ See PROGRESS.md section 4. The exact specifications used so far are preserved in
 22 debugging-arena category briefs and the platform specification. They are readable as plain
 text and can be given, one unit at a time, to any assistant (or followed by hand).
 
-## What Evan must do himself
+## What only Evan can do
 
 * Create/authorize a private GitHub repository for this tree and push it (nothing is pushed yet).
 * Export from Claude before the subscription ends: the conversation history (Settings > Privacy),

@@ -13,6 +13,7 @@ from typing import Any
 from . import activity, challenges, content, db
 from .app import App
 from .content import Lab
+from .errors import NotFoundError
 
 TRACKS = ("firmware", "hardware", "chapter")
 
@@ -21,7 +22,11 @@ def get_lab(app: App, ref: str) -> Lab:
     """Resolve a lab id, a unique fragment, or a chapter reference (its chapter lab)."""
     content.ensure_index(app)
     exact = content.get_item(app, ref)
-    if exact is not None and exact.kind == "chapter" and exact.data.get("lab_id"):
+    if exact is None and content.is_chapter_number(ref):
+        exact = content.resolve(app, ref, "chapter")
+    if exact is not None and exact.kind == "chapter":
+        if not exact.data.get("lab_id"):
+            raise NotFoundError(f"Chapter {exact.id} has no lab with starter files yet.")
         exact = content.get_item(app, exact.data["lab_id"])
     item = exact if exact is not None and exact.kind == "lab" else content.resolve(app, ref, "lab")
     assert isinstance(item, Lab)

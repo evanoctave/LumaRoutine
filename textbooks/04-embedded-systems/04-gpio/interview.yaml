@@ -1,0 +1,165 @@
+bank_id: iq-tb-4-04-gpio
+category: embedded
+source: tb-4-04-gpio
+title: "GPIO"
+questions:
+  - id: iq-tb-4-04-gpio-01
+    question: "What is the difference between push-pull and open-drain outputs, and when would you choose each?"
+    level: intern
+    difficulty: 1
+    tags: [open-drain, electrical]
+    answer: |
+      A push-pull output has a transistor to the supply and one to ground, so it actively drives
+      both levels. An open-drain output has only the path to ground: it pulls low or lets go, and a
+      resistor provides the high level. I use push-pull when the pin is the only driver, such as an
+      LED, chip select or SPI clock, because it gives fast edges both ways. I use open-drain when
+      several devices share a wire, as in I2C or a shared interrupt line, because no combination can
+      short two drivers, or when the pull-up goes to a different voltage and the pin tolerates it.
+      The cost is a slower rising edge set by the resistor and capacitance, and current while low.
+    key_points:
+      - "Which transistors can conduct in each mode"
+      - "Wired-AND sharing and level shifting"
+      - "Pull-up required; rise time limited by RC"
+    follow_ups: ["How do you choose the value of an I2C pull-up?"]
+    common_mistakes: ["Saying open-drain can drive high weakly by itself", "Forgetting the 5 V tolerance condition"]
+    references: [tb-4-04-gpio, tb-4-12-i2c]
+  - id: iq-tb-4-04-gpio-02
+    question: "On an STM32, why set a pin through BSRR rather than `GPIOx->ODR |= mask`?"
+    level: intern
+    difficulty: 2
+    tags: [bsrr, race]
+    answer: |
+      The compound assignment is a load, an OR and a store. If an interrupt changes another pin of
+      the same port between the load and the store, the store writes the old value of that pin back
+      and the change is lost. BSRR is write-only: ones in the low half set, ones in the high half
+      reset, zeros do nothing, so one store changes exactly the named pins with no read. It needs no
+      interrupt masking and can change several pins in one cycle. For a toggle I read ODR and write
+      BSRR, which protects the other pins but not two owners of the same pin.
+    key_points:
+      - "Read-modify-write window"
+      - "Write-only set/reset semantics, set has priority"
+      - "volatile does not help"
+    follow_ups: ["MODER has no set/reset register. How do you protect it?"]
+    common_mistakes: ["Claiming BSRR is used only because it is faster", "Claiming volatile makes the OR atomic"]
+    references: [tb-4-04-gpio, tb-4-05-interrupts-and-exceptions]
+  - id: iq-tb-4-04-gpio-03
+    question: "Walk me through everything that has to happen, from reset, to blink an LED on PA5 without a vendor library."
+    level: new-grad
+    difficulty: 2
+    tags: [bring-up]
+    answer: |
+      The core loads the initial stack pointer and reset handler from the vector table, and startup
+      code copies .data, zeroes .bss and calls main. In main I enable GPIOA's clock in RCC_AHB1ENR
+      and read it back. I write the initial level through BSRR, confirm type, speed and pull for
+      PA5, then set bits 11:10 of MODER to 01 with a clear-then-set so the SWD pins keep their
+      setting. Then I loop, toggling the pin with a delay taken from a hardware timer or SysTick
+      rather than an uncalibrated empty loop. To debug it I check the clock bit first, then MODER,
+      then ODR against IDR, then the board wiring.
+    key_points:
+      - "Clock enable before any port access"
+      - "Read-modify-write of only the PA5 field"
+      - "Awareness of startup code and of a proper time base"
+    follow_ups: ["Why might an empty delay loop vanish at -O2?"]
+    common_mistakes: ["Forgetting the clock", "Assigning the whole MODER register"]
+    references: [tb-4-04-gpio, tb-4-02-bare-metal-programming-and-startup]
+  - id: iq-tb-4-04-gpio-04
+    question: "A button connected to a GPIO sometimes registers two or three presses. What is happening and how do you fix it?"
+    level: intern
+    difficulty: 2
+    tags: [debounce]
+    answer: |
+      The contacts bounce: they open and close several times for some milliseconds on press and
+      release, and software or an edge interrupt sees each edge. I first confirm it on a logic
+      analyzer and measure the duration, and check that the input has a pull resistor so it is not
+      floating. In software I sample periodically and accept a change only after it has been stable
+      longer than the worst bounce, using elapsed-time arithmetic that survives counter wrap, and I
+      report press events rather than levels. With an interrupt, the edge only starts or wakes the
+      debouncer. A hardware RC filter with a Schmitt input is the alternative.
+    key_points:
+      - "Mechanical bounce on both edges"
+      - "Confirmation time chosen from measurement"
+      - "Rules out floating input"
+    follow_ups: ["Compare accepting on the first edge with accepting after stability."]
+    common_mistakes: ["A blocking delay inside the interrupt handler", "Debouncing only the press"]
+    references: [tb-4-04-gpio]
+  - id: iq-tb-4-04-gpio-05
+    question: "What is a floating input, why is it a problem, and what state are an STM32's pins in right after reset?"
+    level: intern
+    difficulty: 2
+    tags: [reset, pull-resistors]
+    answer: |
+      A floating input has nothing defining its voltage. The CMOS gate draws almost no current, so
+      it holds leaked or coupled charge and reads unpredictably, and near mid-supply it wastes
+      current. On STM32F4 almost all pins come out of reset as floating inputs; the debug pins are
+      in alternate-function mode with their pulls. So any signal that matters during reset, such as a
+      MOSFET gate or a chip select, needs an external resistor to its safe level, and firmware must
+      set the output latch before making the pin an output.
+    key_points:
+      - "No defined level; noise and current"
+      - "Reset state, with the debug-pin exception"
+      - "Board-level safe state"
+    follow_ups: ["What do you do with unused pins?"]
+    common_mistakes: ["Assuming pins are low outputs after reset"]
+    references: [tb-4-04-gpio, tb-4-25-low-power-design]
+  - id: iq-tb-4-04-gpio-06
+    question: "You need to switch a 12 V relay from a 3.3 V microcontroller. Sketch the circuit and explain each part."
+    level: new-grad
+    difficulty: 3
+    tags: [loads, mosfet]
+    answer: |
+      The coil goes from the 12 V supply to the drain of an N-channel MOSFET whose source is at
+      ground, common with the MCU ground. The pin drives the gate through a small resistor, and a
+      resistor from gate to ground keeps it off while the pin floats during reset. A diode across
+      the coil, cathode to 12 V, carries the coil current at turn-off so the drain is not driven to
+      a destructive voltage. The MOSFET must have its on-resistance specified at a gate voltage of
+      3 V or less, a drain voltage rating above 12 V with margin, and current rating above the coil
+      current. A plain diode slows the release; if that matters I use a diode plus Zener clamp. An
+      NPN with a base resistor sized for saturation also works.
+    key_points:
+      - "Low-side switch, common ground"
+      - "Flyback diode with correct orientation"
+      - "Gate pull-down and logic-level threshold check"
+    follow_ups: ["Why is the gate threshold voltage not the number that tells you it turns on fully?"]
+    common_mistakes: ["Driving the coil from the pin", "Omitting the diode", "Reading V_GS(th) as the on voltage"]
+    references: [tb-4-04-gpio, tb-5-04-mosfets]
+  - id: iq-tb-4-04-gpio-07
+    question: "A UART is configured correctly as far as you can tell, but nothing comes out of the TX pin. What do you check on the GPIO side?"
+    level: new-grad
+    difficulty: 3
+    tags: [alternate-function, debugging]
+    answer: |
+      In order: the port's clock bit; MODER for that pin reads 10; the AF number in the correct AFR
+      half matches this exact part's alternate function table for this pin; OTYPER is push-pull; the
+      pin number and field shifts are right; and no later initialisation code overwrote the
+      registers. I read the registers back in the debugger rather than trusting the source. Then I
+      probe the pin itself to separate a chip problem from board wiring, such as a solder bridge or
+      TX and RX swapped. I also confirm the peripheral's own clock and transmit enable, which are
+      not GPIO but are in the same path.
+    key_points:
+      - "Systematic, register read-back"
+      - "AFR index and datasheet table"
+      - "Measure at the pin"
+    follow_ups: ["How would you test the pin and the wiring without the UART?"]
+    common_mistakes: ["Changing several things at once", "Trusting an AF number copied from another chip"]
+    references: [tb-4-04-gpio, tb-4-10-uart]
+  - id: iq-tb-4-04-gpio-08
+    question: "How would you design and unit-test a GPIO driver so that most of it can be verified without hardware?"
+    level: new-grad
+    difficulty: 3
+    tags: [driver-design, testing]
+    answer: |
+      I keep a small interface: a configuration struct, a pin handle, init, write, read and toggle,
+      with arguments validated before any write. The driver never hard-codes an address: it takes
+      the register block or goes through replaceable access functions. In host tests I supply a
+      model that applies reset values and BSRR behaviour, computes pad levels and records writes, so
+      I can check whole register values, that unrelated fields survive, and the order of writes. I
+      build with sanitizers on every change. The tests cannot show that my reading of the manual,
+      the electrical behaviour or the timing is right, so there is a short bring-up checklist on
+      real hardware.
+    key_points:
+      - "Dependency injection of register access"
+      - "Tests for preserved bits and write order, not only end state"
+      - "States the limits of a model"
+    follow_ups: ["A plain struct cannot detect write order. What do you use instead?"]
+    common_mistakes: ["Mocking the driver's own functions", "Claiming host tests prove it works on silicon"]
+    references: [tb-4-04-gpio, tb-4-21-hal-and-driver-design, tb-4-23-firmware-testing]

@@ -1,0 +1,26 @@
+deck_id: tb-4-04-gpio-cards
+source: tb-4-04-gpio
+title: "GPIO"
+cards:
+  - {id: c01, front: "What do the four MODER encodings 00, 01, 10, 11 select?", back: "Input, general-purpose output, alternate function, analog.", tags: [moder]}
+  - {id: c02, front: "Which transistors does a push-pull output use, and an open-drain output?", back: "Push-pull: P-MOS to VDD and N-MOS to ground. Open-drain: only the N-MOS; a 1 releases the pin.", tags: [output]}
+  - {id: c03, front: "What does a Schmitt trigger add to a digital input?", back: "Hysteresis: separate rising and falling thresholds, so a slow or noisy edge gives one transition.", tags: [input]}
+  - {id: c04, front: "Which RCC register and bit enable the clock of GPIOC on the STM32F446?", back: "RCC_AHB1ENR, bit 2 (GPIOCEN).", tags: [rcc]}
+  - {id: c05, front: "What happens to a write to a GPIO port whose clock is disabled?", back: "It has no effect.", tags: [rcc]}
+  - {id: c06, front: "In BSRR, which bit sets pin n and which resets it?", back: "Bit n sets; bit n + 16 resets.", tags: [bsrr]}
+  - {id: c07, front: "BSRR write with both the set and reset bit of a pin: result?", back: "Set wins.", tags: [bsrr]}
+  - {id: c08, front: "Why can ODR |= bit lose an interrupt handler's update when a BSRR write cannot?", back: "|= is load, modify, store and may store a stale copy; a BSRR write is one store with no read.", tags: [bsrr, race]}
+  - {id: c09, front: "IDR versus ODR in one sentence?", back: "IDR is the level on the pad; ODR is the level the output was asked to produce.", tags: [registers]}
+  - {id: c10, front: "Where is the AFR field of pin n?", back: "Register AFR[n / 8], 4 bits starting at bit 4 * (n % 8).", tags: [afr]}
+  - {id: c11, front: "Correct order for an alternate-function pin: AFR or MODER first?", back: "AFR first, MODER last.", tags: [afr, init]}
+  - {id: c12, front: "Correct glitch-free order for an output pin?", back: "Clock, latch via BSRR, type/speed/pull, then MODER.", tags: [init]}
+  - {id: c13, front: "What is GPIOA_MODER's reset value on the STM32F446, and why is it not zero?", back: "0xA8000000: PA13, PA14 and PA15 are debug pins in alternate-function mode.", tags: [reset]}
+  - {id: c14, front: "State of an ordinary STM32F4 pin from reset until firmware configures it?", back: "Floating input.", tags: [reset]}
+  - {id: c15, front: "Series resistor for an LED on a pin driving high?", back: "R = (V_OH - V_F) / I_LED.", tags: [led]}
+  - {id: c16, front: "Name the parts needed to switch a relay coil from a pin.", back: "Transistor switch, flyback diode across the coil, resistor holding the gate/base off, load supply with common ground (plus base or gate series resistor).", tags: [loads]}
+  - {id: c17, front: "What does the datasheet code FT mean, and is it a property of the chip or of the pin?", back: "Five-volt tolerant; per pin, with conditions.", tags: [electrical]}
+  - {id: c18, front: "Are absolute maximum ratings safe operating values?", back: "No. They are damage limits; design to the operating characteristics.", tags: [electrical]}
+  - {id: c19, front: "Wrap-safe test for 'timeout milliseconds have elapsed since then'?", back: "(uint32_t)(now - then) >= timeout", tags: [debounce, time]}
+  - {id: c20, front: "Main weakness of a lock-out debouncer?", back: "It believes the first edge, so a noise spike counts as a press.", tags: [debounce]}
+  - {id: c21, front: "How does an integrator debouncer decide?", back: "A saturating counter moves up or down per sample; output changes only at the ends (N or 0).", tags: [debounce]}
+  - {id: c22, front: "Which OSPEEDR setting should be the default, and why?", back: "The slowest that meets timing: faster edges cause ringing, crosstalk, emissions and supply noise.", tags: [emc]}

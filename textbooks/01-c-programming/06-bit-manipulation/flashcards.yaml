@@ -1,0 +1,27 @@
+deck_id: tb-1-06-bit-manipulation-cards
+source: tb-1-06-bit-manipulation
+title: "Bit manipulation"
+cards:
+  - {id: c01, front: "How many bits does one hex digit represent?", back: "Exactly four (one nibble), because 16 = 2^4.", tags: [hex]}
+  - {id: c02, front: "Signed value of an N-bit two's complement pattern with the top bit set?", back: "Its unsigned value minus 2^N.", tags: [twos-complement]}
+  - {id: c03, front: "How do you negate a two's complement number bitwise?", back: "Invert all bits and add one (the most negative value maps to itself).", tags: [twos-complement]}
+  - {id: c04, front: "What decides whether widening sign-extends or zero-extends in C?", back: "The signedness of the source value: signed sign-extends, unsigned zero-extends.", tags: [sign-extension]}
+  - {id: c05, front: "Which binds tighter: `==` or `&`?", back: "`==`. So `x & m == 0` means `x & (m == 0)`.", tags: [precedence]}
+  - {id: c06, front: "How does `1 << n - 1` parse?", back: "`1 << (n - 1)`, because `-` binds tighter than `<<`.", tags: [precedence]}
+  - {id: c07, front: "For which counts is a shift undefined?", back: "Negative, or greater than or equal to the width of the promoted left operand.", tags: [shifts]}
+  - {id: c08, front: "What is `>>` on a negative signed value in C11?", back: "Implementation-defined (GCC sign-extends).", tags: [shifts]}
+  - {id: c09, front: "Type of `~x` when `x` is `uint8_t` (32-bit int)?", back: "`int`; all upper 24 bits become ones.", tags: [promotion]}
+  - {id: c10, front: "Safe way to place a `uint8_t b` in bits 31..24?", back: "`(uint32_t)b << 24` (cast before shifting).", tags: [promotion]}
+  - {id: c11, front: "Minimum guaranteed widths of `1U`, `1UL`, `1ULL`?", back: "16, 32 and 64 bits.", tags: [suffixes]}
+  - {id: c12, front: "Expression for a mask of n ones that is safe for n = 32 (n in 0..32)?", back: "`n >= 32 ? UINT32_MAX : (UINT32_C(1) << n) - 1u`", tags: [masks]}
+  - {id: c13, front: "Extract a field of width w at position p (w < 32)?", back: "`(word >> p) & ((1u << w) - 1u)`", tags: [fields]}
+  - {id: c14, front: "Why clear before setting when writing a register field?", back: "OR can only turn bits on, so old ones would survive.", tags: [fields]}
+  - {id: c15, front: "How do you acknowledge one flag in a write-1-to-clear register?", back: "Plain write of just that bit's mask, never `|=`.", tags: [registers]}
+  - {id: c16, front: "Power-of-two test for unsigned x?", back: "`x != 0 && (x & (x - 1)) == 0`", tags: [tricks]}
+  - {id: c17, front: "What does `x & -x` yield for unsigned x?", back: "The lowest set bit alone (0 if x is 0).", tags: [tricks]}
+  - {id: c18, front: "Round x up to a multiple of power-of-two a?", back: "`(x + a - 1) & ~(a - 1)` (check that the addition cannot wrap; widths must match).", tags: [alignment]}
+  - {id: c19, front: "What are `__builtin_clz(0)` and `__builtin_ctz(0)`?", back: "Undefined results.", tags: [builtins]}
+  - {id: c20, front: "Gray code of binary b?", back: "`b ^ (b >> 1)`; consecutive values differ in one bit.", tags: [gray]}
+  - {id: c21, front: "After multiplying two Qm.f numbers, how many fraction bits has the raw product?", back: "2f; shift right by f (after adding half for rounding).", tags: [fixed-point]}
+  - {id: c22, front: "What operation replaces subtraction in CRC long division?", back: "XOR (arithmetic over GF(2), no carries).", tags: [crc]}
+  - {id: c23, front: "Which parameters define a CRC variant?", back: "Width, polynomial, initial value, input/output reflection, final XOR.", tags: [crc]}

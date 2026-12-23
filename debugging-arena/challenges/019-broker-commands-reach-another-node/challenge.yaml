@@ -1,0 +1,26 @@
+id: dbg-019-broker-commands-reach-another-node
+title: "Commands for one field node arrive at a different one"
+kind: debugging
+category: dangling-pointer
+difficulty: 4
+language: c
+estimated_minutes: 60
+tools: [gdb, "gdb breakpoints and finish", "table dump (brokersim -d)"]
+summary: "A field-bus command broker occasionally sends a command meant for one node down another node's connection, and the other node is then disconnected for no visible reason."
+commands:
+  build: "make"
+  run: "make run"
+  test: "make test"
+  clean: "make clean"
+files:
+  editable: [src/broker.c, include/broker.h]
+  readonly: [tests/test_broker.c, Makefile, src/main.c]
+hints: hints.md
+solution_dir: solution
+verify:
+  broken_must_fail: true
+  solution_must_pass: true
+  timeout_seconds: 120
+requires: [cc, make]
+platforms: [linux, macos]
+skills: [tb-1-03-memory-model-stack-heap-static, tb-1-10-data-structures-in-c, tb-1-02-pointers-arrays-strings, tb-3-09-debugging-tools-and-methodology]

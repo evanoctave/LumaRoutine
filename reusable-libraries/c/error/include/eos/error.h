@@ -214,7 +214,9 @@ eos_status_t eos_error_note(eos_error_trace_t *trace, eos_status_t status, const
  * @endcode
  *
  * `status` is evaluated exactly once. `context` is converted to `uint32_t` (only the low 32 bits
- * of a wider value are kept). `trace` may be NULL.
+ * of a wider value are kept). `trace` may be NULL. These are function arguments: `context` is
+ * evaluated even when `status` is EOS_OK, and C does not say whether before or after `status`,
+ * so it must not read something that the `status` expression writes.
  */
 #define EOS_ERROR_NOTE(trace, status, context) \
     eos_error_note((trace), (status), EOS_ERROR_FILE, (uint32_t)__LINE__, (uint32_t)(context))

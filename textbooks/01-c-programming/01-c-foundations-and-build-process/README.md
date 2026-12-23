@@ -9,7 +9,7 @@ status: draft
 prerequisites: []
 next: [tb-1-02-pointers-arrays-strings]
 verified: "examples, exercise solutions and lab (skeleton fails, reference passes) built with gcc 13.3 and clang 18.1 under -std=c11 -Wall -Wextra -Wpedantic -Werror on Linux x86-64 and run, also under -fsanitize=address,undefined; battmon/adc_scale.c and solutions/ex03_types.c compiled (not run) with arm-none-eabi-gcc 13.2 for Cortex-M4; all printed outputs pasted from those runs; not built on macOS; not hardware-tested"
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # 1.01 — C foundations and the build process
@@ -1039,7 +1039,7 @@ task, are in [exercises.md](exercises.md). Worked solutions are kept separately 
 
 ## Knowledge check
 
-[quiz.yaml](quiz.yaml) holds 14 questions: run `eng quiz tb-1-01-c-foundations-and-build-process`.
+[quiz.yaml](quiz.yaml) holds 15 questions: run `eng quiz tb-1-01-c-foundations-and-build-process`.
 The spaced-repetition deck is [flashcards.yaml](flashcards.yaml).
 
 ## Interview questions

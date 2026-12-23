@@ -1,0 +1,13 @@
+# Python caches, virtual environments and packaging outputs. Append to .gitignore.
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.coverage
+htmlcov/
+# Local secrets; commit a .env.example with placeholders instead.
+.env

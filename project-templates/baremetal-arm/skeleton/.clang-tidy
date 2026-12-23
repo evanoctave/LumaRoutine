@@ -1,0 +1,27 @@
+# Checks useful for both C and C++. Disabled ones are mostly noise in low-level code:
+#  - magic numbers / short names: register code and loop indices
+#  - swappable parameters: fires on ordinary C APIs
+#  - insecureAPI...BufferHandling: asks for Annex K (*_s), which glibc and newlib do not provide
+#  - cert-err33-c: demands that every printf return value is checked
+# Needs compile_commands.json: cmake -DCMAKE_EXPORT_COMPILE_COMMANDS=ON, then clang-tidy -p build
+---
+Checks: >
+  -*,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  cert-*,
+  -cert-err33-c,
+  clang-analyzer-*,
+  -clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling,
+  misc-*,
+  -misc-include-cleaner,
+  -misc-no-recursion,
+  performance-*,
+  portability-*,
+  readability-*,
+  -readability-magic-numbers,
+  -readability-identifier-length,
+  -readability-uppercase-literal-suffix
+# Empty: advisory locally. Set to '*' to make every finding fail.
+WarningsAsErrors: ''
+HeaderFilterRegex: '.*'

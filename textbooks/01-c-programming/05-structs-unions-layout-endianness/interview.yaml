@@ -1,0 +1,174 @@
+bank_id: iq-tb-1-05-structs-unions-layout-endianness
+category: c-language
+source: tb-1-05-structs-unions-layout-endianness
+title: Structs, unions, layout and endianness
+questions:
+- id: iq-tb-1-05-structs-unions-layout-endianness-01
+  question: Why is `sizeof(struct { char a; int b; char c; })` usually 12, and how would you make it smaller?
+  level: intern
+  difficulty: 1
+  tags:
+  - layout
+  answer: With a 4-byte int that needs 4-byte alignment, a sits at offset 0, three padding bytes follow, b is at 4, c at 8, and three more bytes round the size up to 12 so that array elements stay aligned. Declaring b first, then a and c, gives 8. I would not reorder if the layout is already an external contract, and I would pin it with _Static_assert. Packing would give 6 but makes b misaligned, which costs code and risks faults.
+  key_points:
+  - Alignment of each member
+  - Tail padding exists for arrays
+  - Reorder by decreasing alignment
+  - Numbers are ABI-dependent
+  follow_ups:
+  - What is the struct's alignment after packing?
+  - Why may the compiler not reorder members itself?
+  common_mistakes:
+  - Saying sizeof is the sum of member sizes
+  - Reaching for packed first
+  references:
+  - tb-1-05-structs-unions-layout-endianness
+- id: iq-tb-1-05-structs-unions-layout-endianness-02
+  question: You receive a binary packet. Why not cast the buffer to a struct pointer?
+  level: new-grad
+  difficulty: 3
+  tags:
+  - serialization
+  - endianness
+  answer: Four reasons. The compiler may pad the struct where the wire has none. Multi-byte fields are read in host byte order, which may differ from the protocol's. The buffer may not meet the struct's alignment, which is undefined behaviour and a HardFault on Cortex-M0. And accessing byte storage through a struct type breaks the effective type rule. I decode field by field with shifts after checking the length, which compilers turn into efficient loads anyway.
+  key_points:
+  - Layout
+  - Byte order
+  - Alignment
+  - Aliasing
+  - Length validation
+  follow_ups:
+  - Does packed solve it?
+  - How would you test the decoder?
+  common_mistakes:
+  - Mentioning only endianness
+  - Claiming packed fixes everything
+  references:
+  - tb-1-05-structs-unions-layout-endianness
+- id: iq-tb-1-05-structs-unions-layout-endianness-03
+  question: What does `__attribute__((packed))` do, and what can go wrong on a Cortex-M?
+  level: new-grad
+  difficulty: 3
+  tags:
+  - packed
+  - cortex-m
+  answer: 'It removes padding by giving members alignment 1, and the compiler then accesses them as possibly unaligned: byte by byte on M0, often a single unaligned load on M3 or M4. That costs code size and atomicity. The real hazard is taking a member''s address, because the pointer type claims normal alignment; the callee''s word access faults on M0, and even on M4 an LDRD or LDM faults. I copy to an aligned local or use memcpy.'
+  key_points:
+  - GCC/Clang extension
+  - M0 faults on any unaligned access
+  - M4 faults for some instructions
+  - Address-of-member hazard
+  follow_ups:
+  - What does UNALIGN_TRP change?
+  - Would you pack a peripheral register struct?
+  common_mistakes:
+  - Saying Cortex-M4 never faults on unaligned access
+  references:
+  - tb-1-05-structs-unions-layout-endianness
+- id: iq-tb-1-05-structs-unions-layout-endianness-04
+  question: Would you use bit-fields to describe a hardware register? Why or why not?
+  level: new-grad
+  difficulty: 2
+  tags:
+  - bit-fields
+  - registers
+  answer: Not in portable code. Allocation order, straddling, unit size and the signedness of plain int are implementation-defined, so the layout is a compiler choice while the silicon's is fixed. Updating a field is also a hidden read-modify-write of the whole register, which can clear write-1-to-clear flags, and two field assignments are two bus writes. I use a volatile uint32_t with position and mask constants. A vendor header tied to one ABI may use them, and they are fine for internal flags.
+  key_points:
+  - Implementation-defined layout
+  - Read-modify-write side effects
+  - Access width
+  - Masks and shifts alternative
+  follow_ups:
+  - How would you set a 4-bit field atomically?
+  common_mistakes:
+  - Saying bit-fields are slower and stopping there
+  references:
+  - tb-1-05-structs-unions-layout-endianness
+- id: iq-tb-1-05-structs-unions-layout-endianness-05
+  question: Write a function that reads a big-endian 32-bit value from a byte buffer.
+  level: intern
+  difficulty: 2
+  tags:
+  - endianness
+  - c
+  answer: |-
+    ```c
+    uint32_t get_be32(const uint8_t *p)
+    {
+        return ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) |
+               ((uint32_t)p[2] << 8) | (uint32_t)p[3];
+    }
+    ```
+    It works on either host byte order and any alignment because it shifts values, not memory. The casts matter: without them p[0] promotes to int and shifting into the sign bit is undefined. The caller must guarantee four readable bytes.
+  key_points:
+  - Casts before shifting
+  - No pointer cast
+  - const correctness
+  - Bounds are the caller's contract
+  follow_ups:
+  - Now the little-endian version.
+  - What instructions would a compiler emit on Cortex-M4?
+  common_mistakes:
+  - Using a pointer cast plus a byte swap
+  - Omitting the casts
+  references:
+  - tb-1-05-structs-unions-layout-endianness
+- id: iq-tb-1-05-structs-unions-layout-endianness-06
+  question: What is a tagged union and what bugs does the tag not prevent?
+  level: intern
+  difficulty: 2
+  tags:
+  - unions
+  answer: A struct with an enum saying which union member is live, so one object can hold one of several shapes. C never checks the tag, so code can read the wrong member, update the tag without the payload, or receive an out-of-range tag from corrupted or untrusted data. I set both in one initializer, switch without a default so the compiler reports missing cases, and validate tags at input boundaries. Concurrent update from an interrupt can also tear tag and payload apart.
+  key_points:
+  - Tag records live member
+  - No language enforcement
+  - Exhaustive switch
+  - Validate external tags
+  follow_ups:
+  - How is std::variant different?
+  common_mistakes:
+  - Believing the compiler checks the tag
+  references:
+  - tb-1-05-structs-unions-layout-endianness
+- id: iq-tb-1-05-structs-unions-layout-endianness-07
+  question: How would you design a configuration record that must survive firmware updates?
+  level: experienced
+  difficulty: 4
+  tags:
+  - format-design
+  - flash
+  answer: 'A written byte format with fixed widths and one byte order: magic that cannot match erased flash, version, payload length, sequence number, fields, then a CRC over all of it. Evolution is append-only, so new firmware defaults missing fields and old firmware skips extra ones. Two slots in separate erase sectors; write the inactive slot, verify, and pick the newest valid one at boot, so power loss at any point leaves a good copy. Range-check values even with a good CRC, and keep golden binary samples of every released version in the tests.'
+  key_points:
+  - Versioning and length
+  - Integrity check
+  - Power-fail atomicity
+  - Not a raw struct image
+  - Downgrade behaviour
+  follow_ups:
+  - How do you handle sequence number wrap-around?
+  - What about flash wear?
+  common_mistakes:
+  - Writing the struct directly to flash
+  - Erasing the only valid copy first
+  references:
+  - tb-1-05-structs-unions-layout-endianness
+- id: iq-tb-1-05-structs-unions-layout-endianness-08
+  question: How do you hide a data structure's implementation in C, and what does it cost without a heap?
+  level: new-grad
+  difficulty: 3
+  tags:
+  - opaque
+  - api
+  answer: Declare the struct in the header without a body and define it only in the implementation file; clients hold pointers and call functions. Without a heap, storage comes from a static pool inside the module, which fixes the maximum instance count, or from caller-provided storage of a documented size checked with _Static_assert, which is pragmatic but sits uneasily with the effective type rules. Every access is a function call unless link-time optimization inlines it.
+  key_points:
+  - Incomplete type
+  - Invariants protected
+  - Storage ownership options
+  - Cost
+  follow_ups:
+  - Why can the client not put the struct on its stack?
+  common_mistakes:
+  - Confusing it with static functions only
+  references:
+  - tb-1-05-structs-unions-layout-endianness

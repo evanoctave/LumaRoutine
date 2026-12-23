@@ -1,0 +1,211 @@
+bank_id: iq-tb-1-01-c-foundations-and-build-process
+category: c-language
+source: tb-1-01-c-foundations-and-build-process
+title: "C foundations and the build process"
+questions:
+  - id: iq-tb-1-01-c-foundations-and-build-process-01
+    question: |
+      What happens between `gcc main.c util.c -o app` and an executable?
+    level: intern
+    difficulty: 2
+    tags: [pipeline, linker]
+    answer: |
+      The driver handles each source separately. The preprocessor expands includes and macros
+      into one translation unit. The compiler type-checks it and emits assembly, and the
+      assembler turns that into a relocatable object with sections, a symbol table and
+      relocation records. Then the linker combines main.o, util.o and the C library: it
+      matches every undefined symbol to one definition, assigns addresses, and patches the
+      places the relocations point at. I can stop at each stage with -E, -S and -c and inspect
+      objects with nm and objdump.
+    key_points:
+      - "Four stages with the output of each"
+      - "Each translation unit is compiled independently"
+      - "Symbols, relocations, resolution"
+    follow_ups: ["Which stage reports a missing header, and which a missing function body?"]
+    common_mistakes: ["Saying the compiler looks into util.c while compiling main.c"]
+    references: [tb-1-01-c-foundations-and-build-process, tb-3-07-linkers-loaders-and-object-files]
+  - id: iq-tb-1-01-c-foundations-and-build-process-02
+    question: |
+      What is the difference between a declaration and a definition, and what belongs in a
+      header?
+    level: intern
+    difficulty: 2
+    tags: [headers]
+    answer: |
+      A declaration introduces a name and its type; a definition also creates the object or
+      provides the function body. A program needs exactly one definition of each external name
+      it uses and any number of compatible declarations. A header holds what users of a module
+      need: prototypes, extern declarations, type definitions, macros and possibly static
+      inline functions, inside an include guard. The definitions go in one .c file, which also
+      includes the header so the compiler can check that they agree.
+    key_points:
+      - "Definition creates storage or a body"
+      - "Exactly one external definition"
+      - "Source includes its own header"
+      - "Guard is per translation unit"
+    follow_ups: ["Why does `int count;` in a header link with some old toolchains and fail with current ones?"]
+    common_mistakes: ["Believing include guards prevent multiple definition errors"]
+    references: [tb-1-01-c-foundations-and-build-process, tb-1-08-preprocessor-linkage-and-qualifiers]
+  - id: iq-tb-1-01-c-foundations-and-build-process-03
+    question: |
+      How do you diagnose `undefined reference` and `multiple definition` errors?
+    level: new-grad
+    difficulty: 2
+    tags: [linker, debugging]
+    answer: |
+      Both come from the linker, so I ask which object should define the symbol and how many
+      do. For an undefined reference I run nm on the candidate object or library: if the
+      symbol is missing, the definition was never compiled, is static, is spelled differently
+      or was removed by an #if; if it is there, the file is not on the link line, or a static
+      library comes before the object that needs it. A mangled or unmangled mismatch suggests
+      C and C++ mixed without extern "C". For multiple definition the message names both
+      objects; usually a header defines something, so I move the definition to one source and
+      leave an extern declaration.
+    key_points:
+      - "Recognises link stage"
+      - "Uses nm to check who defines what"
+      - "Link line and library order"
+      - "Definition in header"
+    follow_ups: ["Why does the order of static libraries on the link line matter?"]
+    common_mistakes: ["Adding more #include lines to fix an undefined reference"]
+    references: [tb-1-01-c-foundations-and-build-process]
+  - id: iq-tb-1-01-c-foundations-and-build-process-04
+    question: |
+      Why would firmware use `uint32_t` instead of `int`, and how do you print one portably?
+    level: intern
+    difficulty: 1
+    tags: [types, printf]
+    answer: |
+      int is only guaranteed 16 bits and its width varies: 16 on AVR, 32 on Cortex-M. When I
+      describe a register, a protocol field or a memory budget I need an exact width, and the
+      same source should behave the same in host tests. To print it I include inttypes.h and
+      write "%" PRIu32, because uint32_t is unsigned int on some platforms and unsigned long
+      on others.
+    key_points:
+      - "Standard gives minimum ranges only"
+      - "Registers, protocols, host/target consistency"
+      - "PRI macros"
+    follow_ups: ["When would you prefer `uint_fast16_t` or plain `int`?"]
+    common_mistakes: ["Saying int is always 32 bits", "Using %u everywhere"]
+    references: [tb-1-01-c-foundations-and-build-process]
+  - id: iq-tb-1-01-c-foundations-and-build-process-05
+    question: |
+      What is wrong with `if (status & READY == 0)`? And for `uint8_t a = 200, b = 100`, is
+      `a + b > 255` true?
+    level: intern
+    difficulty: 2
+    tags: [precedence, promotion]
+    answer: |
+      == binds tighter than &, so the test is status & (READY == 0), which is always zero for a
+      non-zero mask; it must be (status & READY) == 0. The second expression is true: both
+      operands are promoted to int, the sum is 300, and only converting it back to uint8_t
+      would reduce it to 44.
+    key_points:
+      - "Precedence of == over &"
+      - "Integer promotion to int"
+    follow_ups: ["What goes wrong with `uint16_t a, b; uint32_t p = a * b;`?"]
+    common_mistakes: ["Answering that a + b wraps to 44 before the comparison"]
+    references: [tb-1-01-c-foundations-and-build-process, tb-1-07-undefined-behavior-and-integer-rules]
+  - id: iq-tb-1-01-c-foundations-and-build-process-06
+    question: |
+      What is the value of a variable you did not initialize?
+    level: intern
+    difficulty: 2
+    tags: [initialization, storage-duration]
+    answer: |
+      It depends on storage duration. File-scope and static variables start at zero, which on
+      a microcontroller relies on the startup code clearing .bss. Automatic variables and
+      malloc memory are indeterminate, and reading them is a bug, usually undefined
+      behaviour, even if a debug build happens to show zero. A partial initializer zeroes the
+      rest of an aggregate.
+    key_points:
+      - "Distinguishes static, automatic, allocated"
+      - "Startup code implements zeroing on bare metal"
+      - "Indeterminate is not 'some stable random number'"
+    follow_ups: ["How would you catch an uninitialized read before shipping?"]
+    common_mistakes: ["Saying all variables start at zero", "Saying the value is garbage but safe to read"]
+    references: [tb-1-01-c-foundations-and-build-process, tb-4-02-bare-metal-programming-and-startup]
+  - id: iq-tb-1-01-c-foundations-and-build-process-07
+    question: |
+      How does `make` decide what to rebuild, and why can a bug vanish after `make clean`?
+    level: new-grad
+    difficulty: 2
+    tags: [make]
+    answer: |
+      make walks the dependency graph from the goal and runs a recipe when its target is
+      missing or older than a prerequisite. It knows only the edges written in the Makefile. If
+      a header is not listed, objects that include it stay stale and may disagree with fresh
+      ones about a structure layout or constant. Changing flags does not make anything out of
+      date either. A clean build removes the stale objects, which hides the defect in the
+      Makefile; the fix is generated dependencies with -MMD -MP and separate build directories
+      per configuration.
+    key_points:
+      - "Timestamps and declared edges"
+      - "Missing header dependency"
+      - "Flags are not prerequisites"
+      - "Fixes the Makefile, not only cleans"
+    follow_ups: ["How do you ask make what it would rebuild if one header changed?"]
+    common_mistakes: ["Saying make detects content or include changes by itself"]
+    references: [tb-1-01-c-foundations-and-build-process, tb-3-08-build-systems-make-and-cmake]
+  - id: iq-tb-1-01-c-foundations-and-build-process-08
+    question: |
+      Why is `printf("%d", x)` undefined when `x` is a `double`?
+    level: new-grad
+    difficulty: 3
+    tags: [printf, abi]
+    answer: |
+      printf is variadic, so the caller passes no type information; the callee fetches each
+      argument as whatever the format string claims. A double is passed where the calling
+      convention puts doubles, which may be a floating-point register or two words, while %d
+      reads where an int would be. The output is then unrelated to x, and later conversions can
+      be misaligned too. The standard makes it undefined; -Wformat catches it when the format
+      is a literal.
+    key_points:
+      - "Variadic, default argument promotions, no type information"
+      - "Calling convention explains the symptom"
+      - "Compiler warning as the defence"
+    follow_ups: ["Why is `%f` correct for a `float` argument, and what must `scanf` use for a `float *`?"]
+    common_mistakes: ["Claiming printf converts the double to int"]
+    references: [tb-1-01-c-foundations-and-build-process]
+  - id: iq-tb-1-01-c-foundations-and-build-process-09
+    question: |
+      Your code works at `-O0` and fails at `-O2`. What do you suspect and what do you do?
+    level: new-grad
+    difficulty: 3
+    tags: [debugging, undefined-behaviour]
+    answer: |
+      First I suspect my code: undefined behaviour such as an uninitialized read, out-of-bounds
+      access, signed overflow or a type-punning violation, or, in firmware, a variable shared
+      with hardware or an interrupt that is not volatile, or a timing loop the optimiser
+      removed. I build with all warnings at -O2 on GCC and Clang, run host tests under address
+      and undefined-behaviour sanitizers, and then narrow it down by compiling files at
+      different levels and reading the disassembly. I consider a compiler bug only with a
+      reduced test case that has no undefined behaviour.
+    key_points:
+      - "Optimiser assumes no undefined behaviour"
+      - "Concrete candidate causes"
+      - "Systematic isolation, sanitizers, two compilers"
+    follow_ups: ["Why might adding a printf make the failure disappear?"]
+    common_mistakes: ["Lowering the optimisation level and calling it fixed"]
+    references: [tb-1-07-undefined-behavior-and-integer-rules, tb-3-09-debugging-tools-and-methodology]
+  - id: iq-tb-1-01-c-foundations-and-build-process-10
+    question: |
+      You know C++. What changes when you write C?
+    level: intern
+    difficulty: 2
+    tags: [from-cpp]
+    answer: |
+      There are no classes, references, overloads, templates, exceptions or destructors.
+      Resources are released by explicit calls on every exit path, errors are return values,
+      and to modify a caller's object I pass a pointer. Dynamic memory is malloc and free with
+      a NULL check and no construction, and void pointers convert implicitly. Names need
+      module prefixes because there are no namespaces, static keeps helpers private, and a
+      function with no parameters is declared with (void). Some constructs differ quietly: a
+      character literal is an int and a const variable is not a constant expression.
+    key_points:
+      - "No RAII: explicit cleanup"
+      - "Pointers instead of references"
+      - "Some behaviour differs, not only missing features"
+    follow_ups: ["How would you structure cleanup in a function that acquires three resources?"]
+    common_mistakes: ["Describing C as a strict subset of C++"]
+    references: [tb-1-01-c-foundations-and-build-process, tb-2-01-cpp-core-language]

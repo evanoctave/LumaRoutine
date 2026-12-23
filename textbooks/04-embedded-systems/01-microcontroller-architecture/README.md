@@ -421,8 +421,13 @@ Timers get special treatment: when an APB prescaler is anything other than 1, th
 that bus are clocked at **twice** the bus frequency (90 MHz on APB1, 180 MHz on APB2 here), so
 that dividing the bus down does not cost timer resolution.
 
-Three things in the tree are easy to miss:
+Four things in the tree are easy to miss:
 
+- Above 168 MHz the voltage regulator needs help. Before using 180 MHz, enable the PWR clock,
+  keep the regulator at its highest voltage scale (`PWR_CR_VOS`), then enable *over-drive*
+  (`PWR->CR` `ODEN`, wait for `ODRDY`) and switch to it (`ODSWEN`, wait for `ODSWRDY`). The bit
+  names are from `stm32f446xx.h`; the sequence and the 168 MHz threshold are from RM0390,
+  "Power controller (PWR)", from memory (unverified here).
 - `SW` is the *request* for a system clock source; `SWS` is the *status* that says which
   source is actually in use. Firmware writes `SW`, then waits until `SWS` agrees.
 - The flash cannot deliver a word in one cycle at 180 MHz. Before raising HCLK you must tell

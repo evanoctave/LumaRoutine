@@ -1,0 +1,26 @@
+id: dbg-014-node-registry-crash-after-site-survey
+title: "The registry that dies two nodes after the survey"
+kind: debugging
+category: buffer-overflow
+difficulty: 4
+language: c
+estimated_minutes: 60
+tools: [gdb, "gdb watchpoints", asan, ubsan]
+summary: "A gateway's node registry segfaults while processing a perfectly ordinary announce frame, a little while after an installer added a new sensor."
+commands:
+  build: "make"
+  run: "make run"
+  test: "make test"
+  clean: "make clean"
+files:
+  editable: [src/registry.c, src/pool.c, src/main.c]
+  readonly: [include/registry.h, include/pool.h, data/survey.cap, tests/test_registry.c, Makefile]
+hints: hints.md
+solution_dir: solution
+verify:
+  broken_must_fail: true
+  solution_must_pass: true
+  timeout_seconds: 60
+requires: [cc, make]
+platforms: [linux, macos]
+skills: [tb-1-02-pointers-arrays-strings, tb-1-04-dynamic-memory-management, tb-3-09-debugging-tools-and-methodology, tb-1-12-defensive-c-and-coding-standards]

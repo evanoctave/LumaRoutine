@@ -1,0 +1,18 @@
+// Copy to .vscode/launch.json. Needs the Microsoft C/C++ extension (type "cppdbg") and gdb.
+// Build with -DCMAKE_BUILD_TYPE=Debug first and point "program" at your executable.
+// Linux-oriented; on macOS use "MIMode": "lldb".
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Native (gdb)",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/{{project_slug}}",
+      "args": [],
+      "cwd": "${workspaceFolder}",
+      "MIMode": "gdb",
+      "stopAtEntry": false
+    }
+  ]
+}

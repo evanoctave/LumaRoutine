@@ -253,7 +253,6 @@ static void test_arguments_and_full_queue(void)
 static void test_every_label_length(void)
 {
     char label[100];
-    int  bad = 0;
 
     printf("test_every_label_length\n");
     for (size_t label_len = 1; label_len <= 90; label_len++) {
@@ -288,23 +287,11 @@ static void test_every_label_length(void)
         CHECK(guards_intact(&g));
 
         if (g_failures != before) {
-            if (bad == 0) {
-                printf("  ^ first failing label length: %lu characters (sentence body %lu, "
-                       "UPLINK_BODY_MAX %d)\n", (unsigned long)label_len,
-                       (unsigned long)(label_len + 24u), (int)UPLINK_BODY_MAX);
-            }
-            bad++;
-            if (bad == 3) {
-                printf("  (further label lengths are still checked, output suppressed)\n");
-            }
+            printf("  ^ first failing label length: %lu characters (sentence body %lu, "
+                   "UPLINK_BODY_MAX %d)\n", (unsigned long)label_len,
+                   (unsigned long)(label_len + 24u), (int)UPLINK_BODY_MAX);
+            return;   /* one detailed report is enough */
         }
-        if (bad >= 3) {
-            /* keep counting failures but stop printing a block per length */
-            fflush(stdout);
-        }
-    }
-    if (bad != 0) {
-        printf("  %d of 90 label lengths fail\n", bad);
     }
 }
 

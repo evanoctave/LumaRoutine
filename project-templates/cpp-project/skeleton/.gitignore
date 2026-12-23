@@ -1,0 +1,14 @@
+# Build outputs for C and C++. Append to the project's .gitignore.
+build/
+build-*/
+*.o
+*.obj
+*.a
+*.so
+*.dylib
+*.d
+*.gcda
+*.gcno
+*.gcov
+compile_commands.json
+.cache/

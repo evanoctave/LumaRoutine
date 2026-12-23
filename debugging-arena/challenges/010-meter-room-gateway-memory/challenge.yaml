@@ -1,0 +1,26 @@
+id: dbg-010-meter-room-gateway-memory
+title: "The poller that only grows in one building"
+kind: debugging
+category: memory-leak
+difficulty: 5
+language: cpp
+estimated_minutes: 100
+tools: ["gdb (memory search, pretty printers)", live-block dump, "valgrind or LeakSanitizer (Linux, optional)"]
+summary: "A building's meter gateway steadily loses memory on one site; the same firmware is flat everywhere else and on the bench."
+commands:
+  build: "make"
+  run: "make run"
+  test: "make test"
+  clean: "make clean"
+files:
+  editable: [src/poller.cpp, src/event_loop.cpp, src/frame.cpp, include/poller.hpp]
+  readonly: [include/event_loop.hpp, include/bus.hpp, include/frame.hpp, kit/alloc_count.hpp, kit/alloc_count.cpp, kit/sim_bus.hpp, kit/sim_bus.cpp, tests/test_poller.cpp, tests/check.h, tools/site_sim.cpp, Makefile]
+hints: hints.md
+solution_dir: solution
+verify:
+  broken_must_fail: true
+  solution_must_pass: true
+  timeout_seconds: 150
+requires: [c++, make]
+platforms: [linux, macos]
+skills: [tb-2-02-raii-and-resource-management, tb-2-03-move-semantics-and-value-categories, tb-3-09-debugging-tools-and-methodology, tb-1-09-function-pointers-callbacks-state-machines]

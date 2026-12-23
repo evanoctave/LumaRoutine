@@ -1,0 +1,3 @@
+{{project_slug}}: boot
+led on
+led off

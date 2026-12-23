@@ -15,19 +15,19 @@ tags: [index, generated]
 
 | What | Count |
 |---|---|
-| Textbook chapters written | 7 of 94 (0 technically reviewed) |
-| Words of chapter text (including code) | 68,182 |
-| Quiz questions | 0 |
-| Flashcards | 0 |
-| Interview questions (chapter banks + question bank) | 0 (0 + 0) |
+| Textbook chapters written | 8 of 94 (0 technically reviewed) |
+| Words of chapter text (including code) | 75,132 |
+| Quiz questions | 29 |
+| Flashcards | 49 |
+| Interview questions (chapter banks + question bank) | 18 (18 + 0) |
 | Knowledge-base notes | 0 |
-| Reusable libraries | 1 |
-| Debugging challenges | 0 |
+| Reusable libraries | 3 |
+| Debugging challenges | 14 |
 | Programming challenges | 0 |
 | Firmware labs / hardware labs | 0 / 0 |
 | Assessments | 0 |
 | Project templates | 0 |
-| Markdown files | 31 |
+| Markdown files | 192 |
 
 Counts describe what exists in the tree. They say nothing about quality or verification -
 see `PROGRESS.md` for what was actually built, run and reviewed.
@@ -36,7 +36,7 @@ see `PROGRESS.md` for what was actually built, run and reviewed.
 
 | Directory | What it is |
 |---|---|
-| `personal-context/` | Who this repository is for: portable profile, plans, preferences, AI instructions |
+| [`personal-context/`](personal-context/README.md) | Who this repository is for: portable profile, plans, preferences, AI instructions |
 | `textbooks/` | The seven-part personal computer-engineering textbook |
 | `knowledge-base/` | Obsidian-compatible lookup notes, reference sheets, procedures, glossaries |
 | `reusable-libraries/` | Tested C and C++ building blocks with documentation |
@@ -48,7 +48,7 @@ see `PROGRESS.md` for what was actually built, run and reviewed.
 | `assessments/` | Diagnostic to advanced assessments, rubrics, competency checklist |
 | `interview-preparation/` | Question banks, mock-interview system, study plans |
 | `career-development/` | Internship timeline, company research, accomplishment database |
-| `flagship-projects/` | SENTINEL engineering documentation, simulators and harnesses |
+| [`flagship-projects/`](flagship-projects/README.md) | SENTINEL engineering documentation, simulators and harnesses |
 | `homelab/` | Infrastructure-as-documentation for the home server |
 | `engineering-cli/` | The `eng` command-line toolkit and shared core library |
 | `training-platform/` | The local-first web application |
@@ -70,9 +70,10 @@ Full table of contents with every planned chapter: [textbooks/TABLE_OF_CONTENTS.
 
 | Chapter | Status | Words | Quiz | Cards | Interview | Lab |
 |---|---|---|---|---|---|---|
-| [C foundations and the build process](textbooks/01-c-programming/01-c-foundations-and-build-process/README.md) | draft | 10,116 | 0 | 0 | 0 | - |
-| [Pointers, arrays and strings](textbooks/01-c-programming/02-pointers-arrays-strings/README.md) | draft | 8,858 | 0 | 0 | 0 | - |
-| [The memory model: stack, heap and static storage](textbooks/01-c-programming/03-memory-model-stack-heap-static/README.md) | draft | 9,252 | 0 | 0 | 0 | - |
+| [C foundations and the build process](textbooks/01-c-programming/01-c-foundations-and-build-process/README.md) | draft | 8,517 | 0 | 0 | 0 | - |
+| [Pointers, arrays and strings](textbooks/01-c-programming/02-pointers-arrays-strings/README.md) | draft | 8,659 | 14 | 24 | 9 | yes |
+| [The memory model: stack, heap and static storage](textbooks/01-c-programming/03-memory-model-stack-heap-static/README.md) | draft | 8,657 | 15 | 25 | 9 | yes |
+| [Dynamic memory management](textbooks/01-c-programming/04-dynamic-memory-management/README.md) | draft | 9,343 | 0 | 0 | 0 | yes |
 
 ### 04-embedded-systems
 
@@ -88,11 +89,44 @@ Full table of contents with every planned chapter: [textbooks/TABLE_OF_CONTENTS.
 | Library | Description | Tests |
 |---|---|---|
 | [`c/common`](reusable-libraries/c/common/README.md) | eos_common - status codes and helper macros | yes |
+| [`c/cqueue`](reusable-libraries/c/cqueue/README.md) | eos_cqueue - fixed-capacity queue of fixed-size elements | yes |
+| [`c/ringbuf`](reusable-libraries/c/ringbuf/README.md) | eos_ringbuf - byte ring buffer over caller-supplied storage | yes |
+
+## Debugging arena
+
+14 challenges. By difficulty: 1: 7, 2: 6, 3: 1.
+
+| Category | Challenges |
+|---|---|
+| buffer-overflow | 2 |
+| dangling-pointer | 3 |
+| deadlock | 2 |
+| memory-leak | 2 |
+| race-condition | 1 |
+| segfault | 2 |
+| use-after-free | 2 |
 
 ## Documents in `personal-context/`
 
 - [About Evan: identity, situation and goals](personal-context/ABOUT_ME.md)
+- [Academic plan: completed courses and the term-by-term plan to May 2029](personal-context/ACADEMIC_PLAN.md)
+- [Active projects: what is in progress on 2026-12-23 and its recorded status](personal-context/ACTIVE_PROJECTS.md)
+- [AI instructions: how any assistant should work with Evan](personal-context/AI_INSTRUCTIONS.md)
+- [Career objectives: lanes, hiring cycles, application status, employer lists, checkpoints](personal-context/CAREER_OBJECTIVES.md)
+- [Engineering decisions: what is decided, what conflicts, what is still open](personal-context/ENGINEERING_DECISIONS.md)
 - [Engineering profile: lanes, evidence, level and ambitions](personal-context/ENGINEERING_PROFILE.md)
+- [Future projects: the seven roadmap projects, later SENTINEL work, parked ideas](personal-context/FUTURE_PROJECTS.md)
+- [Hardware inventory: what Evan owns, what is unverified, what is planned](personal-context/HARDWARE_INVENTORY.md)
+- [Homelab context: the home server as documented, its known problems, what is unverified](personal-context/HOMELAB_CONTEXT.md)
+- [Learning style: how Evan wants to be taught and how the plans make Evan practise](personal-context/LEARNING_STYLE.md)
+- [Manual export checklist: what Evan must save by hand before the Claude subscription ends](personal-context/MANUAL_EXPORT_CHECKLIST.md)
+- [Master context: the essentials of the whole personal context package in one file](personal-context/MASTER_CONTEXT.md)
+- [Preferences: how Evan wants work done, technical defaults, and what is not known](personal-context/PREFERENCES.md)
+- [Project and work history: documented facts, resume wording, open points](personal-context/PROJECT_HISTORY.md)
+- [Personal context package: what each file is for, how to load it, how to keep it true](personal-context/README.md)
+- [Skill gaps: what is missing, what closes each gap, and by when](personal-context/SKILL_GAPS.md)
+- [Software environment: machines, toolchains, services and what is not known about them](personal-context/SOFTWARE_ENVIRONMENT.md)
+- [Technical skills: what the documents show Evan can do today](personal-context/TECHNICAL_SKILLS.md)
 - [context-compact](personal-context/context-compact.md)
 - [personal-context/sources: preserved copies of Evan's planning documents](personal-context/sources/README.md)
 - [Source copy: Download these before you cancel (Dec 22, 2026)](personal-context/sources/download-before-cancel-2026-12-22.md)
@@ -104,6 +138,81 @@ Full table of contents with every planned chapter: [textbooks/TABLE_OF_CONTENTS.
 - [Source copy: Computer engineering roadmap, semester 4 to graduation (Dec 22, 2026)](personal-context/sources/roadmap-2026-12-22.md)
 - [Source copy: SENTINEL build guide (Dec 2, 2026)](personal-context/sources/sentinel-build-guide-2026-12-02.md)
 - [Source copy: Winter break plan 2026 and its tracker (engineering and career parts)](personal-context/sources/winter-break-plan-2026.md)
+
+## Documents in `flagship-projects/`
+
+- [Flagship projects](flagship-projects/README.md)
+- [SENTINEL: engineering documentation and enabling infrastructure](flagship-projects/SENTINEL/README.md)
+- [ADR 0000: Template](flagship-projects/SENTINEL/adr/0000-template.md)
+- [ADR 0001: Which machine is the development Linux controller](flagship-projects/SENTINEL/adr/0001-dev-controller.md)
+- [ADR 0002: C++20 without compiler extensions, built with CMake](flagship-projects/SENTINEL/adr/0002-language-standard-and-build-system.md)
+- [ADR 0003: One repository with a fixed top-level layout](flagship-projects/SENTINEL/adr/0003-repository-layout.md)
+- [ADR 0004: GoogleTest, fetched with CMake FetchContent](flagship-projects/SENTINEL/adr/0004-unit-test-framework.md)
+- [ADR 0005: Six probe outcome classes in one result type](flagship-projects/SENTINEL/adr/0005-probe-status-taxonomy.md)
+- [ADR 0006: TCP probe by non-blocking connect, poll and SO_ERROR, against a steady-clock deadline](flagship-projects/SENTINEL/adr/0006-tcp-connect-with-deadline.md)
+- [ADR 0007: DNS probe runs getaddrinfo on a worker; a late answer is a Timeout](flagship-projects/SENTINEL/adr/0007-dns-probe-on-a-worker.md)
+- [ADR 0008: HTTP probe with the libcurl easy interface](flagship-projects/SENTINEL/adr/0008-http-probe-with-libcurl.md)
+- [ADR 0009: Probes behind one interface, run every 5 seconds, reported as JSON lines](flagship-projects/SENTINEL/adr/0009-probe-cadence-and-json-lines.md)
+- [ADR 0010: Framed binary serial protocol with CRC-16, specified before any UART code](flagship-projects/SENTINEL/adr/0010-framed-serial-protocol-with-crc16.md)
+- [ADR 0011: ESP-IDF and FreeRTOS on the ESP32, with three tasks, a bounded queue and the task watchdog](flagship-projects/SENTINEL/adr/0011-firmware-platform-and-task-structure.md)
+- [ADR 0012: Serial link over the board's own USB-serial port at 115200 8N1](flagship-projects/SENTINEL/adr/0012-serial-link-over-board-usb.md)
+- [ADR 0013: Events and probe results stored in SQLite](flagship-projects/SENTINEL/adr/0013-persistence-in-sqlite.md)
+- [ADR 0014: The daemon runs under systemd as a dedicated user](flagship-projects/SENTINEL/adr/0014-systemd-service-with-dedicated-user.md)
+- [ADR 0015: The diagnostic engine runs on a controller independent of evoserver](flagship-projects/SENTINEL/adr/0015-controller-independent-of-evoserver.md)
+- [ADR 0016: Per-target state machine with hysteresis, an explicit Unknown, and a pure classifier](flagship-projects/SENTINEL/adr/0016-state-machine-hysteresis-and-pure-classifier.md)
+- [ADR 0017: Recovery is one allowlisted action, approved by the operator, executed once](flagship-projects/SENTINEL/adr/0017-recovery-by-allowlist-and-operator-approval.md)
+- [ADR 0018: Physical recovery only through an isolated contact on the power-switch header, with limits enforced in firmware](flagship-projects/SENTINEL/adr/0018-isolated-output-and-safety-limits.md)
+- [ADR 0019: What is cut first when time runs short, and what is never cut](flagship-projects/SENTINEL/adr/0019-cut-order.md)
+- [ADR 0020: Evan writes every line of SENTINEL](flagship-projects/SENTINEL/adr/0020-evan-writes-every-line.md)
+- [ADR 0021: Status endpoint and dashboard are read-only and bound to the LAN or tailnet only](flagship-projects/SENTINEL/adr/0021-read-only-status-on-lan-or-tailnet.md)
+- [ADR 0022: Which ESP32 board is the node](flagship-projects/SENTINEL/adr/0022-esp32-board-selection.md)
+- [ADR 0023: Which serial path carries the frames](flagship-projects/SENTINEL/adr/0023-usb-serial-path.md)
+- [ADR 0024: The serial protocol's open parameters](flagship-projects/SENTINEL/adr/0024-protocol-open-parameters.md)
+- [ADR 0025: Configuration file format](flagship-projects/SENTINEL/adr/0025-config-file-format.md)
+- [ADR 0026: How the read-only status endpoint is served](flagship-projects/SENTINEL/adr/0026-status-endpoint-library.md)
+- [ADR 0027: Where the diagnostic engine runs, and whether anything runs on evoserver](flagship-projects/SENTINEL/adr/0027-agent-placement.md)
+- [ADR 0028: What the hardware node is, and how it is linked](flagship-projects/SENTINEL/adr/0028-node-platform-and-link.md)
+- [ADR 0029: Which I2C temperature sensor](flagship-projects/SENTINEL/adr/0029-temperature-sensor.md)
+- [ADR 0030: DNS resolution with a deadline: stay with a worker thread, or adopt c-ares](flagship-projects/SENTINEL/adr/0030-dns-resolution-c-ares.md)
+- [ADR 0031: Threads or an event loop](flagship-projects/SENTINEL/adr/0031-concurrency-model.md)
+- [ADR 0032: Dashboard access: LAN only, or Tailscale too](flagship-projects/SENTINEL/adr/0032-dashboard-access.md)
+- [ADR 0033: Backup power and power monitoring](flagship-projects/SENTINEL/adr/0033-power-monitoring-and-ups.md)
+- [ADR 0034: How much SENTINEL may do without a person](flagship-projects/SENTINEL/adr/0034-recovery-autonomy.md)
+- [ADR 0035: Which schedule SENTINEL follows](flagship-projects/SENTINEL/adr/0035-schedule-reconciliation.md)
+- [ADR 0036: How HTTP outcomes map to probe statuses](flagship-projects/SENTINEL/adr/0036-http-outcome-mapping.md)
+- [ADR 0037: Optocoupler or reed relay for the isolated output](flagship-projects/SENTINEL/adr/0037-isolator-selection.md)
+- [ADR 0038: The recovery channel and how the operator approves](flagship-projects/SENTINEL/adr/0038-recovery-channel-and-approval-path.md)
+- [ADR 0039: How the node refuses repeated and stale output commands](flagship-projects/SENTINEL/adr/0039-output-command-replay-protection.md)
+- [SENTINEL: Architecture decision records](flagship-projects/SENTINEL/adr/README.md)
+- [SENTINEL 01: Problem statement](flagship-projects/SENTINEL/docs/01-problem-statement.md)
+- [SENTINEL 02: Requirements](flagship-projects/SENTINEL/docs/02-requirements.md)
+- [SENTINEL 03: System architecture](flagship-projects/SENTINEL/docs/03-system-architecture.md)
+- [SENTINEL 04: Hardware architecture](flagship-projects/SENTINEL/docs/04-hardware-architecture.md)
+- [SENTINEL 05: Firmware architecture](flagship-projects/SENTINEL/docs/05-firmware-architecture.md)
+- [SENTINEL 06: Software architecture (Linux agent and daemon)](flagship-projects/SENTINEL/docs/06-software-architecture.md)
+- [SENTINEL 07: Network architecture](flagship-projects/SENTINEL/docs/07-network-architecture.md)
+- [SENTINEL 08: Interfaces and protocols](flagship-projects/SENTINEL/docs/08-interfaces-and-protocols.md)
+- [SENTINEL 09: Bill of materials](flagship-projects/SENTINEL/docs/09-bill-of-materials.md)
+- [SENTINEL 10: Power budget](flagship-projects/SENTINEL/docs/10-power-budget.md)
+- [SENTINEL 11: Security model](flagship-projects/SENTINEL/docs/11-security-model.md)
+- [SENTINEL 12: Failure modes and effects](flagship-projects/SENTINEL/docs/12-failure-modes.md)
+- [SENTINEL 13: Risk analysis](flagship-projects/SENTINEL/docs/13-risk-analysis.md)
+- [SENTINEL 14: Test strategy](flagship-projects/SENTINEL/docs/14-test-strategy.md)
+- [SENTINEL 15: Verification and validation](flagship-projects/SENTINEL/docs/15-verification-and-validation.md)
+- [SENTINEL 16: Integration plan](flagship-projects/SENTINEL/docs/16-integration-plan.md)
+- [SENTINEL 17: Milestones](flagship-projects/SENTINEL/docs/17-milestones.md)
+- [SENTINEL 18: Recruiter and interview demo strategy](flagship-projects/SENTINEL/docs/18-recruiter-demo-strategy.md)
+- [SENTINEL 19: Open questions](flagship-projects/SENTINEL/docs/19-open-questions.md)
+- [SENTINEL: Black-box test harnesses](flagship-projects/SENTINEL/harnesses/README.md)
+- [SENTINEL: Interface definitions](flagship-projects/SENTINEL/interfaces/README.md)
+- [SENTINEL interface: message catalogue](flagship-projects/SENTINEL/interfaces/message-catalogue.md)
+- [SENTINEL interface: serial frame protocol](flagship-projects/SENTINEL/interfaces/serial-protocol.md)
+- [SENTINEL interface: storage schema sketch (discussion material)](flagship-projects/SENTINEL/interfaces/sqlite-schema.md)
+- [SENTINEL interface: read-only status endpoint (proposed contract)](flagship-projects/SENTINEL/interfaces/status-endpoint.md)
+- [SENTINEL: Kit library (test oracle)](flagship-projects/SENTINEL/lib/README.md)
+- [README-outline](flagship-projects/SENTINEL/scaffolding/README-outline.md)
+- [SENTINEL: Scaffolding to copy into the real repository](flagship-projects/SENTINEL/scaffolding/README.md)
+- [SENTINEL: Simulators](flagship-projects/SENTINEL/simulators/README.md)
 
 ## Documents in `docs/`
 

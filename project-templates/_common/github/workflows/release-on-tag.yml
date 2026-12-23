@@ -1,0 +1,30 @@
+# Copy to .github/workflows/. Pushing a tag such as v1.2.0 tests that commit, then publishes
+# a release with a source archive. For non-CMake projects, replace the test step.
+# Uses the preinstalled gh CLI, so no third-party release action is trusted with a write token.
+name: release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test
+        run: |
+          cmake -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel
+          ctest --test-dir build --output-on-failure --no-tests=error
+      - name: Source archive
+        run: git archive --format=tar.gz --prefix=src/ -o "source-$GITHUB_REF_NAME.tar.gz" HEAD
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" "source-$GITHUB_REF_NAME.tar.gz"
+          --verify-tag --generate-notes

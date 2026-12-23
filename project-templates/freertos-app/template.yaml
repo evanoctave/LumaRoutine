@@ -1,0 +1,9 @@
+name: freertos-app
+title: "FreeRTOS application (QEMU mps2-an385)"
+description: "C11 FreeRTOS starter for Cortex-M3 under QEMU: two tasks, a queue, fault hooks, host and emulator tests"
+variables:
+  - {name: project_name, prompt: "Project name", default: "my-rtos-app"}
+  - {name: description, prompt: "One-line description", default: "A FreeRTOS application"}
+post_create: ["git init -q", "echo 'Run: bash scripts/fetch_freertos.sh && make test'"]
+verify: {build: "bash scripts/fetch_freertos.sh && make && make release", test: "make test SAN=1"}
+requires: [git, make, arm-none-eabi-gcc, qemu-system-arm, python3]

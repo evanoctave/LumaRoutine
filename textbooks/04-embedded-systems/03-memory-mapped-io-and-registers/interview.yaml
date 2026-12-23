@@ -1,0 +1,173 @@
+bank_id: iq-tb-4-03-memory-mapped-io-and-registers
+category: embedded
+source: tb-4-03-memory-mapped-io-and-registers
+title: "Memory-mapped I/O and registers"
+questions:
+  - id: iq-tb-4-03-memory-mapped-io-and-registers-01
+    question: |
+      What is memory-mapped I/O, and how does reading a peripheral register differ from reading
+      a variable?
+    level: intern
+    difficulty: 2
+    tags: [mmio]
+    answer: |
+      Peripheral registers are given addresses in the processor's address space, so ordinary
+      loads and stores reach them; an address decoder selects the register on the bus. A
+      variable is a memory cell that returns what was last stored. A register is an interface
+      to a circuit: hardware can change it at any time, a read can have side effects such as
+      clearing a flag or popping received data, a write can trigger an action, and the value
+      read need not be the value written. So I access it through a volatile pointer of the
+      right width and follow the access type of each bit in the reference manual.
+    key_points:
+      - "Same address space and instructions as memory"
+      - "Reads and writes can have side effects"
+      - "Hardware changes the value independently of software"
+    follow_ups: ["How does a load from a peripheral address travel from the core to the flip-flops?"]
+    common_mistakes: ["Saying registers are just fast memory", "Confusing peripheral registers with CPU registers"]
+    references: [tb-4-03-memory-mapped-io-and-registers]
+  - id: iq-tb-4-03-memory-mapped-io-and-registers-02
+    question: |
+      Why must a pointer to a hardware register be `volatile`? What does `volatile` not
+      guarantee?
+    level: intern
+    difficulty: 2
+    tags: [volatile]
+    answer: |
+      The compiler may otherwise assume memory only changes when the program changes it, so it
+      can hoist a load out of a polling loop, drop a write that is overwritten, or delete a
+      read whose result is unused. Volatile makes each access in the source happen, in order
+      relative to other volatile accesses. It does not make read-modify-write atomic, it does
+      not order non-volatile accesses around it, and it is not a hardware memory barrier or a
+      thread synchronisation mechanism. The qualifier has to be on the pointed-to type, not on
+      the pointer variable.
+    key_points:
+      - "Accesses may not be removed, merged or reordered among volatile accesses"
+      - "No atomicity"
+      - "Pointer to volatile versus volatile pointer"
+    follow_ups: ["In `a = REG1 + REG2;` which register is read first?"]
+    common_mistakes: ["Claiming volatile makes access thread-safe", "Saying volatile only means do not cache in the data cache"]
+    references: [tb-1-08-preprocessor-linkage-and-qualifiers]
+  - id: iq-tb-4-03-memory-mapped-io-and-registers-03
+    question: |
+      A status register's flags are write-1-to-clear. What is wrong with `REG |= FLAG;` and
+      what do you write instead?
+    level: new-grad
+    difficulty: 3
+    tags: [rc_w1]
+    answer: |
+      `|=` reads the register, ORs in the flag and writes the result, so every flag that was
+      pending is written back as 1 and therefore cleared, including ones I have not handled.
+      The fix is a single assignment of only the flag, `REG = FLAG;`, because written zeros
+      have no effect. In a handler I read the status once, clear exactly the flags I saw with
+      one write, then process them, so anything arriving later stays pending.
+    key_points:
+      - "Other pending flags are lost"
+      - "Plain write, no read"
+      - "Acknowledge what was sampled, not everything"
+    follow_ups: ["And if the flags are cleared by writing 0?", "Would a bit-band write avoid the problem?"]
+    common_mistakes: ["Proposing a critical section, which does not help: the bug needs no interrupt"]
+  - id: iq-tb-4-03-memory-mapped-io-and-registers-04
+    question: |
+      `PORT->ODR ^= (1 << 5);` runs in the main loop and an interrupt handler toggles another
+      pin of the same port. What can go wrong and what are your options?
+    level: new-grad
+    difficulty: 3
+    tags: [race, atomicity]
+    answer: |
+      The XOR is a read, modify and write. If the interrupt changes ODR between the main
+      loop's read and write, the write restores the old state of the handler's pin: a lost
+      update. On STM32 I would use BSRR, where one store sets or resets only the named pins;
+      for a toggle I read ODR to decide and then write BSRR, which is safe for other pins as
+      long as only this context drives pin 5. Alternatives are a bit-band access to the single
+      bit on Cortex-M3/M4, or a short critical section that saves and restores PRIMASK. I
+      would prefer BSRR because it costs no interrupt latency.
+    key_points:
+      - "Identify the read-modify-write and the window"
+      - "Set/reset register first choice"
+      - "Critical section restores previous state"
+    follow_ups: ["Is the toggle through BSRR itself atomic with respect to pin 5?"]
+    common_mistakes: ["Saying they touch different bits so there is no conflict", "Adding volatile"]
+  - id: iq-tb-4-03-memory-mapped-io-and-registers-05
+    question: |
+      You configure a UART on a new board and nothing happens; in the debugger all of its
+      registers read zero. What do you check first, and why?
+    level: intern
+    difficulty: 2
+    tags: [rcc, debugging]
+    answer: |
+      The peripheral clock enable in RCC. Out of reset the peripheral is not clocked, so its
+      flip-flops capture nothing and reads return zero without any fault. I check that the
+      enable bit for this instance is set in the enable register of the correct bus (AHB1,
+      APB1 or APB2), that it happens before the first register access with a read-back, and
+      that the base address in the debugger is the instance I meant. A status register whose
+      documented reset value is nonzero but reads zero confirms the block is not responding.
+      Then I move on to pins and baud rate.
+    key_points:
+      - "Clock gating"
+      - "Correct enable register for the bus"
+      - "Order and dummy read"
+    follow_ups: ["The code works in an emulator. Does that rule this out?"]
+    common_mistakes: ["Starting with baud rate or wiring although the registers themselves do not hold values"]
+  - id: iq-tb-4-03-memory-mapped-io-and-registers-06
+    question: |
+      What is bit-banding, how is the alias address computed, and when is it the wrong tool?
+    level: new-grad
+    difficulty: 3
+    tags: [bit-banding]
+    answer: |
+      An optional Cortex-M3/M4 feature that maps each bit of a 1 MiB SRAM or peripheral region
+      to a word in an alias region; writing 0 or 1 to that word changes the bit, and the
+      processor's bus interface does the read-modify-write without interruption. The alias is
+      the alias base plus 32 times the byte offset plus 4 times the bit number. It is wrong
+      for registers with write-1 or write-0 flag semantics, because the hidden
+      read-modify-write writes the other bits back, and it is not portable to Cortex-M7 or
+      ARMv8-M cores.
+    key_points:
+      - "Formula"
+      - "Atomic for the CPU but still read-modify-write of the register"
+      - "Not on all cores"
+    follow_ups: ["How would you set two bits atomically?"]
+    common_mistakes: ["Believing it writes only one flip-flop"]
+  - id: iq-tb-4-03-memory-mapped-io-and-registers-07
+    question: |
+      How would you structure a register-level driver so that most of it can be unit-tested on
+      a PC?
+    level: experienced
+    difficulty: 3
+    tags: [testing, design]
+    answer: |
+      The driver receives its register block as a pointer, so no function mentions a fixed
+      instance. Where the access sequence matters, reads and writes go through inline
+      functions that compile to a single load or store on the target and call a recording fake
+      on the host. State tests preset a fake block and check results; interaction tests check
+      order and count, for example exactly one write and no read for a flag clear; the fake
+      models the access types I rely on. Time and interrupt masking are injected the same way.
+      The fake only encodes my reading of the manual, so I still need tests on real hardware
+      for timing, clocks, pins and errata.
+    key_points:
+      - "Inject the register block"
+      - "Zero-cost access seam"
+      - "State and interaction tests"
+      - "Limits of the model"
+    follow_ups: ["What would you run in CI besides host tests?"]
+    common_mistakes: ["Mocking so much that the test restates the implementation", "Claiming host tests validate hardware behaviour"]
+    references: [tb-4-23-firmware-testing]
+  - id: iq-tb-4-03-memory-mapped-io-and-registers-08
+    question: |
+      Why do vendor headers use shift-and-mask macros instead of C bit-fields for registers?
+    level: new-grad
+    difficulty: 2
+    tags: [cmsis, bit-fields]
+    answer: |
+      The layout of bit-fields, their order within the unit and their packing, is
+      implementation-defined, and the access width used for them is not reliably specified by
+      the language. Each bit-field assignment is also a hidden read-modify-write, which is
+      wrong for write-to-clear flags, and several fields cannot be updated in one access.
+      Masks are explicit: I can see the width, combine several changes into one write and
+      choose whether to read at all.
+    key_points:
+      - "Implementation-defined layout"
+      - "Hidden read-modify-write"
+      - "Explicit control of accesses"
+    follow_ups: ["Where is a bit-field still reasonable?"]
+    common_mistakes: ["Saying bit-fields are not allowed in structs overlaid on registers"]

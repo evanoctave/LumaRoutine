@@ -1,4 +1,4 @@
-/* hubsim - plays the traffic of two sensors through one hub connection worker.
+/* hubsim - plays the traffic of three sensors through one hub connection worker.
  *
  * The worker thread is created exactly like the hub creates its connection workers: with a
  * stack of CONN_WORKER_STACK_BYTES. Each simulated sensor comes back after an outage, sends

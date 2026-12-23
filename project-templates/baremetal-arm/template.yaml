@@ -1,0 +1,10 @@
+name: baremetal-arm
+title: "Bare-metal Cortex-M (no vendor code)"
+description: "C11 on a Cortex-M4 with its own linker script and startup, UART output, host unit tests and a QEMU mps2-an386 output test"
+variables:
+  - {name: project_name, prompt: "Project name", default: "my-baremetal"}
+  - {name: description, prompt: "One-line description", default: "A bare-metal Cortex-M4 program."}
+  - {name: author, prompt: "Author (for the licence)", default: "Your Name"}
+post_create: ["git init -q", "echo 'Run: make && make test'"]
+verify: {build: "make && make CONFIG=release", test: "make test"}
+requires: [make, arm-none-eabi-gcc, qemu-system-arm, cc, bash]

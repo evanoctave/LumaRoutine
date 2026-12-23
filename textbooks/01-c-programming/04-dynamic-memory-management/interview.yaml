@@ -1,0 +1,180 @@
+bank_id: iq-tb-1-04-dynamic-memory-management
+category: c-language
+source: tb-1-04-dynamic-memory-management
+title: "Dynamic memory management"
+questions:
+  - id: iq-tb-1-04-dynamic-memory-management-01
+    question: |
+      What is wrong with `p = realloc(p, n);`, and how do you write it correctly?
+    level: intern
+    difficulty: 2
+    tags: [realloc, leak]
+    answer: |
+      If `realloc` fails it returns `NULL` and leaves the old block allocated. The assignment
+      overwrites the only pointer to that block, so it leaks and its data is lost. I assign to
+      a temporary, check it, and only then replace the pointer:
+      `T *tmp = realloc(p, n); if (tmp == NULL) { return error; } p = tmp;`.
+      After success every other pointer into the old block is invalid too. If `n` is computed
+      as a product I check it for overflow first, and I avoid `n == 0`.
+    key_points:
+      - "Old block survives a failed realloc"
+      - "Temporary variable, replace only on success"
+      - "Aliases into the old block dangle after success"
+    follow_ups: ["How would you test the failure branch?", "What does realloc(NULL, n) do?"]
+    common_mistakes: ["Saying realloc frees the old block when it fails"]
+    references: [tb-1-04-dynamic-memory-management]
+  - id: iq-tb-1-04-dynamic-memory-management-02
+    question: |
+      What happens inside `malloc` and `free`? How does `free` know the size?
+    level: new-grad
+    difficulty: 3
+    tags: [allocator]
+    answer: |
+      The allocator obtains large regions from the system (on Linux with `brk` or `mmap`, on
+      bare metal through `_sbrk`) and carves blocks out of them. Each block has a header just
+      before the pointer I receive, holding its size and flags. `malloc` rounds the request up
+      for alignment, searches a free list or size-class bins for a block that fits, splits off
+      any large remainder, and asks for more memory if nothing fits. `free` steps back from my
+      pointer to the header, marks the block free and merges it with free neighbours. That is
+      also why a one-byte overflow is dangerous: it damages the next header.
+    key_points:
+      - "Header stores the size"
+      - "Free list or bins, placement policy"
+      - "Splitting and coalescing"
+      - "Source of memory"
+    follow_ups: ["Compare first fit with best fit.", "Why does free usually not shrink the process?"]
+    common_mistakes: ["Claiming every malloc is a system call"]
+    references: [tb-1-04-dynamic-memory-management]
+  - id: iq-tb-1-04-dynamic-memory-management-03
+    question: |
+      Explain internal and external fragmentation. Can a C allocator eliminate the external
+      kind?
+    level: new-grad
+    difficulty: 3
+    tags: [fragmentation]
+    answer: |
+      Internal fragmentation is space inside an allocated block that the program did not ask
+      for: headers, alignment rounding, unsplit remainders. External fragmentation is free
+      space broken into pieces, so a request fails although the total free is sufficient. A
+      general C allocator cannot eliminate the external kind, because it cannot move live
+      blocks: the program holds raw pointers that it cannot update. Coalescing and good
+      placement reduce it. Restricting the problem removes it: a fixed-block pool has one
+      size, so any free block serves any request, at the price of internal fragmentation.
+    key_points:
+      - "Correct definitions"
+      - "No compaction because of raw pointers"
+      - "Pools and arenas avoid it by giving up a freedom"
+    follow_ups: ["How would you measure fragmentation on a running device?"]
+    common_mistakes: ["Saying coalescing solves external fragmentation"]
+    references: [tb-1-04-dynamic-memory-management]
+  - id: iq-tb-1-04-dynamic-memory-management-04
+    question: |
+      Why do many embedded projects forbid `malloc`, and what do they use instead?
+    level: new-grad
+    difficulty: 3
+    tags: [firmware, policy]
+    answer: |
+      Three reasons. Fragmentation can make an allocation fail after long uptime in a way no
+      bench test reproduces. The execution time of a general heap depends on its history, so a
+      hard deadline cannot be guaranteed. And every allocation is a failure path with often no
+      sensible recovery. It is also unsafe to call from an interrupt. Instead they use static
+      objects, allocation at initialisation only from an arena, fixed-block pools for run-time
+      messages, and the stack or a scratch arena for temporaries, sizing each from measured
+      high-water marks.
+    key_points:
+      - "Fragmentation, determinism, failure handling"
+      - "Static, init-only, pools"
+      - "Standards exist (MISRA, Power of Ten) but the reasons matter more"
+    follow_ups: ["A library you must use calls malloc. What do you do?"]
+    common_mistakes: ["Giving only 'it is slow'", "Believing that freeing carefully prevents fragmentation"]
+    references: [tb-1-04-dynamic-memory-management]
+  - id: iq-tb-1-04-dynamic-memory-management-05
+    question: |
+      Implement `aligned_malloc(alignment, size)` and `aligned_free` using only `malloc` and
+      `free`.
+    level: new-grad
+    difficulty: 4
+    tags: [alignment, coding]
+    answer: |
+      Require a power of two. Allocate `size + sizeof(void *) + alignment - 1`, after checking
+      that sum for overflow. Compute
+      `a = (raw + sizeof(void *) + alignment - 1) & ~(alignment - 1)` using `uintptr_t`.
+      Store `raw` in the `sizeof(void *)` bytes just below `a`, with `memcpy` so that a
+      misaligned slot is not undefined behaviour, and return `a`. `aligned_free(p)` returns if
+      `p` is null, otherwise reads `raw` back from below `p` and calls `free(raw)`. The result
+      must never be passed to plain `free`.
+    key_points:
+      - "Over-allocate and round up with a mask"
+      - "Save the original pointer for free"
+      - "Power-of-two and overflow checks"
+    follow_ups: ["What is the worst-case overhead?", "Why not just add the offset in one byte?"]
+    common_mistakes: ["Calling free on the aligned pointer", "Leaving no room for the saved pointer when raw is already aligned"]
+    references: [tb-1-04-dynamic-memory-management]
+  - id: iq-tb-1-04-dynamic-memory-management-06
+    question: |
+      Design a fixed-size block pool. How would you make it usable from an interrupt handler?
+    level: new-grad
+    difficulty: 4
+    tags: [pool, interrupts]
+    answer: |
+      Take a static buffer, round the block size up to the alignment and to at least a
+      pointer, and thread a free list through the blocks. Allocate pops the head and free
+      pushes it, both constant time. `free` checks that the pointer is inside the buffer and
+      on a block boundary; a bit per block gives constant-time double-free detection. For ISR
+      use, the pop and push must be critical sections: save the interrupt mask, disable the
+      relevant interrupts, update the head and counters, restore. A mutex will not do because
+      an ISR cannot block. I would record a low-water mark and define what happens on
+      exhaustion.
+    key_points:
+      - "Intrusive free list, O(1)"
+      - "Validation in free"
+      - "Short critical section that restores the previous mask"
+      - "Exhaustion policy and measurement"
+    follow_ups: ["Why is a naive lock-free stack with compare-and-swap vulnerable to the ABA problem?"]
+    common_mistakes: ["Using a mutex in the ISR", "Unconditionally re-enabling interrupts on exit"]
+    references: [tb-1-04-dynamic-memory-management]
+  - id: iq-tb-1-04-dynamic-memory-management-07
+    question: |
+      On a bare-metal Cortex-M using newlib, where is the heap, and what happens if it meets
+      the stack?
+    level: experienced
+    difficulty: 4
+    tags: [sbrk, firmware]
+    answer: |
+      The heap conventionally starts at the end of `.bss`, at a linker-script symbol, and grows
+      upward each time `malloc` calls `_sbrk`. The stack starts at the top of RAM and grows
+      down. Nothing separates them unless `_sbrk` compares the new break with a limit or an MPU
+      region is set up. Without that, `malloc` returns memory overlapping the stack and the
+      writes corrupt saved registers and return addresses, so the failure shows up somewhere
+      unrelated. The `_sbrk` check does not stop a deep stack running into the heap, so I also
+      paint the stack to measure its high-water mark, or use an MPU guard.
+    key_points:
+      - "_sbrk and linker symbols"
+      - "No automatic protection"
+      - "Both directions of collision"
+    follow_ups: ["How do you find out whether your image links malloc at all?"]
+    common_mistakes: ["Assuming malloc knows where the stack is"]
+    references: [tb-1-04-dynamic-memory-management, tb-4-02-bare-metal-programming-and-startup]
+  - id: iq-tb-1-04-dynamic-memory-management-08
+    question: |
+      A long-running service's memory use keeps growing. Is it a leak, and how would you find
+      it?
+    level: experienced
+    difficulty: 4
+    tags: [leak, debugging]
+    answer: |
+      First I check that growth is unbounded under a steady load, since caches and allocator
+      retention can raise memory without a leak. Then I separate the causes: live bytes
+      growing (a true leak or an unbounded container), or live bytes flat while the process
+      grows (fragmentation or retention). Allocator statistics or counting wrappers give live
+      bytes. For a leak I reproduce under a test load with LeakSanitizer or Valgrind; if the
+      memory is still reachable those stay quiet, so I use a heap profiler such as Massif or
+      heaptrack to see which call sites hold the growing bytes. Then I fix the ownership rule
+      that was violated and add a test that asserts the live count.
+    key_points:
+      - "Distinguish leak, unbounded but reachable data, fragmentation and retention"
+      - "Measure before guessing; choose the right tool"
+      - "Add a regression test"
+    follow_ups: ["You cannot restart or slow the production process. What now?"]
+    common_mistakes: ["Assuming that a clean LeakSanitizer run proves memory use is bounded"]
+    references: [tb-1-04-dynamic-memory-management]

@@ -1,0 +1,35 @@
+# Pushing a tag such as v1.2.0 tests that commit, then publishes
+# a release with the release-build firmware images.
+# Uses the preinstalled gh CLI, so no third-party release action is trusted with a write token.
+name: release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            gcc-arm-none-eabi libnewlib-arm-none-eabi qemu-system-arm
+      - name: CMSIS headers
+        run: bash scripts/fetch_cmsis.sh
+      - name: Test
+        run: make CONFIG=release test
+      - name: Images
+        run: make CONFIG=release bin
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" build/release/*.elf
+          build/release/*.bin build/release/*.hex
+          --verify-tag --generate-notes

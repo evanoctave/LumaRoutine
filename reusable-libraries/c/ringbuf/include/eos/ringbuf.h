@@ -23,9 +23,9 @@
  *
  * Build option ::EOS_RINGBUF_ATOMIC selects how the indices are stored.
  *
- * Needs only `<stddef.h>`, `<stdint.h>`, `<stdbool.h>` and `memcpy` from `<string.h>`
- * (plus `<stdatomic.h>` when ::EOS_RINGBUF_ATOMIC is 1). No dynamic allocation. No function
- * here ever blocks.
+ * Needs only `<stddef.h>`, `<stdint.h>`, `<stdbool.h>`, `<stdatomic.h>` (a compiler barrier in
+ * the default build, atomic indices in the other) and `memcpy` from `<string.h>`. No dynamic
+ * allocation. No function here ever blocks.
  */
 #ifndef EOS_RINGBUF_H
 #define EOS_RINGBUF_H

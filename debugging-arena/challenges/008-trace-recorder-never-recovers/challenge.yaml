@@ -1,0 +1,26 @@
+id: dbg-008-trace-recorder-never-recovers
+title: "The trace recorder that never recovers"
+kind: debugging
+category: memory-leak
+difficulty: 3
+language: c
+estimated_minutes: 45
+tools: [gdb, memtrack live-block dump, "valgrind or LeakSanitizer (Linux, optional)"]
+summary: "After one over-long capture, a servo drive's trace recorder refuses ever shorter recordings until the drive is power-cycled."
+commands:
+  build: "make"
+  run: "make run"
+  test: "make test"
+  clean: "make clean"
+files:
+  editable: [src/trace.c]
+  readonly: [include/trace.h, kit/memtrack.h, kit/memtrack.c, tests/test_trace.c, tests/check.h, tools/scope_session.c, Makefile]
+hints: hints.md
+solution_dir: solution
+verify:
+  broken_must_fail: true
+  solution_must_pass: true
+  timeout_seconds: 120
+requires: [cc, make]
+platforms: [linux, macos]
+skills: [tb-1-04-dynamic-memory-management, tb-1-12-defensive-c-and-coding-standards, tb-2-06-error-handling-strategies, tb-3-09-debugging-tools-and-methodology]

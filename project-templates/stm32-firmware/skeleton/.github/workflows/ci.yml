@@ -1,0 +1,23 @@
+name: ci
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            gcc-arm-none-eabi libnewlib-arm-none-eabi qemu-system-arm clang-format cppcheck curl
+      - run: bash scripts/fetch_cmsis.sh
+      - run: make
+      - run: make CONFIG=release
+      - run: make test
+      - run: make SAN=1 test-host
+      - run: make format-check analyze

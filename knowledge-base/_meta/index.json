@@ -1,0 +1,4953 @@
+{
+ "schema_version": 1,
+ "note_count": 75,
+ "planned_missing": [
+  {
+   "id": "kb-home",
+   "dir": "00-maps"
+  },
+  {
+   "id": "kb-moc-academic",
+   "dir": "00-maps"
+  },
+  {
+   "id": "kb-moc-debugging",
+   "dir": "00-maps"
+  },
+  {
+   "id": "kb-moc-digital",
+   "dir": "00-maps"
+  },
+  {
+   "id": "kb-moc-electronics",
+   "dir": "00-maps"
+  },
+  {
+   "id": "kb-moc-embedded",
+   "dir": "00-maps"
+  },
+  {
+   "id": "kb-moc-glossary",
+   "dir": "00-maps"
+  },
+  {
+   "id": "kb-moc-linux",
+   "dir": "00-maps"
+  },
+  {
+   "id": "kb-moc-math",
+   "dir": "00-maps"
+  },
+  {
+   "id": "kb-moc-networking",
+   "dir": "00-maps"
+  },
+  {
+   "id": "kb-moc-patterns",
+   "dir": "00-maps"
+  },
+  {
+   "id": "kb-moc-principles",
+   "dir": "00-maps"
+  },
+  {
+   "id": "kb-moc-procedures",
+   "dir": "00-maps"
+  },
+  {
+   "id": "kb-moc-projects",
+   "dir": "00-maps"
+  },
+  {
+   "id": "kb-moc-protocols",
+   "dir": "00-maps"
+  },
+  {
+   "id": "kb-moc-reference-sheets",
+   "dir": "00-maps"
+  },
+  {
+   "id": "kb-moc-robotics",
+   "dir": "00-maps"
+  },
+  {
+   "id": "kb-moc-rtos",
+   "dir": "00-maps"
+  },
+  {
+   "id": "kb-moc-security",
+   "dir": "00-maps"
+  },
+  {
+   "id": "kb-moc-snippets",
+   "dir": "00-maps"
+  },
+  {
+   "id": "kb-moc-toolchain",
+   "dir": "00-maps"
+  },
+  {
+   "id": "kb-address-sanitizer-output",
+   "dir": "debugging"
+  },
+  {
+   "id": "kb-bisecting-regressions",
+   "dir": "debugging"
+  },
+  {
+   "id": "kb-core-dumps",
+   "dir": "debugging"
+  },
+  {
+   "id": "kb-debugging-method",
+   "dir": "debugging"
+  },
+  {
+   "id": "kb-gdb-watchpoints-and-breakpoints",
+   "dir": "debugging"
+  },
+  {
+   "id": "kb-hardfault-debugging",
+   "dir": "debugging"
+  },
+  {
+   "id": "kb-heisenbugs",
+   "dir": "debugging"
+  },
+  {
+   "id": "kb-memory-corruption-symptoms",
+   "dir": "debugging"
+  },
+  {
+   "id": "kb-minimal-reproducible-examples",
+   "dir": "debugging"
+  },
+  {
+   "id": "kb-openocd-and-debug-probes",
+   "dir": "debugging"
+  },
+  {
+   "id": "kb-post-mortem-writing",
+   "dir": "debugging"
+  },
+  {
+   "id": "kb-printf-debugging-and-logging",
+   "dir": "debugging"
+  },
+  {
+   "id": "kb-reading-a-stack-trace",
+   "dir": "debugging"
+  },
+  {
+   "id": "kb-remote-debugging-with-gdb",
+   "dir": "debugging"
+  },
+  {
+   "id": "kb-static-analysis-tools",
+   "dir": "debugging"
+  },
+  {
+   "id": "kb-swd-and-jtag",
+   "dir": "debugging"
+  },
+  {
+   "id": "kb-thread-sanitizer-output",
+   "dir": "debugging"
+  },
+  {
+   "id": "kb-valgrind-memcheck",
+   "dir": "debugging"
+  },
+  {
+   "id": "kb-adders-and-alus",
+   "dir": "digital"
+  },
+  {
+   "id": "kb-blocking-vs-nonblocking-assignments",
+   "dir": "digital"
+  },
+  {
+   "id": "kb-boolean-algebra",
+   "dir": "digital"
+  },
+  {
+   "id": "kb-clock-domain-crossing",
+   "dir": "digital"
+  },
+  {
+   "id": "kb-combinational-logic",
+   "dir": "digital"
+  },
+  {
+   "id": "kb-counters-and-shift-registers",
+   "dir": "digital"
+  },
+  {
+   "id": "kb-finite-state-machines-hardware",
+   "dir": "digital"
+  },
+  {
+   "id": "kb-flip-flops-and-latches",
+   "dir": "digital"
+  },
+  {
+   "id": "kb-fpga-architecture",
+   "dir": "digital"
+  },
+  {
+   "id": "kb-logic-gates",
+   "dir": "digital"
+  },
+  {
+   "id": "kb-metastability",
+   "dir": "digital"
+  },
+  {
+   "id": "kb-multiplexers-and-decoders",
+   "dir": "digital"
+  },
+  {
+   "id": "kb-sequential-logic",
+   "dir": "digital"
+  },
+  {
+   "id": "kb-setup-and-hold-time",
+   "dir": "digital"
+  },
+  {
+   "id": "kb-synthesis-vs-simulation",
+   "dir": "digital"
+  },
+  {
+   "id": "kb-testbenches",
+   "dir": "digital"
+  },
+  {
+   "id": "kb-timing-constraints",
+   "dir": "digital"
+  },
+  {
+   "id": "kb-verilog-essentials",
+   "dir": "digital"
+  },
+  {
+   "id": "kb-adc-front-ends",
+   "dir": "electronics"
+  },
+  {
+   "id": "kb-analog-sensor-interfaces",
+   "dir": "electronics"
+  },
+  {
+   "id": "kb-battery-basics",
+   "dir": "electronics"
+  },
+  {
+   "id": "kb-bench-power-supply-usage",
+   "dir": "electronics"
+  },
+  {
+   "id": "kb-bjt-as-a-switch",
+   "dir": "electronics"
+  },
+  {
+   "id": "kb-capacitors",
+   "dir": "electronics"
+  },
+  {
+   "id": "kb-comparators-and-hysteresis",
+   "dir": "electronics"
+  },
+  {
+   "id": "kb-crystal-oscillators",
+   "dir": "electronics"
+  },
+  {
+   "id": "kb-decoupling-capacitors",
+   "dir": "electronics"
+  },
+  {
+   "id": "kb-design-for-test-and-bring-up",
+   "dir": "electronics"
+  },
+  {
+   "id": "kb-diodes",
+   "dir": "electronics"
+  },
+  {
+   "id": "kb-emi-basics",
+   "dir": "electronics"
+  },
+  {
+   "id": "kb-esd-protection",
+   "dir": "electronics"
+  },
+  {
+   "id": "kb-flyback-diodes-and-inductive-loads",
+   "dir": "electronics"
+  },
+  {
+   "id": "kb-grounding-and-return-paths",
+   "dir": "electronics"
+  },
+  {
+   "id": "kb-h-bridges",
+   "dir": "electronics"
+  },
+  {
+   "id": "kb-impedance-and-reactance",
+   "dir": "electronics"
+  },
+  {
+   "id": "kb-inductors",
+   "dir": "electronics"
+  },
+  {
+   "id": "kb-kicad-workflow",
+   "dir": "electronics"
+  },
+  {
+   "id": "kb-kirchhoffs-laws",
+   "dir": "electronics"
+  },
+  {
+   "id": "kb-leds-and-current-limiting",
+   "dir": "electronics"
+  },
+  {
+   "id": "kb-level-shifting",
+   "dir": "electronics"
+  },
+  {
+   "id": "kb-linear-voltage-regulators",
+   "dir": "electronics"
+  },
+  {
+   "id": "kb-logic-analyzer-basics",
+   "dir": "electronics"
+  },
+  {
+   "id": "kb-logic-families-and-thresholds",
+   "dir": "electronics"
+  },
+  {
+   "id": "kb-mosfet-as-a-switch",
+   "dir": "electronics"
+  },
+  {
+   "id": "kb-multimeter-usage",
+   "dir": "electronics"
+  },
+  {
+   "id": "kb-ohms-law-and-power",
+   "dir": "electronics"
+  },
+  {
+   "id": "kb-op-amp-basics",
+   "dir": "electronics"
+  },
+  {
+   "id": "kb-op-amp-configurations",
+   "dir": "electronics"
+  },
+  {
+   "id": "kb-oscilloscope-basics",
+   "dir": "electronics"
+  },
+  {
+   "id": "kb-passive-filters",
+   "dir": "electronics"
+  },
+  {
+   "id": "kb-pcb-layout-basics",
+   "dir": "electronics"
+  },
+  {
+   "id": "kb-pcb-stackup-and-layers",
+   "dir": "electronics"
+  },
+  {
+   "id": "kb-power-budgeting",
+   "dir": "electronics"
+  },
+  {
+   "id": "kb-rc-circuits-and-time-constants",
+   "dir": "electronics"
+  },
+  {
+   "id": "kb-reading-datasheets",
+   "dir": "electronics"
+  },
+  {
+   "id": "kb-relays-and-optocouplers",
+   "dir": "electronics"
+  },
+  {
+   "id": "kb-resistors-and-tolerances",
+   "dir": "electronics"
+  },
+  {
+   "id": "kb-reverse-polarity-protection",
+   "dir": "electronics"
+  },
+  {
+   "id": "kb-rl-and-rlc-circuits",
+   "dir": "electronics"
+  },
+  {
+   "id": "kb-schematic-design-practices",
+   "dir": "electronics"
+  },
+  {
+   "id": "kb-signal-integrity-basics",
+   "dir": "electronics"
+  },
+  {
+   "id": "kb-soldering-basics",
+   "dir": "electronics"
+  },
+  {
+   "id": "kb-switching-regulators",
+   "dir": "electronics"
+  },
+  {
+   "id": "kb-thevenin-and-norton",
+   "dir": "electronics"
+  },
+  {
+   "id": "kb-transmission-lines-and-termination",
+   "dir": "electronics"
+  },
+  {
+   "id": "kb-voltage-dividers",
+   "dir": "electronics"
+  },
+  {
+   "id": "kb-zener-and-tvs-diodes",
+   "dir": "electronics"
+  },
+  {
+   "id": "kb-adc-basics",
+   "dir": "embedded"
+  },
+  {
+   "id": "kb-bootloaders",
+   "dir": "embedded"
+  },
+  {
+   "id": "kb-brown-out-detection",
+   "dir": "embedded"
+  },
+  {
+   "id": "kb-clock-trees-and-plls",
+   "dir": "embedded"
+  },
+  {
+   "id": "kb-critical-sections",
+   "dir": "embedded"
+  },
+  {
+   "id": "kb-dac-basics",
+   "dir": "embedded"
+  },
+  {
+   "id": "kb-debouncing",
+   "dir": "embedded"
+  },
+  {
+   "id": "kb-defensive-firmware-programming",
+   "dir": "embedded"
+  },
+  {
+   "id": "kb-dma",
+   "dir": "embedded"
+  },
+  {
+   "id": "kb-error-handling-in-firmware",
+   "dir": "embedded"
+  },
+  {
+   "id": "kb-event-driven-firmware",
+   "dir": "embedded"
+  },
+  {
+   "id": "kb-firmware-testing-strategies",
+   "dir": "embedded"
+  },
+  {
+   "id": "kb-firmware-update-strategies",
+   "dir": "embedded"
+  },
+  {
+   "id": "kb-flash-memory-and-wear",
+   "dir": "embedded"
+  },
+  {
+   "id": "kb-gpio-modes",
+   "dir": "embedded"
+  },
+  {
+   "id": "kb-hardware-abstraction-layers",
+   "dir": "embedded"
+  },
+  {
+   "id": "kb-input-capture",
+   "dir": "embedded"
+  },
+  {
+   "id": "kb-interrupts-vs-polling",
+   "dir": "embedded"
+  },
+  {
+   "id": "kb-isr-design-rules",
+   "dir": "embedded"
+  },
+  {
+   "id": "kb-low-power-modes",
+   "dir": "embedded"
+  },
+  {
+   "id": "kb-memory-mapped-io",
+   "dir": "embedded"
+  },
+  {
+   "id": "kb-misra-c-overview",
+   "dir": "embedded"
+  },
+  {
+   "id": "kb-nonvolatile-storage",
+   "dir": "embedded"
+  },
+  {
+   "id": "kb-nvic",
+   "dir": "embedded"
+  },
+  {
+   "id": "kb-open-drain-vs-push-pull",
+   "dir": "embedded"
+  },
+  {
+   "id": "kb-pull-up-pull-down-resistors",
+   "dir": "embedded"
+  },
+  {
+   "id": "kb-pwm",
+   "dir": "embedded"
+  },
+  {
+   "id": "kb-register-access-patterns",
+   "dir": "embedded"
+  },
+  {
+   "id": "kb-reset-sources",
+   "dir": "embedded"
+  },
+  {
+   "id": "kb-stack-usage-analysis",
+   "dir": "embedded"
+  },
+  {
+   "id": "kb-superloop-architecture",
+   "dir": "embedded"
+  },
+  {
+   "id": "kb-timers-and-counters",
+   "dir": "embedded"
+  },
+  {
+   "id": "kb-watchdog-timers",
+   "dir": "embedded"
+  },
+  {
+   "id": "kb-glossary-acronyms",
+   "dir": "glossary"
+  },
+  {
+   "id": "kb-glossary-c-and-cpp",
+   "dir": "glossary"
+  },
+  {
+   "id": "kb-glossary-computer-architecture",
+   "dir": "glossary"
+  },
+  {
+   "id": "kb-glossary-control-and-robotics",
+   "dir": "glossary"
+  },
+  {
+   "id": "kb-glossary-digital-logic",
+   "dir": "glossary"
+  },
+  {
+   "id": "kb-glossary-electronics",
+   "dir": "glossary"
+  },
+  {
+   "id": "kb-glossary-embedded",
+   "dir": "glossary"
+  },
+  {
+   "id": "kb-glossary-linux-and-operating-systems",
+   "dir": "glossary"
+  },
+  {
+   "id": "kb-glossary-networking",
+   "dir": "glossary"
+  },
+  {
+   "id": "kb-glossary-rtos-and-concurrency",
+   "dir": "glossary"
+  },
+  {
+   "id": "kb-glossary-security",
+   "dir": "glossary"
+  },
+  {
+   "id": "kb-glossary-toolchain-and-debugging",
+   "dir": "glossary"
+  },
+  {
+   "id": "kb-cgroups-and-namespaces",
+   "dir": "linux"
+  },
+  {
+   "id": "kb-character-device-drivers",
+   "dir": "linux"
+  },
+  {
+   "id": "kb-device-tree",
+   "dir": "linux"
+  },
+  {
+   "id": "kb-embedded-linux-build-systems",
+   "dir": "linux"
+  },
+  {
+   "id": "kb-epoll-and-io-multiplexing",
+   "dir": "linux"
+  },
+  {
+   "id": "kb-file-descriptors",
+   "dir": "linux"
+  },
+  {
+   "id": "kb-interrupt-handling-in-linux",
+   "dir": "linux"
+  },
+  {
+   "id": "kb-kernel-modules",
+   "dir": "linux"
+  },
+  {
+   "id": "kb-kernel-synchronization",
+   "dir": "linux"
+  },
+  {
+   "id": "kb-kernel-vs-user-space",
+   "dir": "linux"
+  },
+  {
+   "id": "kb-linux-boot-process",
+   "dir": "linux"
+  },
+  {
+   "id": "kb-linux-scheduling",
+   "dir": "linux"
+  },
+  {
+   "id": "kb-linux-userspace-gpio-i2c-spi",
+   "dir": "linux"
+  },
+  {
+   "id": "kb-permissions-and-capabilities",
+   "dir": "linux"
+  },
+  {
+   "id": "kb-pipes-and-ipc",
+   "dir": "linux"
+  },
+  {
+   "id": "kb-posix-threads",
+   "dir": "linux"
+  },
+  {
+   "id": "kb-processes-and-threads",
+   "dir": "linux"
+  },
+  {
+   "id": "kb-root-filesystems-and-initramfs",
+   "dir": "linux"
+  },
+  {
+   "id": "kb-shared-memory-and-mmap",
+   "dir": "linux"
+  },
+  {
+   "id": "kb-shell-essentials",
+   "dir": "linux"
+  },
+  {
+   "id": "kb-signals",
+   "dir": "linux"
+  },
+  {
+   "id": "kb-ssh-essentials",
+   "dir": "linux"
+  },
+  {
+   "id": "kb-strace-and-ltrace",
+   "dir": "linux"
+  },
+  {
+   "id": "kb-sysfs-and-procfs",
+   "dir": "linux"
+  },
+  {
+   "id": "kb-system-calls",
+   "dir": "linux"
+  },
+  {
+   "id": "kb-systemd-units",
+   "dir": "linux"
+  },
+  {
+   "id": "kb-uboot-overview",
+   "dir": "linux"
+  },
+  {
+   "id": "kb-udev-rules",
+   "dir": "linux"
+  },
+  {
+   "id": "kb-virtual-filesystem-and-devfs",
+   "dir": "linux"
+  },
+  {
+   "id": "kb-big-o-notation",
+   "dir": "math"
+  },
+  {
+   "id": "kb-bit-manipulation-tricks",
+   "dir": "math"
+  },
+  {
+   "id": "kb-bode-plots",
+   "dir": "math"
+  },
+  {
+   "id": "kb-complex-numbers-and-phasors",
+   "dir": "math"
+  },
+  {
+   "id": "kb-decibels",
+   "dir": "math"
+  },
+  {
+   "id": "kb-digital-filters-fir-iir",
+   "dir": "math"
+  },
+  {
+   "id": "kb-error-propagation-and-tolerances",
+   "dir": "math"
+  },
+  {
+   "id": "kb-fixed-point-arithmetic",
+   "dir": "math"
+  },
+  {
+   "id": "kb-fourier-transform-intuition",
+   "dir": "math"
+  },
+  {
+   "id": "kb-ieee-754-floating-point",
+   "dir": "math"
+  },
+  {
+   "id": "kb-laplace-transform-essentials",
+   "dir": "math"
+  },
+  {
+   "id": "kb-linear-algebra-essentials",
+   "dir": "math"
+  },
+  {
+   "id": "kb-lookup-tables-and-interpolation",
+   "dir": "math"
+  },
+  {
+   "id": "kb-moving-average-and-exponential-filters",
+   "dir": "math"
+  },
+  {
+   "id": "kb-number-bases-and-conversions",
+   "dir": "math"
+  },
+  {
+   "id": "kb-numerical-integration",
+   "dir": "math"
+  },
+  {
+   "id": "kb-sampling-and-aliasing",
+   "dir": "math"
+  },
+  {
+   "id": "kb-statistics-for-measurements",
+   "dir": "math"
+  },
+  {
+   "id": "kb-transfer-functions",
+   "dir": "math"
+  },
+  {
+   "id": "kb-twos-complement",
+   "dir": "math"
+  },
+  {
+   "id": "kb-arp",
+   "dir": "networking"
+  },
+  {
+   "id": "kb-backpressure",
+   "dir": "networking"
+  },
+  {
+   "id": "kb-bluetooth-le-basics",
+   "dir": "networking"
+  },
+  {
+   "id": "kb-cap-theorem",
+   "dir": "networking"
+  },
+  {
+   "id": "kb-clock-skew-and-logical-clocks",
+   "dir": "networking"
+  },
+  {
+   "id": "kb-consensus-basics",
+   "dir": "networking"
+  },
+  {
+   "id": "kb-dhcp",
+   "dir": "networking"
+  },
+  {
+   "id": "kb-distributed-systems-fallacies",
+   "dir": "networking"
+  },
+  {
+   "id": "kb-dns",
+   "dir": "networking"
+  },
+  {
+   "id": "kb-ethernet-and-mac",
+   "dir": "networking"
+  },
+  {
+   "id": "kb-http-basics",
+   "dir": "networking"
+  },
+  {
+   "id": "kb-icmp",
+   "dir": "networking"
+  },
+  {
+   "id": "kb-idempotency-and-retries",
+   "dir": "networking"
+  },
+  {
+   "id": "kb-ip-addressing-and-subnetting",
+   "dir": "networking"
+  },
+  {
+   "id": "kb-lora-and-lpwan",
+   "dir": "networking"
+  },
+  {
+   "id": "kb-mdns-and-service-discovery",
+   "dir": "networking"
+  },
+  {
+   "id": "kb-message-queues-and-pubsub",
+   "dir": "networking"
+  },
+  {
+   "id": "kb-nat",
+   "dir": "networking"
+  },
+  {
+   "id": "kb-network-troubleshooting-tools",
+   "dir": "networking"
+  },
+  {
+   "id": "kb-osi-and-tcp-ip-models",
+   "dir": "networking"
+  },
+  {
+   "id": "kb-routing-basics",
+   "dir": "networking"
+  },
+  {
+   "id": "kb-sockets-api",
+   "dir": "networking"
+  },
+  {
+   "id": "kb-tcp",
+   "dir": "networking"
+  },
+  {
+   "id": "kb-tcp-flow-and-congestion-control",
+   "dir": "networking"
+  },
+  {
+   "id": "kb-tcp-handshake-and-teardown",
+   "dir": "networking"
+  },
+  {
+   "id": "kb-tcp-vs-udp-tradeoffs",
+   "dir": "networking"
+  },
+  {
+   "id": "kb-time-synchronization",
+   "dir": "networking"
+  },
+  {
+   "id": "kb-tls-basics",
+   "dir": "networking"
+  },
+  {
+   "id": "kb-udp",
+   "dir": "networking"
+  },
+  {
+   "id": "kb-vlans",
+   "dir": "networking"
+  },
+  {
+   "id": "kb-websockets",
+   "dir": "networking"
+  },
+  {
+   "id": "kb-wifi-basics",
+   "dir": "networking"
+  },
+  {
+   "id": "kb-callback-patterns-in-c",
+   "dir": "patterns"
+  },
+  {
+   "id": "kb-circuit-breaker-pattern",
+   "dir": "patterns"
+  },
+  {
+   "id": "kb-crtp",
+   "dir": "patterns"
+  },
+  {
+   "id": "kb-dependency-injection-in-c",
+   "dir": "patterns"
+  },
+  {
+   "id": "kb-dispatch-tables",
+   "dir": "patterns"
+  },
+  {
+   "id": "kb-double-buffering",
+   "dir": "patterns"
+  },
+  {
+   "id": "kb-error-handling-patterns",
+   "dir": "patterns"
+  },
+  {
+   "id": "kb-event-queues",
+   "dir": "patterns"
+  },
+  {
+   "id": "kb-hardware-abstraction-pattern",
+   "dir": "patterns"
+  },
+  {
+   "id": "kb-lock-free-spsc-queue",
+   "dir": "patterns"
+  },
+  {
+   "id": "kb-memory-pools",
+   "dir": "patterns"
+  },
+  {
+   "id": "kb-observer-pattern-in-c",
+   "dir": "patterns"
+  },
+  {
+   "id": "kb-opaque-pointers-and-encapsulation",
+   "dir": "patterns"
+  },
+  {
+   "id": "kb-pimpl-idiom",
+   "dir": "patterns"
+  },
+  {
+   "id": "kb-producer-consumer",
+   "dir": "patterns"
+  },
+  {
+   "id": "kb-retry-with-backoff",
+   "dir": "patterns"
+  },
+  {
+   "id": "kb-ring-buffer",
+   "dir": "patterns"
+  },
+  {
+   "id": "kb-state-machines",
+   "dir": "patterns"
+  },
+  {
+   "id": "kb-table-driven-state-machines",
+   "dir": "patterns"
+  },
+  {
+   "id": "kb-type-erasure",
+   "dir": "patterns"
+  },
+  {
+   "id": "kb-architecture-decision-records",
+   "dir": "principles"
+  },
+  {
+   "id": "kb-blameless-post-mortems",
+   "dir": "principles"
+  },
+  {
+   "id": "kb-code-review-principles",
+   "dir": "principles"
+  },
+  {
+   "id": "kb-commit-message-conventions",
+   "dir": "principles"
+  },
+  {
+   "id": "kb-continuous-integration",
+   "dir": "principles"
+  },
+  {
+   "id": "kb-coupling-and-cohesion",
+   "dir": "principles"
+  },
+  {
+   "id": "kb-defense-in-depth",
+   "dir": "principles"
+  },
+  {
+   "id": "kb-design-by-contract",
+   "dir": "principles"
+  },
+  {
+   "id": "kb-engineering-tradeoff-analysis",
+   "dir": "principles"
+  },
+  {
+   "id": "kb-estimating-and-scoping-work",
+   "dir": "principles"
+  },
+  {
+   "id": "kb-fail-fast-vs-fail-safe",
+   "dir": "principles"
+  },
+  {
+   "id": "kb-git-workflow",
+   "dir": "principles"
+  },
+  {
+   "id": "kb-margin-and-derating",
+   "dir": "principles"
+  },
+  {
+   "id": "kb-reading-technical-documentation",
+   "dir": "principles"
+  },
+  {
+   "id": "kb-requirements-and-traceability",
+   "dir": "principles"
+  },
+  {
+   "id": "kb-safety-critical-mindset",
+   "dir": "principles"
+  },
+  {
+   "id": "kb-semantic-versioning",
+   "dir": "principles"
+  },
+  {
+   "id": "kb-separation-of-concerns",
+   "dir": "principles"
+  },
+  {
+   "id": "kb-technical-writing-for-engineers",
+   "dir": "principles"
+  },
+  {
+   "id": "kb-test-driven-development",
+   "dir": "principles"
+  },
+  {
+   "id": "kb-testing-pyramid",
+   "dir": "principles"
+  },
+  {
+   "id": "kb-yagni-kiss-dry",
+   "dir": "principles"
+  },
+  {
+   "id": "kb-procedure-code-review-checklist",
+   "dir": "procedures"
+  },
+  {
+   "id": "kb-procedure-debug-can-bus",
+   "dir": "procedures"
+  },
+  {
+   "id": "kb-procedure-debug-hardfault",
+   "dir": "procedures"
+  },
+  {
+   "id": "kb-procedure-debug-i2c-bus",
+   "dir": "procedures"
+  },
+  {
+   "id": "kb-procedure-debug-linker-errors",
+   "dir": "procedures"
+  },
+  {
+   "id": "kb-procedure-debug-network-connectivity",
+   "dir": "procedures"
+  },
+  {
+   "id": "kb-procedure-debug-power-rail",
+   "dir": "procedures"
+  },
+  {
+   "id": "kb-procedure-debug-segfault",
+   "dir": "procedures"
+  },
+  {
+   "id": "kb-procedure-debug-spi-bus",
+   "dir": "procedures"
+  },
+  {
+   "id": "kb-procedure-debug-stack-overflow",
+   "dir": "procedures"
+  },
+  {
+   "id": "kb-procedure-debug-timing-jitter",
+   "dir": "procedures"
+  },
+  {
+   "id": "kb-procedure-debug-uart-no-output",
+   "dir": "procedures"
+  },
+  {
+   "id": "kb-procedure-find-data-race",
+   "dir": "procedures"
+  },
+  {
+   "id": "kb-procedure-find-memory-leak",
+   "dir": "procedures"
+  },
+  {
+   "id": "kb-procedure-firmware-release-checklist",
+   "dir": "procedures"
+  },
+  {
+   "id": "kb-procedure-measure-with-oscilloscope",
+   "dir": "procedures"
+  },
+  {
+   "id": "kb-procedure-new-board-bring-up",
+   "dir": "procedures"
+  },
+  {
+   "id": "kb-procedure-read-a-datasheet",
+   "dir": "procedures"
+  },
+  {
+   "id": "kb-procedure-read-a-reference-manual",
+   "dir": "procedures"
+  },
+  {
+   "id": "kb-procedure-recover-unresponsive-board",
+   "dir": "procedures"
+  },
+  {
+   "id": "kb-decision-log-template",
+   "dir": "projects"
+  },
+  {
+   "id": "kb-lab-notebook-template",
+   "dir": "projects"
+  },
+  {
+   "id": "kb-project-engineering-os",
+   "dir": "projects"
+  },
+  {
+   "id": "kb-project-homelab",
+   "dir": "projects"
+  },
+  {
+   "id": "kb-project-notes-template",
+   "dir": "projects"
+  },
+  {
+   "id": "kb-project-roadmap-projects",
+   "dir": "projects"
+  },
+  {
+   "id": "kb-project-sentinel",
+   "dir": "projects"
+  },
+  {
+   "id": "kb-acknowledgement-and-retry",
+   "dir": "protocols"
+  },
+  {
+   "id": "kb-baud-rate-and-timing-error",
+   "dir": "protocols"
+  },
+  {
+   "id": "kb-can-bit-timing",
+   "dir": "protocols"
+  },
+  {
+   "id": "kb-can-bus",
+   "dir": "protocols"
+  },
+  {
+   "id": "kb-can-error-handling",
+   "dir": "protocols"
+  },
+  {
+   "id": "kb-can-frame-format",
+   "dir": "protocols"
+  },
+  {
+   "id": "kb-checksums-vs-crcs",
+   "dir": "protocols"
+  },
+  {
+   "id": "kb-cobs-framing",
+   "dir": "protocols"
+  },
+  {
+   "id": "kb-crc",
+   "dir": "protocols"
+  },
+  {
+   "id": "kb-flow-control",
+   "dir": "protocols"
+  },
+  {
+   "id": "kb-heartbeat-and-liveness",
+   "dir": "protocols"
+  },
+  {
+   "id": "kb-i2c",
+   "dir": "protocols"
+  },
+  {
+   "id": "kb-i2c-addressing-and-pullups",
+   "dir": "protocols"
+  },
+  {
+   "id": "kb-modbus",
+   "dir": "protocols"
+  },
+  {
+   "id": "kb-mqtt",
+   "dir": "protocols"
+  },
+  {
+   "id": "kb-one-wire",
+   "dir": "protocols"
+  },
+  {
+   "id": "kb-packet-framing-strategies",
+   "dir": "protocols"
+  },
+  {
+   "id": "kb-protocol-state-machines",
+   "dir": "protocols"
+  },
+  {
+   "id": "kb-protocol-versioning",
+   "dir": "protocols"
+  },
+  {
+   "id": "kb-rs-232-vs-ttl",
+   "dir": "protocols"
+  },
+  {
+   "id": "kb-rs-485",
+   "dir": "protocols"
+  },
+  {
+   "id": "kb-serialization-and-byte-order",
+   "dir": "protocols"
+  },
+  {
+   "id": "kb-slip-framing",
+   "dir": "protocols"
+  },
+  {
+   "id": "kb-spi",
+   "dir": "protocols"
+  },
+  {
+   "id": "kb-spi-modes",
+   "dir": "protocols"
+  },
+  {
+   "id": "kb-uart",
+   "dir": "protocols"
+  },
+  {
+   "id": "kb-usb-basics",
+   "dir": "protocols"
+  },
+  {
+   "id": "kb-sheet-arm-cortex-m-registers",
+   "dir": "reference-sheets"
+  },
+  {
+   "id": "kb-sheet-arm-thumb-instructions",
+   "dir": "reference-sheets"
+  },
+  {
+   "id": "kb-sheet-ascii-table",
+   "dir": "reference-sheets"
+  },
+  {
+   "id": "kb-sheet-atmega328p-registers",
+   "dir": "reference-sheets"
+  },
+  {
+   "id": "kb-sheet-big-o-of-data-structures",
+   "dir": "reference-sheets"
+  },
+  {
+   "id": "kb-sheet-c-integer-types-and-limits",
+   "dir": "reference-sheets"
+  },
+  {
+   "id": "kb-sheet-c-operator-precedence",
+   "dir": "reference-sheets"
+  },
+  {
+   "id": "kb-sheet-cmake-commands",
+   "dir": "reference-sheets"
+  },
+  {
+   "id": "kb-sheet-cpp-standard-library",
+   "dir": "reference-sheets"
+  },
+  {
+   "id": "kb-sheet-crc-parameters",
+   "dir": "reference-sheets"
+  },
+  {
+   "id": "kb-sheet-electronics-formulas",
+   "dir": "reference-sheets"
+  },
+  {
+   "id": "kb-sheet-gcc-flags",
+   "dir": "reference-sheets"
+  },
+  {
+   "id": "kb-sheet-gdb-commands",
+   "dir": "reference-sheets"
+  },
+  {
+   "id": "kb-sheet-git-commands",
+   "dir": "reference-sheets"
+  },
+  {
+   "id": "kb-sheet-linux-commands",
+   "dir": "reference-sheets"
+  },
+  {
+   "id": "kb-sheet-make-syntax",
+   "dir": "reference-sheets"
+  },
+  {
+   "id": "kb-sheet-powers-of-two-and-number-conversions",
+   "dir": "reference-sheets"
+  },
+  {
+   "id": "kb-sheet-printf-format-specifiers",
+   "dir": "reference-sheets"
+  },
+  {
+   "id": "kb-sheet-regex",
+   "dir": "reference-sheets"
+  },
+  {
+   "id": "kb-sheet-resistor-colour-codes-and-e-series",
+   "dir": "reference-sheets"
+  },
+  {
+   "id": "kb-sheet-serial-protocol-comparison",
+   "dir": "reference-sheets"
+  },
+  {
+   "id": "kb-sheet-si-prefixes-and-units",
+   "dir": "reference-sheets"
+  },
+  {
+   "id": "kb-sheet-stm32f446-memory-map-and-peripherals",
+   "dir": "reference-sheets"
+  },
+  {
+   "id": "kb-sheet-tcp-ip-headers-and-ports",
+   "dir": "reference-sheets"
+  },
+  {
+   "id": "kb-sheet-verilog-syntax",
+   "dir": "reference-sheets"
+  },
+  {
+   "id": "kb-sheet-vim-and-tmux",
+   "dir": "reference-sheets"
+  },
+  {
+   "id": "kb-anti-windup",
+   "dir": "robotics"
+  },
+  {
+   "id": "kb-brushless-motors-and-escs",
+   "dir": "robotics"
+  },
+  {
+   "id": "kb-complementary-filter",
+   "dir": "robotics"
+  },
+  {
+   "id": "kb-control-loops-overview",
+   "dir": "robotics"
+  },
+  {
+   "id": "kb-coordinate-frames-and-transforms",
+   "dir": "robotics"
+  },
+  {
+   "id": "kb-dc-motor-model",
+   "dir": "robotics"
+  },
+  {
+   "id": "kb-differential-drive-kinematics",
+   "dir": "robotics"
+  },
+  {
+   "id": "kb-discrete-time-control",
+   "dir": "robotics"
+  },
+  {
+   "id": "kb-encoders-and-odometry",
+   "dir": "robotics"
+  },
+  {
+   "id": "kb-feedforward-control",
+   "dir": "robotics"
+  },
+  {
+   "id": "kb-imu-basics",
+   "dir": "robotics"
+  },
+  {
+   "id": "kb-kalman-filter-intuition",
+   "dir": "robotics"
+  },
+  {
+   "id": "kb-pid-control",
+   "dir": "robotics"
+  },
+  {
+   "id": "kb-pid-tuning",
+   "dir": "robotics"
+  },
+  {
+   "id": "kb-real-time-control-loop-design",
+   "dir": "robotics"
+  },
+  {
+   "id": "kb-sensor-fusion-overview",
+   "dir": "robotics"
+  },
+  {
+   "id": "kb-servo-motors",
+   "dir": "robotics"
+  },
+  {
+   "id": "kb-stepper-motors",
+   "dir": "robotics"
+  },
+  {
+   "id": "kb-system-identification-basics",
+   "dir": "robotics"
+  },
+  {
+   "id": "kb-context-switch",
+   "dir": "rtos"
+  },
+  {
+   "id": "kb-deadline-and-jitter",
+   "dir": "rtos"
+  },
+  {
+   "id": "kb-deadlock",
+   "dir": "rtos"
+  },
+  {
+   "id": "kb-freertos-essentials",
+   "dir": "rtos"
+  },
+  {
+   "id": "kb-interrupt-safe-apis",
+   "dir": "rtos"
+  },
+  {
+   "id": "kb-memory-management-in-rtos",
+   "dir": "rtos"
+  },
+  {
+   "id": "kb-mutex-vs-semaphore",
+   "dir": "rtos"
+  },
+  {
+   "id": "kb-priority-inversion",
+   "dir": "rtos"
+  },
+  {
+   "id": "kb-queues-and-message-passing",
+   "dir": "rtos"
+  },
+  {
+   "id": "kb-race-conditions",
+   "dir": "rtos"
+  },
+  {
+   "id": "kb-rate-monotonic-scheduling",
+   "dir": "rtos"
+  },
+  {
+   "id": "kb-reentrancy",
+   "dir": "rtos"
+  },
+  {
+   "id": "kb-rtos-tick-and-tickless",
+   "dir": "rtos"
+  },
+  {
+   "id": "kb-rtos-vs-bare-metal",
+   "dir": "rtos"
+  },
+  {
+   "id": "kb-scheduling-algorithms",
+   "dir": "rtos"
+  },
+  {
+   "id": "kb-software-timers",
+   "dir": "rtos"
+  },
+  {
+   "id": "kb-stack-overflow-detection",
+   "dir": "rtos"
+  },
+  {
+   "id": "kb-starvation-and-fairness",
+   "dir": "rtos"
+  },
+  {
+   "id": "kb-task-notifications-and-events",
+   "dir": "rtos"
+  },
+  {
+   "id": "kb-tasks-and-threads",
+   "dir": "rtos"
+  },
+  {
+   "id": "kb-authorized-testing-and-scope",
+   "dir": "security"
+  },
+  {
+   "id": "kb-cia-triad",
+   "dir": "security"
+  },
+  {
+   "id": "kb-debug-port-protection",
+   "dir": "security"
+  },
+  {
+   "id": "kb-exploit-mitigations",
+   "dir": "security"
+  },
+  {
+   "id": "kb-firewall-basics",
+   "dir": "security"
+  },
+  {
+   "id": "kb-firmware-signing",
+   "dir": "security"
+  },
+  {
+   "id": "kb-hashing-and-macs",
+   "dir": "security"
+  },
+  {
+   "id": "kb-input-validation",
+   "dir": "security"
+  },
+  {
+   "id": "kb-key-storage-and-secure-elements",
+   "dir": "security"
+  },
+  {
+   "id": "kb-least-privilege",
+   "dir": "security"
+  },
+  {
+   "id": "kb-linux-hardening-checklist",
+   "dir": "security"
+  },
+  {
+   "id": "kb-memory-safety-vulnerabilities",
+   "dir": "security"
+  },
+  {
+   "id": "kb-password-hashing",
+   "dir": "security"
+  },
+  {
+   "id": "kb-random-number-generation",
+   "dir": "security"
+  },
+  {
+   "id": "kb-rfid-and-nfc-security-basics",
+   "dir": "security"
+  },
+  {
+   "id": "kb-secure-boot",
+   "dir": "security"
+  },
+  {
+   "id": "kb-secure-coding-in-c",
+   "dir": "security"
+  },
+  {
+   "id": "kb-side-channel-attacks-overview",
+   "dir": "security"
+  },
+  {
+   "id": "kb-ssh-hardening",
+   "dir": "security"
+  },
+  {
+   "id": "kb-stride",
+   "dir": "security"
+  },
+  {
+   "id": "kb-symmetric-vs-asymmetric-crypto",
+   "dir": "security"
+  },
+  {
+   "id": "kb-threat-modeling",
+   "dir": "security"
+  },
+  {
+   "id": "kb-snippet-array-length-macro",
+   "dir": "snippets"
+  },
+  {
+   "id": "kb-snippet-bit-field-extract-insert",
+   "dir": "snippets"
+  },
+  {
+   "id": "kb-snippet-bit-set-clear-toggle",
+   "dir": "snippets"
+  },
+  {
+   "id": "kb-snippet-circular-index",
+   "dir": "snippets"
+  },
+  {
+   "id": "kb-snippet-cmake-skeleton",
+   "dir": "snippets"
+  },
+  {
+   "id": "kb-snippet-container-of",
+   "dir": "snippets"
+  },
+  {
+   "id": "kb-snippet-crc8-bitwise",
+   "dir": "snippets"
+  },
+  {
+   "id": "kb-snippet-debounce-counter",
+   "dir": "snippets"
+  },
+  {
+   "id": "kb-snippet-endianness-swap",
+   "dir": "snippets"
+  },
+  {
+   "id": "kb-snippet-fixed-point-multiply",
+   "dir": "snippets"
+  },
+  {
+   "id": "kb-snippet-fletcher16",
+   "dir": "snippets"
+  },
+  {
+   "id": "kb-snippet-function-pointer-table",
+   "dir": "snippets"
+  },
+  {
+   "id": "kb-snippet-hex-dump",
+   "dir": "snippets"
+  },
+  {
+   "id": "kb-snippet-iir-low-pass",
+   "dir": "snippets"
+  },
+  {
+   "id": "kb-snippet-lookup-table-interpolation",
+   "dir": "snippets"
+  },
+  {
+   "id": "kb-snippet-makefile-skeleton",
+   "dir": "snippets"
+  },
+  {
+   "id": "kb-snippet-millis-timeout-wraparound",
+   "dir": "snippets"
+  },
+  {
+   "id": "kb-snippet-moving-average",
+   "dir": "snippets"
+  },
+  {
+   "id": "kb-snippet-posix-signal-handler",
+   "dir": "snippets"
+  },
+  {
+   "id": "kb-snippet-pthread-mutex-condvar",
+   "dir": "snippets"
+  },
+  {
+   "id": "kb-snippet-read-le-be-integers",
+   "dir": "snippets"
+  },
+  {
+   "id": "kb-snippet-safe-string-copy",
+   "dir": "snippets"
+  },
+  {
+   "id": "kb-snippet-saturating-add",
+   "dir": "snippets"
+  },
+  {
+   "id": "kb-snippet-scope-guard-cpp",
+   "dir": "snippets"
+  },
+  {
+   "id": "kb-snippet-static-assert",
+   "dir": "snippets"
+  },
+  {
+   "id": "kb-snippet-switch-state-machine",
+   "dir": "snippets"
+  },
+  {
+   "id": "kb-snippet-tcp-echo-client",
+   "dir": "snippets"
+  },
+  {
+   "id": "kb-snippet-udp-send-receive",
+   "dir": "snippets"
+  },
+  {
+   "id": "kb-arm-none-eabi-toolchain",
+   "dir": "toolchain"
+  },
+  {
+   "id": "kb-binutils-tools",
+   "dir": "toolchain"
+  },
+  {
+   "id": "kb-cmake-essentials",
+   "dir": "toolchain"
+  },
+  {
+   "id": "kb-compilation-pipeline",
+   "dir": "toolchain"
+  },
+  {
+   "id": "kb-compiler-attributes",
+   "dir": "toolchain"
+  },
+  {
+   "id": "kb-cross-compilation",
+   "dir": "toolchain"
+  },
+  {
+   "id": "kb-gcc-warning-flags",
+   "dir": "toolchain"
+  },
+  {
+   "id": "kb-gdb-essentials",
+   "dir": "toolchain"
+  },
+  {
+   "id": "kb-link-time-optimization",
+   "dir": "toolchain"
+  },
+  {
+   "id": "kb-linker-scripts",
+   "dir": "toolchain"
+  },
+  {
+   "id": "kb-make-essentials",
+   "dir": "toolchain"
+  },
+  {
+   "id": "kb-map-files",
+   "dir": "toolchain"
+  },
+  {
+   "id": "kb-newlib-and-syscalls",
+   "dir": "toolchain"
+  },
+  {
+   "id": "kb-object-files-and-elf",
+   "dir": "toolchain"
+  },
+  {
+   "id": "kb-optimization-levels",
+   "dir": "toolchain"
+  },
+  {
+   "id": "kb-sanitizers",
+   "dir": "toolchain"
+  },
+  {
+   "id": "kb-sections-text-data-bss",
+   "dir": "toolchain"
+  },
+  {
+   "id": "kb-semihosting",
+   "dir": "toolchain"
+  },
+  {
+   "id": "kb-startup-code",
+   "dir": "toolchain"
+  },
+  {
+   "id": "kb-static-vs-dynamic-linking",
+   "dir": "toolchain"
+  },
+  {
+   "id": "kb-symbol-visibility",
+   "dir": "toolchain"
+  }
+ ],
+ "notes": [
+  {
+   "id": "kb-moc-architecture",
+   "title": "Computer Architecture Map",
+   "type": "moc",
+   "domain": "architecture",
+   "tags": [
+    "moc",
+    "architecture",
+    "cortex-m"
+   ],
+   "aliases": [
+    "architecture MOC"
+   ],
+   "path": "00-maps/moc-architecture.md",
+   "words": 291,
+   "summary": "arm-cortex-m-overview - open this when you need to know which core has which feature, or which manual to read.",
+   "outbound_links": [
+    "kb-aapcs-calling-convention",
+    "kb-alignment-requirements",
+    "kb-arm-cortex-m-overview",
+    "kb-atomic-operations-and-barriers",
+    "kb-cache-basics",
+    "kb-cortex-m-exception-model",
+    "kb-cortex-m-registers",
+    "kb-cortex-m-stack-frames",
+    "kb-floating-point-units",
+    "kb-harvard-vs-von-neumann",
+    "kb-interrupt-latency",
+    "kb-memory-hierarchy",
+    "kb-memory-map-cortex-m",
+    "kb-pipelining",
+    "kb-privilege-levels",
+    "kb-risc-vs-cisc",
+    "kb-thumb-instruction-set",
+    "kb-tlb",
+    "kb-virtual-memory"
+   ],
+   "unresolved_links": [
+    "HOME",
+    "moc-debugging",
+    "moc-embedded",
+    "moc-toolchain",
+    "procedure-debug-hardfault",
+    "procedure-debug-stack-overflow",
+    "procedure-debug-timing-jitter",
+    "procedure-read-a-reference-manual",
+    "sheet-arm-cortex-m-registers",
+    "sheet-arm-thumb-instructions",
+    "sheet-atmega328p-registers",
+    "sheet-stm32f446-memory-map-and-peripherals",
+    "snippet-bit-set-clear-toggle",
+    "snippet-circular-index",
+    "snippet-endianness-swap",
+    "snippet-read-le-be-integers"
+   ],
+   "headings": [
+    "Computer Architecture Map",
+    "The Cortex-M core",
+    "Code at the instruction level",
+    "Exceptions, timing and faults",
+    "Data access and concurrency",
+    "Performance and memory systems",
+    "Suggested reading order",
+    "Textbook chapters",
+    "Reference sheets",
+    "Procedures",
+    "Snippets",
+    "Neighbouring maps"
+   ],
+   "backlinks": []
+  },
+  {
+   "id": "kb-moc-c",
+   "title": "Map of content: C language",
+   "type": "moc",
+   "domain": "c",
+   "tags": [
+    "c",
+    "moc"
+   ],
+   "aliases": [
+    "C map"
+   ],
+   "path": "00-maps/moc-c.md",
+   "words": 475,
+   "summary": "Start at HOME for other disciplines.",
+   "outbound_links": [
+    "kb-array-to-pointer-decay",
+    "kb-bit-fields",
+    "kb-bitwise-operations",
+    "kb-c-preprocessor-macros",
+    "kb-c-standard-versions",
+    "kb-c-string-handling",
+    "kb-const-correctness",
+    "kb-designated-initializers",
+    "kb-endianness",
+    "kb-errno-and-error-returns",
+    "kb-extern-and-linkage",
+    "kb-fixed-width-integers",
+    "kb-flexible-array-members",
+    "kb-function-pointers",
+    "kb-implementation-defined-behavior",
+    "kb-inline-functions-c",
+    "kb-integer-overflow-in-c",
+    "kb-integer-promotion",
+    "kb-malloc-free-rules",
+    "kb-memcpy-vs-memmove",
+    "kb-pointer-arithmetic",
+    "kb-restrict-keyword",
+    "kb-sequence-points",
+    "kb-signed-vs-unsigned-arithmetic",
+    "kb-static-keyword",
+    "kb-storage-duration",
+    "kb-strict-aliasing",
+    "kb-struct-padding-and-alignment",
+    "kb-undefined-behavior",
+    "kb-unions-and-type-punning",
+    "kb-usual-arithmetic-conversions",
+    "kb-void-pointers",
+    "kb-volatile-keyword"
+   ],
+   "unresolved_links": [
+    "HOME",
+    "procedure-code-review-checklist",
+    "procedure-debug-hardfault",
+    "procedure-debug-linker-errors",
+    "procedure-debug-segfault",
+    "procedure-debug-stack-overflow",
+    "procedure-find-memory-leak",
+    "sheet-c-integer-types-and-limits",
+    "sheet-c-operator-precedence",
+    "sheet-gcc-flags",
+    "sheet-gdb-commands",
+    "sheet-printf-format-specifiers",
+    "snippet-array-length-macro",
+    "snippet-bit-field-extract-insert",
+    "snippet-bit-set-clear-toggle",
+    "snippet-container-of",
+    "snippet-endianness-swap",
+    "snippet-read-le-be-integers",
+    "snippet-safe-string-copy",
+    "snippet-saturating-add",
+    "snippet-static-assert"
+   ],
+   "headings": [
+    "Map of content: C language",
+    "Integers and arithmetic",
+    "Language rules and portability",
+    "Object layout and representation",
+    "Pointers and arrays",
+    "Storage, linkage and qualifiers",
+    "Memory and strings",
+    "Preprocessor, idioms and errors",
+    "Suggested reading order",
+    "Textbook chapters",
+    "Reference sheets",
+    "Procedures",
+    "Snippets"
+   ],
+   "backlinks": [
+    "kb-moc-cpp"
+   ]
+  },
+  {
+   "id": "kb-moc-cpp",
+   "title": "Map of content: C++",
+   "type": "moc",
+   "domain": "cpp",
+   "tags": [
+    "moc",
+    "cpp"
+   ],
+   "aliases": [
+    "C++ map"
+   ],
+   "path": "00-maps/moc-cpp.md",
+   "words": 330,
+   "summary": "Lookup index for modern C++ (C++20 unless a note says otherwise).",
+   "outbound_links": [
+    "kb-concepts-cpp20",
+    "kb-const-and-constexpr",
+    "kb-cpp-atomics-and-memory-order",
+    "kb-cpp-in-embedded",
+    "kb-enum-class",
+    "kb-exceptions-vs-error-codes",
+    "kb-lambda-expressions",
+    "kb-moc-c",
+    "kb-move-semantics",
+    "kb-name-mangling-and-extern-c",
+    "kb-object-lifetime-cpp",
+    "kb-one-definition-rule",
+    "kb-raii",
+    "kb-rule-of-zero-three-five",
+    "kb-smart-pointers",
+    "kb-static-initialization-order",
+    "kb-std-optional-variant-expected",
+    "kb-std-span-and-string-view",
+    "kb-templates-basics",
+    "kb-value-categories",
+    "kb-virtual-functions-and-vtables"
+   ],
+   "unresolved_links": [
+    "HOME",
+    "crtp",
+    "glossary-c-and-cpp",
+    "moc-embedded",
+    "pimpl-idiom",
+    "procedure-code-review-checklist",
+    "procedure-debug-linker-errors",
+    "procedure-debug-segfault",
+    "procedure-find-data-race",
+    "procedure-find-memory-leak",
+    "sheet-big-o-of-data-structures",
+    "sheet-cpp-standard-library",
+    "sheet-gcc-flags",
+    "snippet-scope-guard-cpp",
+    "type-erasure"
+   ],
+   "headings": [
+    "Map of content: C++",
+    "Ownership and lifetime",
+    "Values and moves",
+    "Compile-time and generic code",
+    "Types, polymorphism and errors",
+    "Linking and start-up",
+    "Firmware and concurrency",
+    "Suggested reading order",
+    "Textbook chapters",
+    "Related sheets, procedures and snippets",
+    "Related"
+   ],
+   "backlinks": []
+  },
+  {
+   "id": "kb-aapcs-calling-convention",
+   "title": "AAPCS Calling Convention",
+   "type": "note",
+   "domain": "architecture",
+   "tags": [
+    "arm",
+    "abi",
+    "assembly"
+   ],
+   "aliases": [
+    "AAPCS",
+    "ARM calling convention",
+    "Procedure Call Standard"
+   ],
+   "path": "architecture/aapcs-calling-convention.md",
+   "words": 250,
+   "summary": "The AAPCS (Procedure Call Standard for the Arm Architecture) is the contract between a caller and a callee in 32-bit Arm: which registers carry arguments and…",
+   "outbound_links": [
+    "kb-cortex-m-registers",
+    "kb-cortex-m-stack-frames",
+    "kb-name-mangling-and-extern-c",
+    "kb-thumb-instruction-set"
+   ],
+   "unresolved_links": [
+    "sheet-arm-thumb-instructions"
+   ],
+   "headings": [
+    "AAPCS Calling Convention",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-cortex-m-registers",
+    "kb-floating-point-units",
+    "kb-moc-architecture",
+    "kb-thumb-instruction-set"
+   ]
+  },
+  {
+   "id": "kb-alignment-requirements",
+   "title": "Alignment Requirements",
+   "type": "note",
+   "domain": "architecture",
+   "tags": [
+    "alignment",
+    "memory",
+    "faults"
+   ],
+   "aliases": [
+    "unaligned access"
+   ],
+   "path": "architecture/alignment-requirements.md",
+   "words": 178,
+   "summary": "An object is aligned when its address is a multiple of its alignment, which is usually its size for scalar types (a `uint32_t` at a multiple of 4).",
+   "outbound_links": [
+    "kb-strict-aliasing",
+    "kb-struct-padding-and-alignment",
+    "kb-undefined-behavior"
+   ],
+   "unresolved_links": [
+    "hardfault-debugging",
+    "memory-pools",
+    "serialization-and-byte-order",
+    "snippet-read-le-be-integers"
+   ],
+   "headings": [
+    "Alignment Requirements",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-cache-basics",
+    "kb-moc-architecture",
+    "kb-pointer-arithmetic"
+   ]
+  },
+  {
+   "id": "kb-arm-cortex-m-overview",
+   "title": "Arm Cortex-M Overview",
+   "type": "note",
+   "domain": "architecture",
+   "tags": [
+    "cortex-m",
+    "mcu",
+    "armv7e-m"
+   ],
+   "aliases": [
+    "Cortex-M"
+   ],
+   "path": "architecture/arm-cortex-m-overview.md",
+   "words": 282,
+   "summary": "Cortex-M is Arm's family of 32-bit processor cores for microcontrollers.",
+   "outbound_links": [
+    "kb-cortex-m-exception-model",
+    "kb-cortex-m-registers",
+    "kb-floating-point-units",
+    "kb-memory-map-cortex-m",
+    "kb-risc-vs-cisc",
+    "kb-thumb-instruction-set",
+    "kb-virtual-memory"
+   ],
+   "unresolved_links": [
+    "memory-mapped-io",
+    "nvic",
+    "sheet-arm-cortex-m-registers"
+   ],
+   "headings": [
+    "Arm Cortex-M Overview",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-moc-architecture",
+    "kb-risc-vs-cisc"
+   ]
+  },
+  {
+   "id": "kb-atomic-operations-and-barriers",
+   "title": "Atomic Operations and Memory Barriers",
+   "type": "note",
+   "domain": "architecture",
+   "tags": [
+    "atomics",
+    "barriers",
+    "concurrency"
+   ],
+   "aliases": [
+    "atomics",
+    "DMB",
+    "DSB",
+    "ISB",
+    "LDREX STREX"
+   ],
+   "path": "architecture/atomic-operations-and-barriers.md",
+   "words": 215,
+   "summary": "An atomic operation is seen by other threads and interrupts as either not started or complete.",
+   "outbound_links": [
+    "kb-cpp-atomics-and-memory-order",
+    "kb-volatile-keyword"
+   ],
+   "unresolved_links": [
+    "critical-sections",
+    "interrupt-safe-apis",
+    "lock-free-spsc-queue",
+    "race-conditions"
+   ],
+   "headings": [
+    "Atomic Operations and Memory Barriers",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-cache-basics",
+    "kb-cpp-atomics-and-memory-order",
+    "kb-moc-architecture",
+    "kb-pipelining",
+    "kb-risc-vs-cisc",
+    "kb-sequence-points",
+    "kb-volatile-keyword"
+   ]
+  },
+  {
+   "id": "kb-cache-basics",
+   "title": "Cache Basics",
+   "type": "note",
+   "domain": "architecture",
+   "tags": [
+    "cache",
+    "performance"
+   ],
+   "aliases": [
+    "CPU cache",
+    "cache line"
+   ],
+   "path": "architecture/cache-basics.md",
+   "words": 266,
+   "summary": "A cache is a small fast memory that keeps recently used blocks of a slower memory.",
+   "outbound_links": [
+    "kb-alignment-requirements",
+    "kb-atomic-operations-and-barriers",
+    "kb-memory-hierarchy",
+    "kb-tlb"
+   ],
+   "unresolved_links": [
+    "dma"
+   ],
+   "headings": [
+    "Cache Basics",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-harvard-vs-von-neumann",
+    "kb-memory-hierarchy",
+    "kb-moc-architecture",
+    "kb-pipelining",
+    "kb-tlb"
+   ]
+  },
+  {
+   "id": "kb-cortex-m-exception-model",
+   "title": "Cortex-M Exception Model",
+   "type": "note",
+   "domain": "architecture",
+   "tags": [
+    "cortex-m",
+    "exceptions",
+    "interrupts"
+   ],
+   "aliases": [
+    "vector table",
+    "exception priorities"
+   ],
+   "path": "architecture/cortex-m-exception-model.md",
+   "words": 269,
+   "summary": "An exception is any event that makes the core stop the current code, save context and run a handler whose address it reads from the vector table.",
+   "outbound_links": [
+    "kb-cortex-m-stack-frames",
+    "kb-interrupt-latency"
+   ],
+   "unresolved_links": [
+    "hardfault-debugging",
+    "isr-design-rules",
+    "nvic",
+    "startup-code"
+   ],
+   "headings": [
+    "Cortex-M Exception Model",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-arm-cortex-m-overview",
+    "kb-cortex-m-stack-frames",
+    "kb-interrupt-latency",
+    "kb-moc-architecture"
+   ]
+  },
+  {
+   "id": "kb-cortex-m-registers",
+   "title": "Cortex-M Core Registers",
+   "type": "note",
+   "domain": "architecture",
+   "tags": [
+    "cortex-m",
+    "registers"
+   ],
+   "aliases": [
+    "core registers",
+    "xPSR",
+    "CONTROL register"
+   ],
+   "path": "architecture/cortex-m-registers.md",
+   "words": 256,
+   "summary": "Core registers live inside the processor and have no memory address.",
+   "outbound_links": [
+    "kb-aapcs-calling-convention",
+    "kb-cortex-m-stack-frames",
+    "kb-privilege-levels"
+   ],
+   "unresolved_links": [
+    "context-switch",
+    "critical-sections",
+    "sheet-arm-cortex-m-registers"
+   ],
+   "headings": [
+    "Cortex-M Core Registers",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-aapcs-calling-convention",
+    "kb-arm-cortex-m-overview",
+    "kb-moc-architecture",
+    "kb-privilege-levels"
+   ]
+  },
+  {
+   "id": "kb-cortex-m-stack-frames",
+   "title": "Cortex-M Exception Stack Frames",
+   "type": "note",
+   "domain": "architecture",
+   "tags": [
+    "cortex-m",
+    "stack",
+    "hardfault"
+   ],
+   "aliases": [
+    "exception frame",
+    "EXC_RETURN",
+    "stacked PC"
+   ],
+   "path": "architecture/cortex-m-stack-frames.md",
+   "words": 270,
+   "summary": "On exception entry the Cortex-M hardware pushes the caller-saved registers onto the stack in use at that moment, then loads LR with a magic EXC_RETURN value.",
+   "outbound_links": [
+    "kb-cortex-m-exception-model"
+   ],
+   "unresolved_links": [
+    "context-switch",
+    "hardfault-debugging",
+    "procedure-debug-hardfault",
+    "reading-a-stack-trace",
+    "stack-usage-analysis"
+   ],
+   "headings": [
+    "Cortex-M Exception Stack Frames",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-aapcs-calling-convention",
+    "kb-cortex-m-exception-model",
+    "kb-cortex-m-registers",
+    "kb-floating-point-units",
+    "kb-moc-architecture"
+   ]
+  },
+  {
+   "id": "kb-floating-point-units",
+   "title": "Floating-Point Units",
+   "type": "note",
+   "domain": "architecture",
+   "tags": [
+    "fpu",
+    "floating-point",
+    "cortex-m"
+   ],
+   "aliases": [
+    "FPU",
+    "hard float",
+    "soft float"
+   ],
+   "path": "architecture/floating-point-units.md",
+   "words": 173,
+   "summary": "An FPU (Floating-Point Unit) is hardware that performs IEEE 754 arithmetic.",
+   "outbound_links": [
+    "kb-aapcs-calling-convention",
+    "kb-cortex-m-stack-frames"
+   ],
+   "unresolved_links": [
+    "fixed-point-arithmetic",
+    "ieee-754-floating-point",
+    "startup-code"
+   ],
+   "headings": [
+    "Floating-Point Units",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-arm-cortex-m-overview",
+    "kb-moc-architecture"
+   ]
+  },
+  {
+   "id": "kb-harvard-vs-von-neumann",
+   "title": "Harvard vs Von Neumann Architecture",
+   "type": "note",
+   "domain": "architecture",
+   "tags": [
+    "architecture",
+    "bus"
+   ],
+   "aliases": [
+    "Harvard architecture",
+    "Von Neumann architecture",
+    "modified Harvard"
+   ],
+   "path": "architecture/harvard-vs-von-neumann.md",
+   "words": 260,
+   "summary": "A von Neumann machine keeps instructions and data in one address space reached over one path.",
+   "outbound_links": [
+    "kb-cache-basics",
+    "kb-memory-map-cortex-m",
+    "kb-pipelining"
+   ],
+   "unresolved_links": [
+    "bootloaders",
+    "sheet-atmega328p-registers"
+   ],
+   "headings": [
+    "Harvard vs Von Neumann Architecture",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-memory-map-cortex-m",
+    "kb-moc-architecture"
+   ]
+  },
+  {
+   "id": "kb-interrupt-latency",
+   "title": "Interrupt Latency",
+   "type": "note",
+   "domain": "architecture",
+   "tags": [
+    "interrupts",
+    "real-time",
+    "timing"
+   ],
+   "aliases": [
+    "IRQ latency"
+   ],
+   "path": "architecture/interrupt-latency.md",
+   "words": 300,
+   "summary": "Interrupt latency is the time from a hardware event to the first useful instruction of its handler.",
+   "outbound_links": [
+    "kb-cortex-m-exception-model"
+   ],
+   "unresolved_links": [
+    "critical-sections",
+    "deadline-and-jitter",
+    "interrupts-vs-polling",
+    "isr-design-rules",
+    "logic-analyzer-basics",
+    "nvic",
+    "procedure-debug-timing-jitter"
+   ],
+   "headings": [
+    "Interrupt Latency",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-cortex-m-exception-model",
+    "kb-moc-architecture",
+    "kb-pipelining"
+   ]
+  },
+  {
+   "id": "kb-memory-hierarchy",
+   "title": "Memory Hierarchy",
+   "type": "note",
+   "domain": "architecture",
+   "tags": [
+    "memory",
+    "performance"
+   ],
+   "aliases": [
+    "latency hierarchy"
+   ],
+   "path": "architecture/memory-hierarchy.md",
+   "words": 313,
+   "summary": "The memory hierarchy is the stack of storage levels from small, fast and expensive per byte to large, slow and cheap.",
+   "outbound_links": [
+    "kb-cache-basics",
+    "kb-tlb",
+    "kb-virtual-memory"
+   ],
+   "unresolved_links": [
+    "big-o-notation",
+    "clock-trees-and-plls",
+    "flash-memory-and-wear",
+    "sheet-si-prefixes-and-units"
+   ],
+   "headings": [
+    "Memory Hierarchy",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-cache-basics",
+    "kb-moc-architecture",
+    "kb-tlb",
+    "kb-virtual-memory"
+   ]
+  },
+  {
+   "id": "kb-memory-map-cortex-m",
+   "title": "Cortex-M Memory Map",
+   "type": "note",
+   "domain": "architecture",
+   "tags": [
+    "cortex-m",
+    "memory-map",
+    "bit-band"
+   ],
+   "aliases": [
+    "address map",
+    "bit-banding"
+   ],
+   "path": "architecture/memory-map-cortex-m.md",
+   "words": 251,
+   "summary": "Cortex-M has one 4 GiB physical address space, divided by the architecture into fixed regions.",
+   "outbound_links": [
+    "kb-harvard-vs-von-neumann"
+   ],
+   "unresolved_links": [
+    "linker-scripts",
+    "memory-mapped-io",
+    "register-access-patterns",
+    "sheet-stm32f446-memory-map-and-peripherals"
+   ],
+   "headings": [
+    "Cortex-M Memory Map",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-arm-cortex-m-overview",
+    "kb-harvard-vs-von-neumann",
+    "kb-moc-architecture"
+   ]
+  },
+  {
+   "id": "kb-pipelining",
+   "title": "Instruction Pipelining",
+   "type": "note",
+   "domain": "architecture",
+   "tags": [
+    "pipeline",
+    "performance"
+   ],
+   "aliases": [
+    "pipeline",
+    "pipeline hazards"
+   ],
+   "path": "architecture/pipelining.md",
+   "words": 219,
+   "summary": "Pipelining splits instruction execution into stages that work on different instructions at once.",
+   "outbound_links": [
+    "kb-atomic-operations-and-barriers",
+    "kb-cache-basics",
+    "kb-interrupt-latency",
+    "kb-risc-vs-cisc",
+    "kb-thumb-instruction-set"
+   ],
+   "unresolved_links": [
+    "optimization-levels"
+   ],
+   "headings": [
+    "Instruction Pipelining",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-harvard-vs-von-neumann",
+    "kb-moc-architecture",
+    "kb-risc-vs-cisc",
+    "kb-thumb-instruction-set",
+    "kb-virtual-functions-and-vtables"
+   ]
+  },
+  {
+   "id": "kb-privilege-levels",
+   "title": "Privilege Levels",
+   "type": "note",
+   "domain": "architecture",
+   "tags": [
+    "privilege",
+    "security",
+    "os"
+   ],
+   "aliases": [
+    "user mode",
+    "kernel mode",
+    "CPU modes"
+   ],
+   "path": "architecture/privilege-levels.md",
+   "words": 222,
+   "summary": "Privilege levels are processor modes that restrict which instructions and memory code may use.",
+   "outbound_links": [
+    "kb-cortex-m-registers",
+    "kb-virtual-memory"
+   ],
+   "unresolved_links": [
+    "kernel-vs-user-space",
+    "least-privilege",
+    "system-calls"
+   ],
+   "headings": [
+    "Privilege Levels",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-cortex-m-registers",
+    "kb-moc-architecture",
+    "kb-virtual-memory"
+   ]
+  },
+  {
+   "id": "kb-risc-vs-cisc",
+   "title": "RISC vs CISC",
+   "type": "note",
+   "domain": "architecture",
+   "tags": [
+    "architecture",
+    "isa"
+   ],
+   "aliases": [
+    "RISC",
+    "CISC"
+   ],
+   "path": "architecture/risc-vs-cisc.md",
+   "words": 220,
+   "summary": "RISC (Reduced Instruction Set Computer) and CISC (Complex Instruction Set Computer) are two styles of ISA (Instruction Set Architecture).",
+   "outbound_links": [
+    "kb-arm-cortex-m-overview",
+    "kb-atomic-operations-and-barriers",
+    "kb-pipelining",
+    "kb-thumb-instruction-set"
+   ],
+   "unresolved_links": [
+    "compilation-pipeline"
+   ],
+   "headings": [
+    "RISC vs CISC",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-arm-cortex-m-overview",
+    "kb-moc-architecture",
+    "kb-pipelining",
+    "kb-thumb-instruction-set"
+   ]
+  },
+  {
+   "id": "kb-thumb-instruction-set",
+   "title": "Thumb Instruction Set",
+   "type": "note",
+   "domain": "architecture",
+   "tags": [
+    "arm",
+    "assembly",
+    "thumb"
+   ],
+   "aliases": [
+    "Thumb",
+    "Thumb-2"
+   ],
+   "path": "architecture/thumb-instruction-set.md",
+   "words": 182,
+   "summary": "Thumb is Arm's compact instruction encoding.",
+   "outbound_links": [
+    "kb-aapcs-calling-convention",
+    "kb-pipelining",
+    "kb-risc-vs-cisc"
+   ],
+   "unresolved_links": [
+    "binutils-tools",
+    "sheet-arm-thumb-instructions"
+   ],
+   "headings": [
+    "Thumb Instruction Set",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-aapcs-calling-convention",
+    "kb-arm-cortex-m-overview",
+    "kb-moc-architecture",
+    "kb-pipelining",
+    "kb-risc-vs-cisc"
+   ]
+  },
+  {
+   "id": "kb-tlb",
+   "title": "Translation Lookaside Buffer",
+   "type": "note",
+   "domain": "architecture",
+   "tags": [
+    "mmu",
+    "tlb",
+    "performance"
+   ],
+   "aliases": [
+    "TLB"
+   ],
+   "path": "architecture/tlb.md",
+   "words": 245,
+   "summary": "The TLB (Translation Lookaside Buffer) is a small cache inside the processor that holds recent virtual-to-physical page translations.",
+   "outbound_links": [
+    "kb-cache-basics",
+    "kb-memory-hierarchy",
+    "kb-virtual-memory"
+   ],
+   "unresolved_links": [
+    "context-switch",
+    "processes-and-threads"
+   ],
+   "headings": [
+    "Translation Lookaside Buffer",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-cache-basics",
+    "kb-memory-hierarchy",
+    "kb-moc-architecture",
+    "kb-virtual-memory"
+   ]
+  },
+  {
+   "id": "kb-virtual-memory",
+   "title": "Virtual Memory",
+   "type": "note",
+   "domain": "architecture",
+   "tags": [
+    "mmu",
+    "paging",
+    "os"
+   ],
+   "aliases": [
+    "paging",
+    "page table"
+   ],
+   "path": "architecture/virtual-memory.md",
+   "words": 220,
+   "summary": "Virtual memory gives each process its own address space; the MMU (Memory Management Unit) translates every virtual address to a physical one using page tables…",
+   "outbound_links": [
+    "kb-memory-hierarchy",
+    "kb-privilege-levels",
+    "kb-tlb"
+   ],
+   "unresolved_links": [
+    "exploit-mitigations",
+    "procedure-debug-segfault",
+    "shared-memory-and-mmap"
+   ],
+   "headings": [
+    "Virtual Memory",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-arm-cortex-m-overview",
+    "kb-memory-hierarchy",
+    "kb-moc-architecture",
+    "kb-privilege-levels",
+    "kb-tlb"
+   ]
+  },
+  {
+   "id": "kb-array-to-pointer-decay",
+   "title": "Array-to-pointer decay",
+   "type": "note",
+   "domain": "c",
+   "tags": [
+    "pointers",
+    "arrays",
+    "sizeof"
+   ],
+   "aliases": [
+    "array decay"
+   ],
+   "path": "c/array-to-pointer-decay.md",
+   "words": 241,
+   "summary": "In most expressions, a value of array type is automatically converted to a pointer to its first element; the length is lost.",
+   "outbound_links": [
+    "kb-c-string-handling",
+    "kb-extern-and-linkage",
+    "kb-flexible-array-members",
+    "kb-pointer-arithmetic"
+   ],
+   "unresolved_links": [
+    "snippet-array-length-macro"
+   ],
+   "headings": [
+    "Array-to-pointer decay",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-c-string-handling",
+    "kb-flexible-array-members",
+    "kb-moc-c",
+    "kb-pointer-arithmetic",
+    "kb-std-span-and-string-view"
+   ]
+  },
+  {
+   "id": "kb-bit-fields",
+   "title": "Bit-fields",
+   "type": "note",
+   "domain": "c",
+   "tags": [
+    "c",
+    "structs",
+    "registers"
+   ],
+   "aliases": [
+    "bitfields"
+   ],
+   "path": "c/bit-fields.md",
+   "words": 218,
+   "summary": "A bit-field is a struct member declared with a width in bits.",
+   "outbound_links": [
+    "kb-bitwise-operations",
+    "kb-struct-padding-and-alignment"
+   ],
+   "unresolved_links": [
+    "critical-sections",
+    "memory-mapped-io",
+    "snippet-bit-field-extract-insert"
+   ],
+   "headings": [
+    "Bit-fields",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-bitwise-operations",
+    "kb-implementation-defined-behavior",
+    "kb-moc-c",
+    "kb-struct-padding-and-alignment"
+   ]
+  },
+  {
+   "id": "kb-bitwise-operations",
+   "title": "Bitwise operations",
+   "type": "note",
+   "domain": "c",
+   "tags": [
+    "c",
+    "bits",
+    "registers"
+   ],
+   "aliases": [
+    "bit manipulation",
+    "masks",
+    "shifts"
+   ],
+   "path": "c/bitwise-operations.md",
+   "words": 160,
+   "summary": "Bitwise operators act on each bit of an integer: `&` (AND), `|` (OR), `^` (exclusive OR), `~` (NOT), `<<` and `>>` (shift).",
+   "outbound_links": [
+    "kb-bit-fields",
+    "kb-integer-promotion",
+    "kb-undefined-behavior"
+   ],
+   "unresolved_links": [
+    "bit-manipulation-tricks",
+    "critical-sections",
+    "memory-mapped-io",
+    "sheet-c-operator-precedence",
+    "snippet-bit-field-extract-insert",
+    "snippet-bit-set-clear-toggle"
+   ],
+   "headings": [
+    "Bitwise operations",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-bit-fields",
+    "kb-endianness",
+    "kb-integer-promotion",
+    "kb-moc-c"
+   ]
+  },
+  {
+   "id": "kb-c-preprocessor-macros",
+   "title": "C preprocessor macros",
+   "type": "note",
+   "domain": "c",
+   "tags": [
+    "preprocessor",
+    "macros",
+    "headers"
+   ],
+   "aliases": [
+    "macros",
+    "include guard",
+    "object-like macro"
+   ],
+   "path": "c/c-preprocessor-macros.md",
+   "words": 155,
+   "summary": "The preprocessor rewrites source text before the compiler parses it.",
+   "outbound_links": [
+    "kb-inline-functions-c",
+    "kb-sequence-points"
+   ],
+   "unresolved_links": [
+    "compilation-pipeline",
+    "gcc-warning-flags",
+    "snippet-container-of",
+    "snippet-static-assert"
+   ],
+   "headings": [
+    "C preprocessor macros",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-inline-functions-c",
+    "kb-moc-c"
+   ]
+  },
+  {
+   "id": "kb-c-standard-versions",
+   "title": "C standard versions",
+   "type": "note",
+   "domain": "c",
+   "tags": [
+    "c",
+    "standards",
+    "toolchain"
+   ],
+   "aliases": [
+    "C99",
+    "C11",
+    "C17",
+    "C23"
+   ],
+   "path": "c/c-standard-versions.md",
+   "words": 207,
+   "summary": "C is defined by a series of ISO standards (ISO/IEC 9899).",
+   "outbound_links": [
+    "kb-designated-initializers",
+    "kb-flexible-array-members",
+    "kb-implementation-defined-behavior",
+    "kb-inline-functions-c",
+    "kb-restrict-keyword",
+    "kb-unions-and-type-punning"
+   ],
+   "unresolved_links": [
+    "sheet-gcc-flags"
+   ],
+   "headings": [
+    "C standard versions",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-designated-initializers",
+    "kb-implementation-defined-behavior",
+    "kb-moc-c"
+   ]
+  },
+  {
+   "id": "kb-c-string-handling",
+   "title": "C string handling",
+   "type": "note",
+   "domain": "c",
+   "tags": [
+    "strings",
+    "buffers",
+    "security"
+   ],
+   "aliases": [
+    "strings",
+    "strncpy",
+    "snprintf"
+   ],
+   "path": "c/c-string-handling.md",
+   "words": 207,
+   "summary": "A C string is an array of `char` ending in a zero byte (`'\\0'`).",
+   "outbound_links": [
+    "kb-array-to-pointer-decay",
+    "kb-errno-and-error-returns",
+    "kb-memcpy-vs-memmove"
+   ],
+   "unresolved_links": [
+    "input-validation",
+    "memory-safety-vulnerabilities",
+    "snippet-safe-string-copy"
+   ],
+   "headings": [
+    "C string handling",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-array-to-pointer-decay",
+    "kb-memcpy-vs-memmove",
+    "kb-moc-c",
+    "kb-std-span-and-string-view"
+   ]
+  },
+  {
+   "id": "kb-const-correctness",
+   "title": "const correctness",
+   "type": "note",
+   "domain": "c",
+   "tags": [
+    "const",
+    "qualifiers",
+    "api-design"
+   ],
+   "aliases": [
+    "const qualifier",
+    "pointer to const"
+   ],
+   "path": "c/const-correctness.md",
+   "words": 234,
+   "summary": "`const` says that an object may not be modified through this name.",
+   "outbound_links": [
+    "kb-const-and-constexpr",
+    "kb-restrict-keyword",
+    "kb-static-keyword",
+    "kb-volatile-keyword"
+   ],
+   "unresolved_links": [
+    "sections-text-data-bss"
+   ],
+   "headings": [
+    "const correctness",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-const-and-constexpr",
+    "kb-designated-initializers",
+    "kb-moc-c",
+    "kb-restrict-keyword"
+   ]
+  },
+  {
+   "id": "kb-designated-initializers",
+   "title": "Designated initializers",
+   "type": "note",
+   "domain": "c",
+   "tags": [
+    "initialization",
+    "structs",
+    "arrays"
+   ],
+   "aliases": [
+    "designated initialisers",
+    "compound literals"
+   ],
+   "path": "c/designated-initializers.md",
+   "words": 195,
+   "summary": "A designated initializer (C99) names the member or index being set: `.member = value` for structures and unions, `[index] = value` for arrays.",
+   "outbound_links": [
+    "kb-c-standard-versions",
+    "kb-const-correctness",
+    "kb-storage-duration",
+    "kb-struct-padding-and-alignment"
+   ],
+   "unresolved_links": [
+    "dispatch-tables",
+    "table-driven-state-machines"
+   ],
+   "headings": [
+    "Designated initializers",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-c-standard-versions",
+    "kb-moc-c"
+   ]
+  },
+  {
+   "id": "kb-endianness",
+   "title": "Endianness",
+   "type": "note",
+   "domain": "c",
+   "tags": [
+    "c",
+    "memory-layout",
+    "protocols"
+   ],
+   "aliases": [
+    "byte order",
+    "big-endian",
+    "little-endian"
+   ],
+   "path": "c/endianness.md",
+   "words": 215,
+   "summary": "Endianness is the order in which the bytes of a multi-byte value are stored at increasing addresses.",
+   "outbound_links": [
+    "kb-bitwise-operations",
+    "kb-integer-promotion",
+    "kb-unions-and-type-punning"
+   ],
+   "unresolved_links": [
+    "sheet-tcp-ip-headers-and-ports",
+    "snippet-endianness-swap",
+    "snippet-read-le-be-integers"
+   ],
+   "headings": [
+    "Endianness",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-implementation-defined-behavior",
+    "kb-memcpy-vs-memmove",
+    "kb-moc-c",
+    "kb-strict-aliasing",
+    "kb-struct-padding-and-alignment",
+    "kb-unions-and-type-punning"
+   ]
+  },
+  {
+   "id": "kb-errno-and-error-returns",
+   "title": "errno and error returns",
+   "type": "note",
+   "domain": "c",
+   "tags": [
+    "error-handling",
+    "posix",
+    "stdlib"
+   ],
+   "aliases": [
+    "errno",
+    "perror",
+    "strerror",
+    "error codes"
+   ],
+   "path": "c/errno-and-error-returns.md",
+   "words": 204,
+   "summary": "C has no exceptions: a function reports failure through its return value, and some also store a reason in `errno`, a per-thread integer from `<errno.h>`.",
+   "outbound_links": [
+    "kb-exceptions-vs-error-codes"
+   ],
+   "unresolved_links": [
+    "error-handling-in-firmware",
+    "error-handling-patterns",
+    "posix-threads",
+    "signals",
+    "system-calls"
+   ],
+   "headings": [
+    "errno and error returns",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-c-string-handling",
+    "kb-exceptions-vs-error-codes",
+    "kb-moc-c"
+   ]
+  },
+  {
+   "id": "kb-extern-and-linkage",
+   "title": "extern and linkage",
+   "type": "note",
+   "domain": "c",
+   "tags": [
+    "linkage",
+    "linker",
+    "headers"
+   ],
+   "aliases": [
+    "extern",
+    "linkage",
+    "one definition"
+   ],
+   "path": "c/extern-and-linkage.md",
+   "words": 259,
+   "summary": "Linkage decides whether the same identifier in different places refers to the same object or function.",
+   "outbound_links": [
+    "kb-name-mangling-and-extern-c",
+    "kb-static-keyword"
+   ],
+   "unresolved_links": [
+    "object-files-and-elf",
+    "procedure-debug-linker-errors",
+    "static-vs-dynamic-linking",
+    "symbol-visibility"
+   ],
+   "headings": [
+    "extern and linkage",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-array-to-pointer-decay",
+    "kb-inline-functions-c",
+    "kb-moc-c",
+    "kb-name-mangling-and-extern-c",
+    "kb-one-definition-rule",
+    "kb-static-keyword"
+   ]
+  },
+  {
+   "id": "kb-fixed-width-integers",
+   "title": "Fixed-width integer types",
+   "type": "note",
+   "domain": "c",
+   "tags": [
+    "c",
+    "integers",
+    "types"
+   ],
+   "aliases": [
+    "stdint",
+    "uint32_t"
+   ],
+   "path": "c/fixed-width-integers.md",
+   "words": 223,
+   "summary": "Fixed-width integers are the typedefs in `<stdint.h>` whose size is stated in the name.",
+   "outbound_links": [
+    "kb-implementation-defined-behavior",
+    "kb-integer-promotion",
+    "kb-signed-vs-unsigned-arithmetic"
+   ],
+   "unresolved_links": [
+    "sheet-c-integer-types-and-limits",
+    "sheet-printf-format-specifiers",
+    "twos-complement"
+   ],
+   "headings": [
+    "Fixed-width integer types",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-enum-class",
+    "kb-implementation-defined-behavior",
+    "kb-integer-promotion",
+    "kb-moc-c",
+    "kb-usual-arithmetic-conversions"
+   ]
+  },
+  {
+   "id": "kb-flexible-array-members",
+   "title": "Flexible array members",
+   "type": "note",
+   "domain": "c",
+   "tags": [
+    "structs",
+    "memory",
+    "allocation"
+   ],
+   "aliases": [
+    "FAM",
+    "variable-length struct"
+   ],
+   "path": "c/flexible-array-members.md",
+   "words": 227,
+   "summary": "A flexible array member (C99) is an incomplete array `type name[];` declared as the last member of a structure that has at least one other named member.",
+   "outbound_links": [
+    "kb-array-to-pointer-decay",
+    "kb-malloc-free-rules",
+    "kb-struct-padding-and-alignment"
+   ],
+   "unresolved_links": [
+    "memory-pools",
+    "serialization-and-byte-order"
+   ],
+   "headings": [
+    "Flexible array members",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-array-to-pointer-decay",
+    "kb-c-standard-versions",
+    "kb-malloc-free-rules",
+    "kb-moc-c",
+    "kb-struct-padding-and-alignment"
+   ]
+  },
+  {
+   "id": "kb-function-pointers",
+   "title": "Function pointers",
+   "type": "note",
+   "domain": "c",
+   "tags": [
+    "pointers",
+    "callbacks",
+    "dispatch"
+   ],
+   "aliases": [
+    "callbacks",
+    "pointer to function"
+   ],
+   "path": "c/function-pointers.md",
+   "words": 236,
+   "summary": "A function pointer holds the address of a function with one specific signature, so the code to run can be chosen at run time.",
+   "outbound_links": [
+    "kb-void-pointers"
+   ],
+   "unresolved_links": [
+    "callback-patterns-in-c",
+    "dispatch-tables",
+    "isr-design-rules",
+    "snippet-function-pointer-table",
+    "table-driven-state-machines"
+   ],
+   "headings": [
+    "Function pointers",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-lambda-expressions",
+    "kb-moc-c",
+    "kb-virtual-functions-and-vtables",
+    "kb-void-pointers"
+   ]
+  },
+  {
+   "id": "kb-implementation-defined-behavior",
+   "title": "Implementation-defined and unspecified behavior",
+   "type": "note",
+   "domain": "c",
+   "tags": [
+    "c",
+    "portability"
+   ],
+   "aliases": [
+    "implementation-defined",
+    "unspecified behavior"
+   ],
+   "path": "c/implementation-defined-behavior.md",
+   "words": 242,
+   "summary": "Implementation-defined behavior is a choice the C standard leaves to the compiler and platform, which must document it and apply it consistently.",
+   "outbound_links": [
+    "kb-bit-fields",
+    "kb-c-standard-versions",
+    "kb-endianness",
+    "kb-fixed-width-integers",
+    "kb-sequence-points",
+    "kb-struct-padding-and-alignment",
+    "kb-undefined-behavior"
+   ],
+   "unresolved_links": [
+    "snippet-static-assert"
+   ],
+   "headings": [
+    "Implementation-defined and unspecified behavior",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-c-standard-versions",
+    "kb-fixed-width-integers",
+    "kb-moc-c",
+    "kb-sequence-points",
+    "kb-undefined-behavior"
+   ]
+  },
+  {
+   "id": "kb-inline-functions-c",
+   "title": "Inline functions in C",
+   "type": "note",
+   "domain": "c",
+   "tags": [
+    "inline",
+    "linkage",
+    "optimization"
+   ],
+   "aliases": [
+    "static inline",
+    "extern inline"
+   ],
+   "path": "c/inline-functions-c.md",
+   "words": 249,
+   "summary": "`inline` suggests that calls be expanded in place; the compiler is free to ignore it, and may inline functions without it.",
+   "outbound_links": [
+    "kb-c-preprocessor-macros",
+    "kb-extern-and-linkage",
+    "kb-one-definition-rule",
+    "kb-static-keyword"
+   ],
+   "unresolved_links": [
+    "compiler-attributes",
+    "link-time-optimization"
+   ],
+   "headings": [
+    "Inline functions in C",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-c-preprocessor-macros",
+    "kb-c-standard-versions",
+    "kb-moc-c",
+    "kb-one-definition-rule",
+    "kb-static-keyword"
+   ]
+  },
+  {
+   "id": "kb-integer-overflow-in-c",
+   "title": "Integer overflow in C",
+   "type": "note",
+   "domain": "c",
+   "tags": [
+    "c",
+    "integers",
+    "undefined-behavior",
+    "safety"
+   ],
+   "aliases": [
+    "signed overflow",
+    "wraparound"
+   ],
+   "path": "c/integer-overflow-in-c.md",
+   "words": 155,
+   "summary": "Integer overflow is a result that does not fit the type it is computed in.",
+   "outbound_links": [
+    "kb-integer-promotion",
+    "kb-malloc-free-rules",
+    "kb-signed-vs-unsigned-arithmetic",
+    "kb-undefined-behavior"
+   ],
+   "unresolved_links": [
+    "snippet-saturating-add"
+   ],
+   "headings": [
+    "Integer overflow in C",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-integer-promotion",
+    "kb-moc-c",
+    "kb-signed-vs-unsigned-arithmetic",
+    "kb-undefined-behavior"
+   ]
+  },
+  {
+   "id": "kb-integer-promotion",
+   "title": "Integer promotion",
+   "type": "note",
+   "domain": "c",
+   "tags": [
+    "c",
+    "integers",
+    "conversions"
+   ],
+   "aliases": [
+    "integral promotion"
+   ],
+   "path": "c/integer-promotion.md",
+   "words": 179,
+   "summary": "Integer promotion is the rule that any operand narrower than `int` (`char`, `short`, `_Bool`, `uint8_t`, `uint16_t`, narrow bit-fields) is converted before…",
+   "outbound_links": [
+    "kb-bitwise-operations",
+    "kb-fixed-width-integers",
+    "kb-integer-overflow-in-c",
+    "kb-signed-vs-unsigned-arithmetic",
+    "kb-undefined-behavior",
+    "kb-usual-arithmetic-conversions"
+   ],
+   "unresolved_links": [],
+   "headings": [
+    "Integer promotion",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-bitwise-operations",
+    "kb-endianness",
+    "kb-fixed-width-integers",
+    "kb-integer-overflow-in-c",
+    "kb-moc-c",
+    "kb-usual-arithmetic-conversions"
+   ]
+  },
+  {
+   "id": "kb-malloc-free-rules",
+   "title": "malloc and free rules",
+   "type": "note",
+   "domain": "c",
+   "tags": [
+    "memory",
+    "heap",
+    "allocation"
+   ],
+   "aliases": [
+    "malloc",
+    "calloc",
+    "realloc",
+    "dynamic memory"
+   ],
+   "path": "c/malloc-free-rules.md",
+   "words": 221,
+   "summary": "`malloc`, `calloc` and `realloc` hand out heap blocks that live until `free`.",
+   "outbound_links": [
+    "kb-flexible-array-members",
+    "kb-raii",
+    "kb-storage-duration"
+   ],
+   "unresolved_links": [
+    "memory-pools",
+    "procedure-find-memory-leak",
+    "sanitizers"
+   ],
+   "headings": [
+    "malloc and free rules",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-flexible-array-members",
+    "kb-integer-overflow-in-c",
+    "kb-moc-c",
+    "kb-storage-duration",
+    "kb-void-pointers"
+   ]
+  },
+  {
+   "id": "kb-memcpy-vs-memmove",
+   "title": "memcpy versus memmove",
+   "type": "note",
+   "domain": "c",
+   "tags": [
+    "memory",
+    "stdlib",
+    "undefined-behavior"
+   ],
+   "aliases": [
+    "memcpy",
+    "memmove",
+    "overlapping copy"
+   ],
+   "path": "c/memcpy-vs-memmove.md",
+   "words": 230,
+   "summary": "Both copy `n` bytes from `src` to `dst`.",
+   "outbound_links": [
+    "kb-c-string-handling",
+    "kb-endianness",
+    "kb-restrict-keyword",
+    "kb-strict-aliasing",
+    "kb-struct-padding-and-alignment"
+   ],
+   "unresolved_links": [
+    "ring-buffer"
+   ],
+   "headings": [
+    "memcpy versus memmove",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-c-string-handling",
+    "kb-moc-c",
+    "kb-restrict-keyword",
+    "kb-strict-aliasing"
+   ]
+  },
+  {
+   "id": "kb-pointer-arithmetic",
+   "title": "Pointer arithmetic",
+   "type": "note",
+   "domain": "c",
+   "tags": [
+    "pointers",
+    "arrays",
+    "undefined-behavior"
+   ],
+   "aliases": [
+    "ptrdiff_t",
+    "pointer subtraction"
+   ],
+   "path": "c/pointer-arithmetic.md",
+   "words": 245,
+   "summary": "Pointer arithmetic moves a pointer in units of the pointed-to type, not in bytes: `p + n` is the address of the element `n` places after `*p`.",
+   "outbound_links": [
+    "kb-alignment-requirements",
+    "kb-array-to-pointer-decay",
+    "kb-strict-aliasing",
+    "kb-undefined-behavior",
+    "kb-void-pointers"
+   ],
+   "unresolved_links": [],
+   "headings": [
+    "Pointer arithmetic",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-array-to-pointer-decay",
+    "kb-moc-c",
+    "kb-void-pointers"
+   ]
+  },
+  {
+   "id": "kb-restrict-keyword",
+   "title": "The restrict qualifier",
+   "type": "note",
+   "domain": "c",
+   "tags": [
+    "restrict",
+    "aliasing",
+    "optimization"
+   ],
+   "aliases": [
+    "restrict",
+    "C99 restrict"
+   ],
+   "path": "c/restrict-keyword.md",
+   "words": 252,
+   "summary": "`restrict` (C99) is a promise from the programmer: during the lifetime of this pointer, if the object it reaches is modified, it is accessed only through this…",
+   "outbound_links": [
+    "kb-const-correctness",
+    "kb-memcpy-vs-memmove",
+    "kb-strict-aliasing",
+    "kb-undefined-behavior"
+   ],
+   "unresolved_links": [
+    "optimization-levels"
+   ],
+   "headings": [
+    "The restrict qualifier",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-c-standard-versions",
+    "kb-const-correctness",
+    "kb-memcpy-vs-memmove",
+    "kb-moc-c",
+    "kb-strict-aliasing"
+   ]
+  },
+  {
+   "id": "kb-sequence-points",
+   "title": "Sequence points and evaluation order",
+   "type": "note",
+   "domain": "c",
+   "tags": [
+    "c",
+    "evaluation-order",
+    "undefined-behavior"
+   ],
+   "aliases": [
+    "sequenced before",
+    "evaluation order"
+   ],
+   "path": "c/sequence-points.md",
+   "words": 225,
+   "summary": "A sequence point is a place where all side effects of earlier evaluations are complete before later ones start.",
+   "outbound_links": [
+    "kb-atomic-operations-and-barriers",
+    "kb-implementation-defined-behavior",
+    "kb-undefined-behavior",
+    "kb-volatile-keyword"
+   ],
+   "unresolved_links": [
+    "sheet-c-operator-precedence"
+   ],
+   "headings": [
+    "Sequence points and evaluation order",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-c-preprocessor-macros",
+    "kb-implementation-defined-behavior",
+    "kb-moc-c",
+    "kb-undefined-behavior"
+   ]
+  },
+  {
+   "id": "kb-signed-vs-unsigned-arithmetic",
+   "title": "Signed versus unsigned arithmetic",
+   "type": "note",
+   "domain": "c",
+   "tags": [
+    "c",
+    "integers"
+   ],
+   "aliases": [
+    "signedness"
+   ],
+   "path": "c/signed-vs-unsigned-arithmetic.md",
+   "words": 195,
+   "summary": "Signed and unsigned integers can hold identical bit patterns but follow different rules.",
+   "outbound_links": [
+    "kb-integer-overflow-in-c",
+    "kb-undefined-behavior",
+    "kb-usual-arithmetic-conversions"
+   ],
+   "unresolved_links": [
+    "snippet-circular-index",
+    "snippet-millis-timeout-wraparound",
+    "twos-complement"
+   ],
+   "headings": [
+    "Signed versus unsigned arithmetic",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-fixed-width-integers",
+    "kb-integer-overflow-in-c",
+    "kb-integer-promotion",
+    "kb-moc-c",
+    "kb-usual-arithmetic-conversions"
+   ]
+  },
+  {
+   "id": "kb-static-keyword",
+   "title": "The static keyword",
+   "type": "note",
+   "domain": "c",
+   "tags": [
+    "static",
+    "linkage",
+    "storage-duration"
+   ],
+   "aliases": [
+    "static"
+   ],
+   "path": "c/static-keyword.md",
+   "words": 257,
+   "summary": "`static` has different effects depending on where it appears: at file scope it controls visibility (linkage), inside a function it controls lifetime (storage…",
+   "outbound_links": [
+    "kb-extern-and-linkage",
+    "kb-inline-functions-c",
+    "kb-static-initialization-order",
+    "kb-storage-duration"
+   ],
+   "unresolved_links": [
+    "reentrancy",
+    "sections-text-data-bss"
+   ],
+   "headings": [
+    "The static keyword",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-const-correctness",
+    "kb-extern-and-linkage",
+    "kb-inline-functions-c",
+    "kb-moc-c",
+    "kb-storage-duration"
+   ]
+  },
+  {
+   "id": "kb-storage-duration",
+   "title": "Storage duration and lifetime",
+   "type": "note",
+   "domain": "c",
+   "tags": [
+    "memory",
+    "lifetime",
+    "stack",
+    "heap"
+   ],
+   "aliases": [
+    "lifetime",
+    "automatic storage",
+    "static storage"
+   ],
+   "path": "c/storage-duration.md",
+   "words": 275,
+   "summary": "Storage duration is the rule for when an object's memory comes into existence and when it stops.",
+   "outbound_links": [
+    "kb-malloc-free-rules",
+    "kb-static-keyword"
+   ],
+   "unresolved_links": [
+    "memory-corruption-symptoms",
+    "sections-text-data-bss",
+    "stack-usage-analysis",
+    "startup-code"
+   ],
+   "headings": [
+    "Storage duration and lifetime",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-designated-initializers",
+    "kb-malloc-free-rules",
+    "kb-moc-c",
+    "kb-object-lifetime-cpp",
+    "kb-static-initialization-order",
+    "kb-static-keyword"
+   ]
+  },
+  {
+   "id": "kb-strict-aliasing",
+   "title": "Strict aliasing",
+   "type": "note",
+   "domain": "c",
+   "tags": [
+    "c",
+    "undefined-behavior",
+    "pointers",
+    "optimisation"
+   ],
+   "aliases": [
+    "effective type",
+    "aliasing rule"
+   ],
+   "path": "c/strict-aliasing.md",
+   "words": 213,
+   "summary": "The strict aliasing rule says an object may only be accessed through an lvalue of a compatible type (its effective type).",
+   "outbound_links": [
+    "kb-endianness",
+    "kb-memcpy-vs-memmove",
+    "kb-restrict-keyword",
+    "kb-undefined-behavior",
+    "kb-unions-and-type-punning",
+    "kb-void-pointers"
+   ],
+   "unresolved_links": [
+    "snippet-read-le-be-integers"
+   ],
+   "headings": [
+    "Strict aliasing",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-alignment-requirements",
+    "kb-memcpy-vs-memmove",
+    "kb-moc-c",
+    "kb-object-lifetime-cpp",
+    "kb-pointer-arithmetic",
+    "kb-restrict-keyword",
+    "kb-undefined-behavior",
+    "kb-unions-and-type-punning",
+    "kb-void-pointers"
+   ]
+  },
+  {
+   "id": "kb-struct-padding-and-alignment",
+   "title": "Struct padding and alignment",
+   "type": "note",
+   "domain": "c",
+   "tags": [
+    "c",
+    "structs",
+    "memory-layout"
+   ],
+   "aliases": [
+    "padding",
+    "alignment",
+    "offsetof"
+   ],
+   "path": "c/struct-padding-and-alignment.md",
+   "words": 226,
+   "summary": "Alignment is the requirement that an object's address be a multiple of some power of two.",
+   "outbound_links": [
+    "kb-bit-fields",
+    "kb-endianness",
+    "kb-flexible-array-members",
+    "kb-unions-and-type-punning"
+   ],
+   "unresolved_links": [
+    "memory-mapped-io",
+    "snippet-container-of"
+   ],
+   "headings": [
+    "Struct padding and alignment",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-alignment-requirements",
+    "kb-bit-fields",
+    "kb-designated-initializers",
+    "kb-flexible-array-members",
+    "kb-implementation-defined-behavior",
+    "kb-memcpy-vs-memmove",
+    "kb-moc-c",
+    "kb-unions-and-type-punning"
+   ]
+  },
+  {
+   "id": "kb-undefined-behavior",
+   "title": "Undefined behavior",
+   "type": "note",
+   "domain": "c",
+   "tags": [
+    "c",
+    "undefined-behavior",
+    "safety"
+   ],
+   "aliases": [
+    "UB"
+   ],
+   "path": "c/undefined-behavior.md",
+   "words": 272,
+   "summary": "Undefined behavior (UB) is a program action for which the C standard imposes no requirement at all.",
+   "outbound_links": [
+    "kb-implementation-defined-behavior",
+    "kb-integer-overflow-in-c",
+    "kb-sequence-points",
+    "kb-strict-aliasing"
+   ],
+   "unresolved_links": [
+    "procedure-debug-hardfault",
+    "procedure-debug-segfault"
+   ],
+   "headings": [
+    "Undefined behavior",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-alignment-requirements",
+    "kb-bitwise-operations",
+    "kb-implementation-defined-behavior",
+    "kb-integer-overflow-in-c",
+    "kb-integer-promotion",
+    "kb-moc-c",
+    "kb-object-lifetime-cpp",
+    "kb-pointer-arithmetic",
+    "kb-restrict-keyword",
+    "kb-sequence-points",
+    "kb-signed-vs-unsigned-arithmetic",
+    "kb-strict-aliasing",
+    "kb-unions-and-type-punning"
+   ]
+  },
+  {
+   "id": "kb-unions-and-type-punning",
+   "title": "Unions and type punning",
+   "type": "note",
+   "domain": "c",
+   "tags": [
+    "c",
+    "unions",
+    "memory-layout"
+   ],
+   "aliases": [
+    "type punning",
+    "tagged union"
+   ],
+   "path": "c/unions-and-type-punning.md",
+   "words": 205,
+   "summary": "A union is an object whose members all start at the same address and share storage; its size is at least that of the largest member.",
+   "outbound_links": [
+    "kb-endianness",
+    "kb-strict-aliasing",
+    "kb-struct-padding-and-alignment",
+    "kb-undefined-behavior"
+   ],
+   "unresolved_links": [
+    "ieee-754-floating-point",
+    "type-erasure"
+   ],
+   "headings": [
+    "Unions and type punning",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-c-standard-versions",
+    "kb-endianness",
+    "kb-moc-c",
+    "kb-std-optional-variant-expected",
+    "kb-strict-aliasing",
+    "kb-struct-padding-and-alignment"
+   ]
+  },
+  {
+   "id": "kb-usual-arithmetic-conversions",
+   "title": "Usual arithmetic conversions",
+   "type": "note",
+   "domain": "c",
+   "tags": [
+    "c",
+    "integers",
+    "conversions"
+   ],
+   "aliases": [
+    "balancing",
+    "type conversion rules"
+   ],
+   "path": "c/usual-arithmetic-conversions.md",
+   "words": 236,
+   "summary": "The usual arithmetic conversions are the rules that pick one common type for the two operands of a binary arithmetic, comparison or bitwise operator (and for…",
+   "outbound_links": [
+    "kb-fixed-width-integers",
+    "kb-integer-promotion",
+    "kb-signed-vs-unsigned-arithmetic"
+   ],
+   "unresolved_links": [
+    "ieee-754-floating-point",
+    "sheet-gcc-flags"
+   ],
+   "headings": [
+    "Usual arithmetic conversions",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-integer-promotion",
+    "kb-moc-c",
+    "kb-signed-vs-unsigned-arithmetic"
+   ]
+  },
+  {
+   "id": "kb-void-pointers",
+   "title": "Void pointers",
+   "type": "note",
+   "domain": "c",
+   "tags": [
+    "pointers",
+    "generic-programming"
+   ],
+   "aliases": [
+    "void *",
+    "generic pointer"
+   ],
+   "path": "c/void-pointers.md",
+   "words": 248,
+   "summary": "`void *` is a pointer to an object of unspecified type.",
+   "outbound_links": [
+    "kb-function-pointers",
+    "kb-malloc-free-rules",
+    "kb-pointer-arithmetic",
+    "kb-strict-aliasing"
+   ],
+   "unresolved_links": [
+    "opaque-pointers-and-encapsulation"
+   ],
+   "headings": [
+    "Void pointers",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-function-pointers",
+    "kb-moc-c",
+    "kb-pointer-arithmetic",
+    "kb-strict-aliasing"
+   ]
+  },
+  {
+   "id": "kb-volatile-keyword",
+   "title": "The volatile keyword",
+   "type": "note",
+   "domain": "c",
+   "tags": [
+    "volatile",
+    "embedded",
+    "interrupts",
+    "qualifiers"
+   ],
+   "aliases": [
+    "volatile"
+   ],
+   "path": "c/volatile-keyword.md",
+   "words": 288,
+   "summary": "`volatile` tells the compiler that an object can change, or an access can have an effect, in ways it cannot see.",
+   "outbound_links": [
+    "kb-atomic-operations-and-barriers"
+   ],
+   "unresolved_links": [
+    "critical-sections",
+    "isr-design-rules",
+    "memory-mapped-io",
+    "optimization-levels",
+    "register-access-patterns"
+   ],
+   "headings": [
+    "The volatile keyword",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-atomic-operations-and-barriers",
+    "kb-const-correctness",
+    "kb-cpp-atomics-and-memory-order",
+    "kb-moc-c",
+    "kb-sequence-points"
+   ]
+  },
+  {
+   "id": "kb-concepts-cpp20",
+   "title": "Concepts (C++20)",
+   "type": "note",
+   "domain": "cpp",
+   "tags": [
+    "cpp",
+    "templates",
+    "concepts",
+    "cpp20"
+   ],
+   "aliases": [
+    "requires clause",
+    "constraints"
+   ],
+   "path": "cpp/concepts-cpp20.md",
+   "words": 135,
+   "summary": "A concept is a named compile-time predicate on template arguments.",
+   "outbound_links": [
+    "kb-std-span-and-string-view",
+    "kb-templates-basics",
+    "kb-virtual-functions-and-vtables"
+   ],
+   "unresolved_links": [
+    "crtp",
+    "dependency-injection-in-c"
+   ],
+   "headings": [
+    "Concepts (C++20)",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-moc-cpp",
+    "kb-templates-basics",
+    "kb-virtual-functions-and-vtables"
+   ]
+  },
+  {
+   "id": "kb-const-and-constexpr",
+   "title": "const, constexpr, consteval and constinit",
+   "type": "note",
+   "domain": "cpp",
+   "tags": [
+    "cpp",
+    "const",
+    "compile-time"
+   ],
+   "aliases": [
+    "constexpr",
+    "consteval",
+    "constinit"
+   ],
+   "path": "cpp/const-and-constexpr.md",
+   "words": 187,
+   "summary": "`const` means \"not modifiable through this name\"; its value may be known only at run time.",
+   "outbound_links": [
+    "kb-const-correctness",
+    "kb-one-definition-rule",
+    "kb-static-initialization-order",
+    "kb-templates-basics"
+   ],
+   "unresolved_links": [
+    "map-files",
+    "sections-text-data-bss"
+   ],
+   "headings": [
+    "const, constexpr, consteval and constinit",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-const-correctness",
+    "kb-moc-cpp",
+    "kb-static-initialization-order",
+    "kb-std-span-and-string-view",
+    "kb-value-categories"
+   ]
+  },
+  {
+   "id": "kb-cpp-atomics-and-memory-order",
+   "title": "C++ atomics and memory order",
+   "type": "note",
+   "domain": "cpp",
+   "tags": [
+    "cpp",
+    "concurrency",
+    "atomics"
+   ],
+   "aliases": [
+    "std::atomic",
+    "acquire",
+    "release",
+    "memory_order"
+   ],
+   "path": "cpp/cpp-atomics-and-memory-order.md",
+   "words": 214,
+   "summary": "`std::atomic<T>` provides indivisible reads, writes and read-modify-writes that are not data races, plus ordering guarantees for the surrounding memory…",
+   "outbound_links": [
+    "kb-atomic-operations-and-barriers",
+    "kb-volatile-keyword"
+   ],
+   "unresolved_links": [
+    "critical-sections",
+    "lock-free-spsc-queue",
+    "race-conditions",
+    "thread-sanitizer-output"
+   ],
+   "headings": [
+    "C++ atomics and memory order",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-atomic-operations-and-barriers",
+    "kb-moc-cpp"
+   ]
+  },
+  {
+   "id": "kb-cpp-in-embedded",
+   "title": "C++ in embedded firmware",
+   "type": "note",
+   "domain": "cpp",
+   "tags": [
+    "cpp",
+    "embedded",
+    "firmware"
+   ],
+   "aliases": [
+    "embedded C++",
+    "freestanding C++"
+   ],
+   "path": "cpp/cpp-in-embedded.md",
+   "words": 206,
+   "summary": "Embedded C++ means using the features that cost nothing or a known amount on a microcontroller, and switching off or avoiding those that need a heap, large…",
+   "outbound_links": [
+    "kb-name-mangling-and-extern-c",
+    "kb-static-initialization-order",
+    "kb-virtual-functions-and-vtables"
+   ],
+   "unresolved_links": [
+    "hardware-abstraction-layers",
+    "linker-scripts",
+    "map-files",
+    "memory-pools",
+    "startup-code"
+   ],
+   "headings": [
+    "C++ in embedded firmware",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-exceptions-vs-error-codes",
+    "kb-moc-cpp",
+    "kb-name-mangling-and-extern-c",
+    "kb-static-initialization-order"
+   ]
+  },
+  {
+   "id": "kb-enum-class",
+   "title": "enum class (scoped enumerations)",
+   "type": "note",
+   "domain": "cpp",
+   "tags": [
+    "cpp",
+    "enum",
+    "types"
+   ],
+   "aliases": [
+    "scoped enum"
+   ],
+   "path": "cpp/enum-class.md",
+   "words": 119,
+   "summary": "An `enum class` is an enumeration whose names are scoped (`Color::red`) and which does not convert implicitly to or from integers.",
+   "outbound_links": [
+    "kb-fixed-width-integers",
+    "kb-name-mangling-and-extern-c",
+    "kb-std-optional-variant-expected"
+   ],
+   "unresolved_links": [
+    "bit-manipulation-tricks",
+    "state-machines"
+   ],
+   "headings": [
+    "enum class (scoped enumerations)",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-moc-cpp",
+    "kb-std-optional-variant-expected"
+   ]
+  },
+  {
+   "id": "kb-exceptions-vs-error-codes",
+   "title": "Exceptions versus error codes",
+   "type": "note",
+   "domain": "cpp",
+   "tags": [
+    "cpp",
+    "error-handling",
+    "exceptions"
+   ],
+   "aliases": [
+    "exceptions",
+    "noexcept",
+    "fno-exceptions",
+    "nodiscard"
+   ],
+   "path": "cpp/exceptions-vs-error-codes.md",
+   "words": 205,
+   "summary": "An exception transfers control up the stack to a matching `catch`, destroying automatic objects on the way.",
+   "outbound_links": [
+    "kb-cpp-in-embedded",
+    "kb-errno-and-error-returns",
+    "kb-raii",
+    "kb-std-optional-variant-expected"
+   ],
+   "unresolved_links": [
+    "error-handling-in-firmware",
+    "error-handling-patterns"
+   ],
+   "headings": [
+    "Exceptions versus error codes",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-errno-and-error-returns",
+    "kb-moc-cpp",
+    "kb-raii",
+    "kb-std-optional-variant-expected"
+   ]
+  },
+  {
+   "id": "kb-lambda-expressions",
+   "title": "Lambda expressions",
+   "type": "note",
+   "domain": "cpp",
+   "tags": [
+    "cpp",
+    "lambda",
+    "callbacks"
+   ],
+   "aliases": [
+    "lambda",
+    "closure",
+    "capture"
+   ],
+   "path": "cpp/lambda-expressions.md",
+   "words": 157,
+   "summary": "A lambda expression creates an unnamed function object (a closure) of a unique class type.",
+   "outbound_links": [
+    "kb-function-pointers",
+    "kb-object-lifetime-cpp",
+    "kb-templates-basics"
+   ],
+   "unresolved_links": [
+    "callback-patterns-in-c",
+    "type-erasure"
+   ],
+   "headings": [
+    "Lambda expressions",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-moc-cpp",
+    "kb-templates-basics"
+   ]
+  },
+  {
+   "id": "kb-move-semantics",
+   "title": "Move semantics",
+   "type": "note",
+   "domain": "cpp",
+   "tags": [
+    "cpp",
+    "move",
+    "performance"
+   ],
+   "aliases": [
+    "std::move",
+    "move constructor",
+    "perfect forwarding"
+   ],
+   "path": "cpp/move-semantics.md",
+   "words": 165,
+   "summary": "A move transfers the guts of an object (for example a heap pointer) to another object instead of duplicating them, leaving the source valid for destruction or…",
+   "outbound_links": [
+    "kb-object-lifetime-cpp",
+    "kb-rule-of-zero-three-five",
+    "kb-smart-pointers",
+    "kb-templates-basics",
+    "kb-value-categories"
+   ],
+   "unresolved_links": [],
+   "headings": [
+    "Move semantics",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-moc-cpp",
+    "kb-rule-of-zero-three-five",
+    "kb-smart-pointers",
+    "kb-value-categories"
+   ]
+  },
+  {
+   "id": "kb-name-mangling-and-extern-c",
+   "title": "Name mangling and extern \"C\"",
+   "type": "note",
+   "domain": "cpp",
+   "tags": [
+    "cpp",
+    "linking",
+    "abi",
+    "interop"
+   ],
+   "aliases": [
+    "extern C",
+    "name mangling",
+    "c++filt"
+   ],
+   "path": "cpp/name-mangling-and-extern-c.md",
+   "words": 208,
+   "summary": "C++ compilers encode namespaces, classes and parameter types into each symbol name (name mangling) so that overloads get distinct linker symbols.",
+   "outbound_links": [
+    "kb-cpp-in-embedded",
+    "kb-extern-and-linkage",
+    "kb-one-definition-rule"
+   ],
+   "unresolved_links": [
+    "binutils-tools",
+    "procedure-debug-linker-errors",
+    "startup-code",
+    "symbol-visibility"
+   ],
+   "headings": [
+    "Name mangling and extern \"C\"",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-aapcs-calling-convention",
+    "kb-cpp-in-embedded",
+    "kb-enum-class",
+    "kb-extern-and-linkage",
+    "kb-moc-cpp"
+   ]
+  },
+  {
+   "id": "kb-object-lifetime-cpp",
+   "title": "Object lifetime in C++",
+   "type": "note",
+   "domain": "cpp",
+   "tags": [
+    "cpp",
+    "lifetime",
+    "dangling",
+    "undefined-behavior"
+   ],
+   "aliases": [
+    "lifetime",
+    "dangling reference",
+    "placement new"
+   ],
+   "path": "cpp/object-lifetime-cpp.md",
+   "words": 222,
+   "summary": "An object's lifetime starts when storage of the right size and alignment has been obtained and initialization is complete, and ends when its destructor call…",
+   "outbound_links": [
+    "kb-raii",
+    "kb-smart-pointers",
+    "kb-std-span-and-string-view",
+    "kb-storage-duration",
+    "kb-strict-aliasing",
+    "kb-undefined-behavior"
+   ],
+   "unresolved_links": [
+    "address-sanitizer-output"
+   ],
+   "headings": [
+    "Object lifetime in C++",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-lambda-expressions",
+    "kb-moc-cpp",
+    "kb-move-semantics",
+    "kb-raii",
+    "kb-smart-pointers",
+    "kb-std-span-and-string-view",
+    "kb-value-categories"
+   ]
+  },
+  {
+   "id": "kb-one-definition-rule",
+   "title": "One definition rule (ODR)",
+   "type": "note",
+   "domain": "cpp",
+   "tags": [
+    "cpp",
+    "linking",
+    "odr"
+   ],
+   "aliases": [
+    "ODR",
+    "inline variables",
+    "anonymous namespace"
+   ],
+   "path": "cpp/one-definition-rule.md",
+   "words": 184,
+   "summary": "The one definition rule says: within one translation unit (a `.cpp` file after preprocessing) a variable, function or type may be defined only once; across the…",
+   "outbound_links": [
+    "kb-extern-and-linkage",
+    "kb-inline-functions-c",
+    "kb-static-initialization-order",
+    "kb-templates-basics"
+   ],
+   "unresolved_links": [
+    "link-time-optimization",
+    "procedure-debug-linker-errors"
+   ],
+   "headings": [
+    "One definition rule (ODR)",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-const-and-constexpr",
+    "kb-inline-functions-c",
+    "kb-moc-cpp",
+    "kb-name-mangling-and-extern-c",
+    "kb-static-initialization-order",
+    "kb-templates-basics"
+   ]
+  },
+  {
+   "id": "kb-raii",
+   "title": "RAII: resource acquisition is initialization",
+   "type": "note",
+   "domain": "cpp",
+   "tags": [
+    "cpp",
+    "raii",
+    "resources"
+   ],
+   "aliases": [
+    "RAII",
+    "scope guard"
+   ],
+   "path": "cpp/raii.md",
+   "words": 208,
+   "summary": "RAII (Resource Acquisition Is Initialization) means tying a resource (memory, file, lock, peripheral claim, disabled interrupts) to the lifetime of an object…",
+   "outbound_links": [
+    "kb-exceptions-vs-error-codes",
+    "kb-object-lifetime-cpp",
+    "kb-rule-of-zero-three-five",
+    "kb-smart-pointers"
+   ],
+   "unresolved_links": [
+    "critical-sections",
+    "snippet-scope-guard-cpp"
+   ],
+   "headings": [
+    "RAII: resource acquisition is initialization",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-exceptions-vs-error-codes",
+    "kb-malloc-free-rules",
+    "kb-moc-cpp",
+    "kb-object-lifetime-cpp",
+    "kb-rule-of-zero-three-five",
+    "kb-smart-pointers"
+   ]
+  },
+  {
+   "id": "kb-rule-of-zero-three-five",
+   "title": "Rule of zero, three and five",
+   "type": "note",
+   "domain": "cpp",
+   "tags": [
+    "cpp",
+    "special-members",
+    "ownership"
+   ],
+   "aliases": [
+    "rule of five",
+    "rule of zero",
+    "special member functions"
+   ],
+   "path": "cpp/rule-of-zero-three-five.md",
+   "words": 217,
+   "summary": "The special member functions that control ownership are the destructor, copy constructor, copy assignment, move constructor and move assignment.",
+   "outbound_links": [
+    "kb-move-semantics",
+    "kb-raii",
+    "kb-smart-pointers",
+    "kb-virtual-functions-and-vtables"
+   ],
+   "unresolved_links": [
+    "pimpl-idiom"
+   ],
+   "headings": [
+    "Rule of zero, three and five",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-moc-cpp",
+    "kb-move-semantics",
+    "kb-raii"
+   ]
+  },
+  {
+   "id": "kb-smart-pointers",
+   "title": "Smart pointers: unique_ptr, shared_ptr, weak_ptr",
+   "type": "note",
+   "domain": "cpp",
+   "tags": [
+    "cpp",
+    "memory",
+    "ownership"
+   ],
+   "aliases": [
+    "unique_ptr",
+    "shared_ptr",
+    "weak_ptr"
+   ],
+   "path": "cpp/smart-pointers.md",
+   "words": 176,
+   "summary": "A smart pointer is an object that owns a dynamically allocated resource and releases it in its destructor.",
+   "outbound_links": [
+    "kb-move-semantics",
+    "kb-object-lifetime-cpp",
+    "kb-raii"
+   ],
+   "unresolved_links": [
+    "address-sanitizer-output",
+    "memory-pools",
+    "pimpl-idiom"
+   ],
+   "headings": [
+    "Smart pointers: unique_ptr, shared_ptr, weak_ptr",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-moc-cpp",
+    "kb-move-semantics",
+    "kb-object-lifetime-cpp",
+    "kb-raii",
+    "kb-rule-of-zero-three-five"
+   ]
+  },
+  {
+   "id": "kb-static-initialization-order",
+   "title": "Static initialization order",
+   "type": "note",
+   "domain": "cpp",
+   "tags": [
+    "cpp",
+    "initialization",
+    "startup"
+   ],
+   "aliases": [
+    "static initialization order fiasco",
+    "SIOF",
+    "construct on first use"
+   ],
+   "path": "cpp/static-initialization-order.md",
+   "words": 164,
+   "summary": "Objects with static storage are first statically initialized (zero or constant values, fixed in the program image), then dynamically initialized (code runs…",
+   "outbound_links": [
+    "kb-const-and-constexpr",
+    "kb-cpp-in-embedded",
+    "kb-one-definition-rule",
+    "kb-storage-duration"
+   ],
+   "unresolved_links": [
+    "startup-code"
+   ],
+   "headings": [
+    "Static initialization order",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-const-and-constexpr",
+    "kb-cpp-in-embedded",
+    "kb-moc-cpp",
+    "kb-one-definition-rule",
+    "kb-static-keyword"
+   ]
+  },
+  {
+   "id": "kb-std-optional-variant-expected",
+   "title": "std::optional, std::variant and std::expected",
+   "type": "note",
+   "domain": "cpp",
+   "tags": [
+    "cpp",
+    "error-handling",
+    "vocabulary-types"
+   ],
+   "aliases": [
+    "optional",
+    "variant",
+    "expected",
+    "sum types"
+   ],
+   "path": "cpp/std-optional-variant-expected.md",
+   "words": 142,
+   "summary": "Three value types that hold \"one of several possibilities\" inside the object itself, without heap allocation of their own.",
+   "outbound_links": [
+    "kb-enum-class",
+    "kb-exceptions-vs-error-codes",
+    "kb-unions-and-type-punning"
+   ],
+   "unresolved_links": [
+    "state-machines",
+    "type-erasure"
+   ],
+   "headings": [
+    "std::optional, std::variant and std::expected",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-enum-class",
+    "kb-exceptions-vs-error-codes",
+    "kb-moc-cpp"
+   ]
+  },
+  {
+   "id": "kb-std-span-and-string-view",
+   "title": "std::span and std::string_view",
+   "type": "note",
+   "domain": "cpp",
+   "tags": [
+    "cpp",
+    "views",
+    "buffers"
+   ],
+   "aliases": [
+    "span",
+    "string_view",
+    "non-owning view"
+   ],
+   "path": "cpp/std-span-and-string-view.md",
+   "words": 151,
+   "summary": "`std::span<T>` (C++20) is a non-owning view of contiguous `T`s: a pointer plus a length.",
+   "outbound_links": [
+    "kb-array-to-pointer-decay",
+    "kb-c-string-handling",
+    "kb-const-and-constexpr",
+    "kb-object-lifetime-cpp"
+   ],
+   "unresolved_links": [
+    "ring-buffer"
+   ],
+   "headings": [
+    "std::span and std::string_view",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-concepts-cpp20",
+    "kb-moc-cpp",
+    "kb-object-lifetime-cpp"
+   ]
+  },
+  {
+   "id": "kb-templates-basics",
+   "title": "Templates basics",
+   "type": "note",
+   "domain": "cpp",
+   "tags": [
+    "cpp",
+    "templates",
+    "generic"
+   ],
+   "aliases": [
+    "function template",
+    "class template",
+    "instantiation",
+    "specialization"
+   ],
+   "path": "cpp/templates-basics.md",
+   "words": 143,
+   "summary": "A template is a pattern from which the compiler generates functions, classes or variables for specific arguments.",
+   "outbound_links": [
+    "kb-concepts-cpp20",
+    "kb-lambda-expressions",
+    "kb-one-definition-rule"
+   ],
+   "unresolved_links": [
+    "binutils-tools",
+    "crtp",
+    "type-erasure"
+   ],
+   "headings": [
+    "Templates basics",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-concepts-cpp20",
+    "kb-const-and-constexpr",
+    "kb-lambda-expressions",
+    "kb-moc-cpp",
+    "kb-move-semantics",
+    "kb-one-definition-rule",
+    "kb-value-categories"
+   ]
+  },
+  {
+   "id": "kb-value-categories",
+   "title": "Value categories: lvalue, prvalue, xvalue",
+   "type": "note",
+   "domain": "cpp",
+   "tags": [
+    "cpp",
+    "value-categories",
+    "references"
+   ],
+   "aliases": [
+    "lvalue",
+    "rvalue",
+    "prvalue",
+    "xvalue",
+    "glvalue"
+   ],
+   "path": "cpp/value-categories.md",
+   "words": 195,
+   "summary": "Every C++ expression has a type and a value category, which decides what references can bind to it and whether it may be moved from.",
+   "outbound_links": [
+    "kb-const-and-constexpr",
+    "kb-move-semantics",
+    "kb-object-lifetime-cpp",
+    "kb-templates-basics"
+   ],
+   "unresolved_links": [],
+   "headings": [
+    "Value categories: lvalue, prvalue, xvalue",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-moc-cpp",
+    "kb-move-semantics"
+   ]
+  },
+  {
+   "id": "kb-virtual-functions-and-vtables",
+   "title": "Virtual functions and vtables",
+   "type": "note",
+   "domain": "cpp",
+   "tags": [
+    "cpp",
+    "polymorphism",
+    "vtable"
+   ],
+   "aliases": [
+    "virtual",
+    "vtable",
+    "vptr",
+    "dynamic dispatch",
+    "object slicing"
+   ],
+   "path": "cpp/virtual-functions-and-vtables.md",
+   "words": 192,
+   "summary": "A virtual function is dispatched on the dynamic type of the object, so a call through `Base&` or `Base*` runs the derived override.",
+   "outbound_links": [
+    "kb-concepts-cpp20",
+    "kb-function-pointers",
+    "kb-pipelining"
+   ],
+   "unresolved_links": [
+    "crtp",
+    "hardware-abstraction-pattern",
+    "type-erasure"
+   ],
+   "headings": [
+    "Virtual functions and vtables",
+    "Pitfalls",
+    "Related"
+   ],
+   "backlinks": [
+    "kb-concepts-cpp20",
+    "kb-cpp-in-embedded",
+    "kb-moc-cpp",
+    "kb-rule-of-zero-three-five"
+   ]
+  }
+ ]
+}

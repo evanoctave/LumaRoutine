@@ -1,0 +1,26 @@
+id: dbg-013-pump-station-checksum-errors
+title: "Checksum errors from one pump station"
+kind: debugging
+category: buffer-overflow
+difficulty: 3
+language: c
+estimated_minutes: 45
+tools: [gdb, "gdb watchpoints", ubsan, asan]
+summary: "A telemetry gateway sends sentences that the control room rejects, and after a while its own statistics counters report impossible numbers."
+commands:
+  build: "make"
+  run: "make run"
+  test: "make test"
+  clean: "make clean"
+files:
+  editable: [src/uplink.c, src/main.c]
+  readonly: [include/uplink.h, tests/test_uplink.c, Makefile]
+hints: hints.md
+solution_dir: solution
+verify:
+  broken_must_fail: true
+  solution_must_pass: true
+  timeout_seconds: 60
+requires: [cc, make]
+platforms: [linux, macos]
+skills: [tb-1-02-pointers-arrays-strings, tb-1-05-structs-unions-layout-endianness, tb-3-09-debugging-tools-and-methodology, tb-1-12-defensive-c-and-coding-standards]

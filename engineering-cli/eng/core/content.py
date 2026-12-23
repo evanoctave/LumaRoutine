@@ -34,7 +34,7 @@ from .errors import NotFoundError
 
 #: Bump when the layout of the idx_* tables or of cached records changes: the cache is dropped
 #: and rebuilt on the next run (it is only a cache - no migration needed).
-INDEX_FORMAT = 3
+INDEX_FORMAT = 4
 
 KINDS = ("part", "chapter", "note", "quiz", "deck", "bank", "challenge", "lab", "assessment",
          "template", "library", "doc")
@@ -471,7 +471,10 @@ def _finalize(conn: sqlite3.Connection, root: Path) -> None:
                     commands = {"build": "make", "test": "make test"}
             except OSError:
                 pass
-            if lab_id not in items:
+            # lab.md usually carries this very id in its front matter (indexed as a plain doc);
+            # the lab record supersedes it. Any other owner of the id keeps it.
+            owner = items.get(lab_id)
+            if owner is None or owner["path"] == chapter["data"]["lab_md"]:
                 chapter["data"]["lab_id"] = lab_id
                 items[lab_id] = {
                     "id": lab_id, "kind": "lab", "title": f"Chapter lab: {chapter['title']}",
@@ -618,6 +621,11 @@ def list_items(app: App, kind: str | None = None, domain: str | None = None,
         f"SELECT * FROM idx_items WHERE {' AND '.join(where)} "
         "ORDER BY kind, part IS NULL, part, ordinal IS NULL, ordinal, path, id", params).fetchall()
     return [_item(row) for row in rows]
+
+
+def is_chapter_number(text: str) -> bool:
+    """True for the chapter shorthand ``4.04`` / ``4-4``."""
+    return _CHAPTER_SHORTHAND_RE.match(text.strip()) is not None
 
 
 def resolve(app: App, text: str, kind: str | None = None) -> Item:

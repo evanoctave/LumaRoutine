@@ -1,0 +1,181 @@
+bank_id: iq-tb-4-01-microcontroller-architecture
+category: embedded
+source: tb-4-01-microcontroller-architecture
+title: "Microcontroller architecture"
+questions:
+  - id: iq-tb-4-01-microcontroller-architecture-01
+    question: |
+      What is the difference between a microcontroller and a microprocessor, and how does it
+      change the software you write?
+    level: intern
+    difficulty: 1
+    tags: [mcu, architecture]
+    answer: |
+      A microcontroller integrates the core, flash, SRAM, clocking and peripherals on one die; a
+      microprocessor needs external RAM and storage and usually a power-management chip. So on
+      an MCU I execute straight from flash, ship one statically linked image, have no MMU,
+      allocate mostly statically and can bound interrupt latency. On an application processor
+      there is a boot chain, DRAM initialisation, an operating system with virtual memory, and
+      much less timing determinism.
+    key_points:
+      - "What is on the die, not a performance ranking"
+      - "XIP versus boot chain"
+      - "MMU and its consequence for the OS and isolation"
+    follow_ups: ["What can a memory protection unit do that helps without an MMU?"]
+    common_mistakes: ["Saying only that one is slower or cheaper"]
+    references: [tb-4-01-microcontroller-architecture]
+  - id: iq-tb-4-01-microcontroller-architecture-02
+    question: |
+      Walk me through what happens between power being applied to a Cortex-M microcontroller and
+      the first line of main().
+    level: new-grad
+    difficulty: 3
+    tags: [boot, reset, startup]
+    answer: |
+      The reset circuit holds the chip until the supply is valid, then releases it with the
+      internal oscillator running. The boot pins decide which memory appears at address 0. The
+      core loads the main stack pointer from address 0 and the program counter from address 4.
+      The reset handler then copies initialised data from flash to RAM, zeroes .bss, optionally
+      enables the FPU and configures clocks, runs C++ constructors if any, and calls main.
+    key_points:
+      - "Two hardware reads: initial SP then reset vector"
+      - ".data copy and .bss zeroing are software, and why"
+      - "Starts on the internal oscillator with peripherals off"
+    follow_ups: ["What happens if the flash is blank?", "Why is bit 0 of the reset vector set?"]
+    common_mistakes: ["Saying execution simply starts at address 0 as an instruction"]
+    references: [tb-4-02-bare-metal-programming-and-startup]
+  - id: iq-tb-4-01-microcontroller-architecture-03
+    question: |
+      You configured a GPIO pin as an output and set it high, but the pin stays low and the
+      registers read back zero. What do you check?
+    level: intern
+    difficulty: 2
+    tags: [rcc, gpio, debugging]
+    answer: |
+      Registers reading zero points to the peripheral having no clock, so first I check the
+      port's enable bit in the RCC register for its bus. Then I confirm I am writing the right
+      port's address for this exact part and that the code actually runs that far, with a
+      debugger. If registers read correctly but the pin is wrong I look at the mode and
+      alternate-function settings, whether the board uses the pin for something else, and
+      whether something external is holding it low.
+    key_points:
+      - "Clock enable first, on the correct bus register"
+      - "Uses the debugger to read registers instead of guessing"
+      - "Then pin mode, board wiring, electrical load"
+    follow_ups: ["Why does the chip gate peripheral clocks at all?"]
+    common_mistakes: ["Jumping to a hardware fault before checking the clock"]
+    references: [tb-4-04-gpio]
+  - id: iq-tb-4-01-microcontroller-architecture-04
+    question: |
+      Describe the Cortex-M memory map. Why is it useful that it is fixed?
+    level: new-grad
+    difficulty: 2
+    tags: [memory-map]
+    answer: |
+      The 4 GiB space is split into architectural regions: code at 0, SRAM at 0x20000000,
+      peripherals at 0x40000000, external memory and devices above that, and the private
+      peripheral bus with NVIC, SysTick and SCB at 0xE0000000. Fixed addresses mean no runtime
+      discovery, constant-address register access, portable core code across vendors, a linker
+      script that states the layout once, default execute-never regions, and fault addresses
+      that can be read at a glance.
+    key_points:
+      - "Main regions and what is in each"
+      - "Vendor places its memories inside the architectural regions"
+      - "At least two concrete benefits"
+    follow_ups: ["What is at address 0 on an STM32 and why?"]
+    common_mistakes: ["Treating vendor peripheral addresses as architectural"]
+    references: [tb-4-03-memory-mapped-io-and-registers]
+  - id: iq-tb-4-01-microcontroller-architecture-05
+    question: |
+      A UART that worked at the default clock prints garbage after you enable the PLL. Why, and
+      how do you design the code so this cannot happen?
+    level: new-grad
+    difficulty: 3
+    tags: [clock-tree, uart]
+    answer: |
+      The baud divider is computed from the peripheral bus clock. Enabling the PLL changed that
+      clock, so the old divider produces a proportionally wrong rate. I keep the current clock
+      frequencies in one place, updated by the clock code, have drivers compute dividers from
+      them at initialisation, configure clocks before peripherals, and re-initialise affected
+      drivers if the clock changes at run time. I also check the flash wait states and bus
+      limits, and can verify by routing a clock to the MCO pin.
+    key_points:
+      - "Divider depends on the bus clock"
+      - "Single source of truth for frequencies"
+      - "Run-time clock changes, including wake from stop mode"
+    follow_ups: ["How much baud error can a UART link tolerate and why?"]
+    common_mistakes: ["Hard-coding a new divider and calling it fixed"]
+    references: [tb-4-10-uart]
+  - id: iq-tb-4-01-microcontroller-architecture-06
+    question: |
+      Is a Cortex-M4 a Harvard or a von Neumann machine?
+    level: intern
+    difficulty: 2
+    tags: [architecture]
+    answer: |
+      It depends on which property you mean. There is one unified address space, so to the
+      programmer it behaves as von Neumann: ordinary pointers read constants in flash and code
+      can run from RAM. Internally it has separate instruction and data bus interfaces, so it
+      can fetch and access data in parallel, which is the Harvard performance property.
+    key_points:
+      - "Separates address space from bus structure"
+      - "Contrast with AVR"
+    follow_ups: ["What security consequence does executable RAM have?"]
+    common_mistakes: ["Answering with one word"]
+    references: [tb-3-02-arm-cortex-m-architecture]
+  - id: iq-tb-4-01-microcontroller-architecture-07
+    question: |
+      How would you choose a microcontroller for a battery-powered sensor product?
+    level: new-grad
+    difficulty: 3
+    tags: [selection, low-power]
+    answer: |
+      I start from requirements: signals and peripherals, memory including update images,
+      computation, lifetime and battery, package, volume and cost. I eliminate parts that cannot
+      route the peripherals at once, then estimate average current from the duty cycle, where
+      stop-mode current, wake-up time and active energy per task matter more than peak current.
+      I check availability, errata, toolchain and RTOS support, then prototype the riskiest item
+      on a development board and measure the current.
+    key_points:
+      - "Requirements before part numbers"
+      - "Average current from duty cycle, with numbers"
+      - "Supply, ecosystem and prototype-and-measure"
+    follow_ups: ["The sensor wakes once a second for 10 ms. Which current figure dominates?"]
+    common_mistakes: ["Naming a favourite chip immediately", "Comparing only run current"]
+    references: [tb-4-25-low-power-design]
+  - id: iq-tb-4-01-microcontroller-architecture-08
+    question: |
+      What are the BOOT pins for, and what is the system-memory boot loader?
+    level: intern
+    difficulty: 2
+    tags: [boot, bootloader]
+    answer: |
+      The boot pins are sampled after reset and select what is mapped at address 0: main flash,
+      the system memory or SRAM. System memory holds a factory boot loader that cannot be
+      erased; it accepts commands over serial, USB and other interfaces listed per device to
+      program flash, so a board can be programmed or recovered without a debug probe.
+    key_points:
+      - "Sampled at reset"
+      - "ROM loader versus your own loader in flash"
+      - "Recovery and production programming"
+    follow_ups: ["Why would a product still want its own boot loader?"]
+    common_mistakes: ["Thinking a bad application can erase the ROM loader"]
+    references: [tb-4-15-bootloaders]
+  - id: iq-tb-4-01-microcontroller-architecture-09
+    question: |
+      Which documents do you need to write a driver for an STM32 peripheral, and what do you
+      look up in each?
+    level: intern
+    difficulty: 1
+    tags: [documentation]
+    answer: |
+      The reference manual for how the peripheral works and its registers; the datasheet for
+      which pins carry its signals, the maximum clocks and electrical limits; the errata sheet
+      for silicon bugs that affect it; the programming manual for NVIC and other core registers;
+      and the board manual to see how the pins are wired.
+    key_points:
+      - "Datasheet versus reference manual distinction"
+      - "Mentions errata unprompted"
+    follow_ups: ["The hardware contradicts the reference manual. What now?"]
+    common_mistakes: ["Relying on example code instead of the documents"]
+    references: [tb-5-12-schematics-datasheets-component-selection]

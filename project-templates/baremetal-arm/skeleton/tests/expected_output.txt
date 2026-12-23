@@ -1,0 +1,2 @@
+hello from {{project_slug}}
+data=1234567890 bss=0

@@ -1,0 +1,13 @@
+# Firmware outputs. Use together with c-cpp.gitignore. Append to .gitignore.
+*.elf
+*.bin
+*.hex
+*.map
+*.lst
+*.su
+# ESP-IDF generated files; sdkconfig.defaults is the one to commit.
+sdkconfig
+sdkconfig.old
+managed_components/
+# Credentials such as Wi-Fi passwords belong in an untracked header.
+secrets.h

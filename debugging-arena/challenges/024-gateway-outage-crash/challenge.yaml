@@ -1,0 +1,26 @@
+id: dbg-024-gateway-outage-crash
+title: "The gateway that crashes a while after the link drops"
+kind: debugging
+category: use-after-free
+difficulty: 4
+language: c
+estimated_minutes: 60
+tools: [gdb, asan]
+summary: "A telemetry gateway runs for weeks on a good link but dies in its historian writer some seconds into a cellular outage."
+commands:
+  build: "make"
+  run: "make run"
+  test: "make test"
+  clean: "make clean"
+files:
+  editable: [src/msg.c, src/msgq.c, src/uplink.c, src/gateway.c, include/msg.h, include/msgq.h, include/uplink.h]
+  readonly: [include/gateway.h, tests/test_gateway.c, src/gwsim.c, kit/mem.c, kit/mem.h, Makefile]
+hints: hints.md
+solution_dir: solution
+verify:
+  broken_must_fail: true
+  solution_must_pass: true
+  timeout_seconds: 120
+requires: [cc, make]
+platforms: [linux, macos]
+skills: [tb-1-04-dynamic-memory-management, tb-1-10-data-structures-in-c, tb-1-12-defensive-c-and-coding-standards, tb-3-09-debugging-tools-and-methodology]

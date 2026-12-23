@@ -1,0 +1,229 @@
+quiz_id: tb-4-02-bare-metal-programming-and-startup-quiz
+source: tb-4-02-bare-metal-programming-and-startup
+title: "Bare-metal programming and startup — knowledge check"
+questions:
+  - id: q01
+    type: mcq
+    prompt: |
+      The first two words of a Cortex-M4 image are `0x20020000` and `0x08000199`. What is the
+      state when the first instruction is about to execute?
+    choices:
+      - "SP = 0x20020000, PC = 0x08000199"
+      - "SP = 0x20020000, PC = 0x08000198, T bit set"
+      - "PC = 0x20020000, executing the reset code from RAM"
+      - "SP is undefined until the first instructions load it, PC = 0x08000198"
+    answer: 1
+    explanation: |
+      Word 0 is loaded into MSP by hardware; word 1 supplies the PC with bit 0 moved into the
+      Thumb bit. PC never holds the odd value, word 0 is data rather than code, and no
+      instruction is needed to set up the stack.
+    tags: [reset, vector-table]
+    difficulty: 1
+  - id: q02
+    type: multi
+    prompt: |
+      Which of these file-scope definitions cost bytes in flash for their initial value?
+    choices:
+      - "`int a = 42;`"
+      - "`static int b;`"
+      - "`static int c = 0;`"
+      - "`char d[64] = \"x\";`"
+      - "`const int e = 7;` (address taken)"
+    answer: [0, 3, 4]
+    explanation: |
+      `a` and `d` are in `.data` (all 64 bytes of `d` are stored), `e` is in `.rodata`. `b` and `c`
+      are zero-initialised and go to `.bss`, which has a size but no contents.
+    tags: [data, bss]
+    difficulty: 2
+  - id: q03
+    type: mcq
+    prompt: |
+      In `.data : { ... } > RAM AT> FLASH`, what does `AT> FLASH` control?
+    choices:
+      - "The address instructions use to access the variables"
+      - "The address at which the section's initial bytes are stored in the image"
+      - "That the variables are read-only"
+      - "That the linker may move the section to flash if RAM is full"
+    answer: 1
+    explanation: |
+      It sets the load address (LMA). `> RAM` sets the run address (VMA) used by the code. The
+      linker never moves sections between regions on its own.
+    tags: [linker-script, lma-vma]
+    difficulty: 2
+  - id: q04
+    type: mcq
+    prompt: |
+      A startup file declares `extern uint32_t _sdata;` and writes
+      `uint32_t *dst = (uint32_t *)_sdata;`. What does `dst` contain?
+    choices:
+      - "The start address of .data"
+      - "The word stored at the start of .data"
+      - "The load address of .data"
+      - "Zero, because linker symbols have no value"
+    answer: 1
+    explanation: |
+      A linker symbol is an address. Using the C object's name reads the four bytes at that
+      address; `&_sdata` is the address itself. The cast suppresses the diagnostic that would
+      otherwise reveal the bug.
+    tags: [linker-symbols]
+    difficulty: 2
+  - id: q05
+    type: mcq
+    prompt: |
+      Globals initialised to non-zero values are correct when you load the ELF with the debugger,
+      but wrong after power-cycling the board. Which defect fits best?
+    choices:
+      - "The .bss loop is missing"
+      - "The .data section has its load address in RAM"
+      - "The vector table lacks the Thumb bit on SysTick"
+      - "The stack is too small"
+    answer: 1
+    explanation: |
+      A debugger writes each segment to its load address, so it can put `.data` straight into RAM
+      and everything looks right; after power loss nothing restores it. A missing .bss loop
+      affects zero-initialised objects, and the other two do not selectively corrupt initial
+      values after a power cycle.
+    tags: [lma-vma, debugging]
+    difficulty: 3
+  - id: q06
+    type: truefalse
+    prompt: |
+      If a program whose startup code has no `.bss` zero loop passes all its tests under QEMU on
+      first boot, the loop is not needed.
+    answer: false
+    explanation: |
+      QEMU's RAM starts zero-filled, which hides the defect. Real SRAM holds arbitrary values
+      after power-up, and after a warm reset it holds the previous run's values.
+    tags: [bss, qemu]
+    difficulty: 1
+  - id: q07
+    type: mcq
+    prompt: |
+      The linker script says `*(.isr_vector)` without `KEEP`, and the link uses `--gc-sections`.
+      The startup code has the section attribute and `used`. What happens?
+    choices:
+      - "Nothing: `used` protects the table"
+      - "The linker discards the table and flash starts with other code"
+      - "The link fails with an undefined reference"
+      - "The table is moved to RAM"
+    answer: 1
+    explanation: |
+      `used` stops the compiler from dropping the object. The linker's garbage collector is
+      separate: no reference reaches the section from the entry point, so only `KEEP` saves it.
+    tags: [keep, gc-sections]
+    difficulty: 2
+  - id: q08
+    type: mcq
+    prompt: |
+      `startup.o` holds a weak alias `SysTick_Handler`. A strong `SysTick_Handler` is in
+      `tick.o` inside `libtick.a`; nothing else refers to anything in `tick.o`. The link line is
+      `startup.o main.o libtick.a`. Which function is in vector 15?
+    choices:
+      - "The strong one from tick.o, because strong beats weak"
+      - "The default handler, because the archive member is never extracted"
+      - "Neither: the link fails with a multiple definition"
+      - "The default handler, after a linker warning"
+    answer: 1
+    explanation: |
+      Archive members are extracted only to satisfy undefined symbols. The weak definition already
+      satisfies the reference, silently. Strong-over-weak applies only to objects that are
+      actually part of the link.
+    tags: [weak, archives]
+    difficulty: 4
+  - id: q09
+    type: multi
+    prompt: |
+      A Cortex-M4 project compiled with `-ffreestanding` and soft float is linked with
+      `-nostdlib`. Which source constructs can produce an undefined reference although no
+      function is called in the source?
+    choices:
+      - "Assigning a 400-byte struct"
+      - "Dividing two `uint64_t` values"
+      - "Dividing two `uint32_t` values"
+      - "Multiplying two `float` values"
+      - "Adding two `uint64_t` values"
+    answer: [0, 1, 3]
+    explanation: |
+      The compiler may call `memcpy`, `__aeabi_uldivmod` and `__aeabi_fmul`. The M4 divides
+      32-bit integers with `udiv` and adds 64-bit integers with `adds`/`adc`.
+    tags: [freestanding, libgcc]
+    difficulty: 3
+  - id: q10
+    type: mcq
+    prompt: |
+      A hard-float image faults at its first floating-point instruction. What is the most
+      likely cause?
+    choices:
+      - "CP10 and CP11 in SCB->CPACR are still disabled"
+      - "libgcc was not linked"
+      - "The HSI clock is too slow for the FPU"
+      - "The FPU needs the vector table in RAM"
+    answer: 0
+    explanation: |
+      The FPU is disabled at reset; the instruction raises a UsageFault (NOCP). A missing libgcc
+      is a link error, not a run-time fault, and the FPU has no clock or vector-table
+      requirement of that kind.
+    tags: [fpu, cpacr]
+    difficulty: 2
+  - id: q11
+    type: numeric
+    prompt: |
+      Flash starts at `0x08000000`. `.isr_vector` is `0x200` bytes, `.text` `0x1000`, `.rodata`
+      `0x100`, followed by the `.data` image of `0x40` bytes; `.bss` is `0x800`. All are 4-byte
+      aligned. How many bytes long is the `.bin` file? (decimal)
+    answer: 4928
+    tolerance: 0
+    explanation: |
+      0x200 + 0x1000 + 0x100 + 0x40 = 0x1340 = 4928. `.bss` contributes no bytes.
+    tags: [image-size]
+    difficulty: 2
+  - id: q12
+    type: mcq
+    prompt: |
+      Firmware prints through semihosting. What happens on a board running without a debugger
+      when it reaches the first print?
+    choices:
+      - "The output is silently dropped"
+      - "The output goes to the UART"
+      - "The BKPT instruction causes a fault that escalates to HardFault"
+      - "The core waits until a debugger attaches and then continues"
+    answer: 2
+    explanation: |
+      Semihosting is a BKPT that a debugger must intercept. With none attached, the breakpoint
+      becomes a fault. Nothing redirects it to a peripheral.
+    tags: [semihosting]
+    difficulty: 2
+  - id: q13
+    type: multi
+    prompt: |
+      Which of these are in the ELF file but are not programmed into flash by `objcopy -O binary`
+      followed by a flash write?
+    choices:
+      - "The symbol table"
+      - "DWARF debug information"
+      - "The .data initial values"
+      - "The vector table"
+      - "Program and section headers"
+    answer: [0, 1, 4]
+    explanation: |
+      The binary contains only the loadable contents. The vector table and the `.data` image are
+      loadable contents; symbols, debug data and headers describe the file for tools.
+    tags: [elf, objcopy]
+    difficulty: 2
+  - id: q14
+    type: mcq
+    prompt: |
+      `SystemInit` is called before the `.data` and `.bss` loops and stores the configured clock
+      frequency in `uint32_t SystemCoreClock = 16000000;`. What does `main` read?
+    choices:
+      - "The value SystemInit stored"
+      - "16000000, because the copy loop overwrites what SystemInit stored"
+      - "Zero, because the variable is in .bss"
+      - "An unpredictable value"
+    answer: 1
+    explanation: |
+      The variable is in `.data`, and the copy that follows `SystemInit` restores the initialiser.
+      The value is lost, not random. Either call the function that updates the variable after the
+      loops or do not store statics there.
+    tags: [systeminit, data]
+    difficulty: 3

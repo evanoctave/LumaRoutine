@@ -1,0 +1,218 @@
+bank_id: iq-tb-4-02-bare-metal-programming-and-startup
+category: embedded
+source: tb-4-02-bare-metal-programming-and-startup
+title: "Bare-metal programming and startup"
+questions:
+  - id: iq-tb-4-02-bare-metal-programming-and-startup-01
+    question: |
+      Walk me through everything that happens between power being applied to a Cortex-M
+      microcontroller and the first line of `main()`.
+    level: intern
+    difficulty: 2
+    tags: [reset, startup]
+    answer: |
+      The power-on reset circuit holds the chip in reset until the supply is high enough. When
+      reset is released the core reads the word at address 0 into the main stack pointer and the
+      next word into the PC, using bit 0 as the Thumb bit; on an STM32 address 0 aliases flash
+      when the boot pins select it. The reset handler starts in privileged Thread mode on the
+      reset clock. It does early hardware setup such as enabling the FPU or relocating VTOR,
+      copies the initial values of .data from flash to RAM, zeroes .bss, runs constructors if
+      the project has them, and calls main. There is no operating system, so if main returns the
+      handler loops or resets.
+    key_points:
+      - "Hardware loads MSP and PC from the first two vectors"
+      - "Thumb bit"
+      - ".data copy and .bss clear, and why"
+      - "Early init: FPU, VTOR, clocks"
+      - "Nothing to return to after main"
+    follow_ups:
+      - "What may SystemInit not do if it runs before the .data copy?"
+    common_mistakes:
+      - "Saying execution starts at address 0"
+      - "Claiming a bootloader or OS loads variables into RAM"
+  - id: iq-tb-4-02-bare-metal-programming-and-startup-02
+    question: |
+      What are `.data` and `.bss`, where do they live on a microcontroller, and what would you
+      observe if the startup code skipped each of them?
+    level: intern
+    difficulty: 2
+    tags: [data, bss]
+    answer: |
+      .data holds static objects with non-zero initialisers; it runs in RAM and its initial
+      image is stored in flash. .bss holds static objects that start as zero; it takes RAM but no
+      flash. Without the copy, initialised globals hold whatever RAM contained: arbitrary after
+      power-up, or the previous run's values after a warm reset. Without the clear, static
+      counters and flags start with garbage. Both can hide: an emulator with zeroed RAM masks a
+      missing clear, and a debugger that loads .data into RAM masks a wrong load address.
+    key_points:
+      - "Load address versus run address for .data"
+      - ".bss costs no flash"
+      - "Cold versus warm reset behaviour"
+      - "Emulators and debuggers can hide both defects"
+    follow_ups:
+      - "Where does `static int x = 0;` go?"
+    common_mistakes:
+      - "Saying uninitialised globals are undefined in C; static storage is defined to start as zero"
+  - id: iq-tb-4-02-bare-metal-programming-and-startup-03
+    question: |
+      Explain load address versus run address. How do you express the difference in a GNU
+      linker script, and how do you check it in the built image?
+    level: new-grad
+    difficulty: 3
+    tags: [linker-script, lma-vma]
+    answer: |
+      The run address is what instructions use; the load address is where the bytes are stored
+      until something puts them at the run address. For .data I write `> RAM AT> FLASH`, export
+      `_sidata = LOADADDR(.data)` and the RAM bounds, and copy in the reset handler. I check with
+      objdump -h, which lists VMA and LMA per section, or readelf -l, where a segment has
+      VirtAddr in RAM and PhysAddr in flash. The same technique places code that must run from
+      RAM.
+    key_points:
+      - "VMA and LMA defined correctly"
+      - "AT> and LOADADDR"
+      - "objdump -h or readelf -l"
+      - "Someone has to do the copy"
+    follow_ups:
+      - "What happens to the size of the .bin if the LMA of .data is in RAM?"
+    common_mistakes:
+      - "Believing AT> copies anything at run time"
+  - id: iq-tb-4-02-bare-metal-programming-and-startup-04
+    question: |
+      How does an interrupt handler get installed on a Cortex-M when you only define a function
+      called `USART2_IRQHandler`? What happens if you misspell the name?
+    level: intern
+    difficulty: 2
+    tags: [vector-table, weak]
+    answer: |
+      The startup file declares that name as a weak alias of a default handler and puts it in the
+      vector table at entry 16 plus the IRQ number. My strong definition wins at link time, so
+      its address, with the Thumb bit, is written into the table. Nothing happens at run time. If
+      I misspell it I have defined an unrelated function, probably removed by section garbage
+      collection, and the table still points at the default handler, so the first interrupt ends
+      up there. nm shows the intended name as W instead of T.
+    key_points:
+      - "Weak alias resolved by the linker"
+      - "Table index 16 + IRQn"
+      - "Silent failure mode and how to detect it"
+    follow_ups:
+      - "The handler is defined in a static library and is still not installed. Why?"
+    common_mistakes:
+      - "Saying the function registers itself at run time"
+      - "Forgetting that the NVIC must still enable the interrupt"
+  - id: iq-tb-4-02-bare-metal-programming-and-startup-05
+    question: |
+      You build with `-ffreestanding -nostdlib` and the link fails with undefined references to
+      `memcpy` and `__aeabi_uldivmod`. You never called either. Explain, and fix it.
+    level: new-grad
+    difficulty: 3
+    tags: [freestanding, libgcc]
+    answer: |
+      The compiler emits calls for operations it does not expand inline: memcpy for large copies
+      such as struct assignment, and __aeabi_uldivmod for 64-bit division, which the core cannot
+      do in one instruction. -nostdlib removed both libraries. I add -lgcc after my objects for
+      the helper, and either link a C library for memcpy or provide memcpy, memmove, memset and
+      memcmp myself, compiled so the optimiser cannot turn their loops back into calls to
+      themselves. If code size matters I also ask whether the 64-bit division is needed at all.
+    key_points:
+      - "Compiler-generated calls"
+      - "libgcc is separate from libc"
+      - "Link order"
+      - "Recursion trap when writing memset"
+    follow_ups:
+      - "How would you find which source line needs the helper?"
+    common_mistakes:
+      - "Expecting -ffreestanding or -fno-builtin to stop all such calls"
+  - id: iq-tb-4-02-bare-metal-programming-and-startup-06
+    question: |
+      Your firmware works when started from the debugger but does nothing after a power cycle.
+      What are your hypotheses and how do you test each?
+    level: new-grad
+    difficulty: 4
+    tags: [debugging, startup]
+    answer: |
+      The difference is what the debugger did for me. It may have loaded .data into RAM, so I
+      check the LMA in objdump -h. It may serve semihosting, so I search the disassembly for bkpt.
+      It may have set the PC or SP from the ELF, so I check the first two words of flash and the
+      boot pin configuration, and VTOR if the image is not at the default address. It may mask
+      timing: a clock or supply that was already stable, so I look at oscillator and PLL waits
+      and flash latency. Finally, uninitialised RAM differs after power-up. I then attach without
+      resetting, halt, and read PC, the fault status registers and the stacked frame.
+    key_points:
+      - "Enumerates what the debugger changes"
+      - "A concrete check for each hypothesis"
+      - "Attach without reset to preserve evidence"
+    follow_ups:
+      - "No debugger is allowed at all. What do you add to the firmware?"
+    common_mistakes:
+      - "Changing things at random"
+      - "Reflashing and resetting before looking at the failed state"
+  - id: iq-tb-4-02-bare-metal-programming-and-startup-07
+    question: |
+      What is inside an ELF file, and which parts end up in the microcontroller's flash? Why
+      would a 2 KiB program produce a 400 MB `.bin`?
+    level: new-grad
+    difficulty: 3
+    tags: [elf, toolchain]
+    answer: |
+      An ELF file has headers, section contents, a symbol table and debug information, plus
+      program headers describing what a loader must place where. Only the loadable contents are
+      flashed: vectors, code, constants and the .data image, each at its load address. A raw
+      binary has no addresses, so objcopy fills everything from the lowest load address to the
+      highest. If one section's load address is in RAM, for example .data without AT> FLASH, the
+      file spans from 0x08000000 to 0x20000000, roughly 400 million bytes. I fix the script and
+      check with readelf -l.
+    key_points:
+      - "Loadable segments versus metadata"
+      - "LMA determines the binary's layout"
+      - "Gap filling explains the size"
+    follow_ups:
+      - "Why keep the ELF of every released binary?"
+    common_mistakes:
+      - "Saying the ELF is flashed as is"
+  - id: iq-tb-4-02-bare-metal-programming-and-startup-08
+    question: |
+      You want `printf` on a part with 32 KiB of flash. What are your options and their costs?
+    level: new-grad
+    difficulty: 3
+    tags: [newlib, size]
+    answer: |
+      Full newlib is expensive: in one GCC 13 measurement a small program using printf and malloc
+      was about 29 KB, against under 8 KB with newlib-nano. Nano leaves out floating-point
+      formatting unless I force it in, which adds roughly 13 KB. I still need the _write and
+      _sbrk stubs, and printf uses noticeable stack and is not safe from interrupts. Often the
+      better answer is a small formatter for the few types I need, or logging binary values and
+      formatting on the host. Whatever I choose, I measure with size and the map file and set a
+      budget.
+    key_points:
+      - "newlib-nano and its float option"
+      - "System-call stubs"
+      - "Stack and reentrancy"
+      - "Measures instead of guessing"
+    follow_ups:
+      - "How would you find what pulled a large function into the image?"
+    common_mistakes:
+      - "Quoting sizes as universal constants"
+      - "Forgetting that semihosting cannot ship"
+  - id: iq-tb-4-02-bare-metal-programming-and-startup-09
+    question: |
+      Why is bit 0 of every handler entry in a Cortex-M vector table set, and what happens if
+      one is not?
+    level: intern
+    difficulty: 2
+    tags: [thumb, vector-table]
+    answer: |
+      Cortex-M executes only Thumb code, and when an address is loaded into the PC from data bit
+      0 sets the Thumb state bit. Instructions are at even addresses, so the bit is free for this.
+      If it is clear, the core enters the handler with T = 0 and faults on the first instruction
+      with INVSTATE, escalating to HardFault if UsageFault is not enabled. If the bad entry is the
+      reset or HardFault vector the core locks up. The toolchain sets the bit for function
+      symbols; hand-built tables and hand-written assembly labels are where it goes missing.
+      Entry 0 is a stack address, not code.
+    key_points:
+      - "Thumb state from bit 0"
+      - "Fault type and escalation"
+      - "Entry 0 is the exception"
+    follow_ups:
+      - "Why does nm show an even address for the same function?"
+    common_mistakes:
+      - "Saying the handler code starts at an odd address"

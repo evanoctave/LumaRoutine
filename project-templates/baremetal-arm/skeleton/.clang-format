@@ -1,0 +1,13 @@
+# LLVM style with wider indent (4) and limit (100) for register-heavy embedded code.
+# Only long-standing keys are used, so older clang-format releases should read it too.
+# Apply: clang-format -i <files>   Check only: clang-format --dry-run --Werror <files>
+---
+BasedOnStyle: LLVM
+IndentWidth: 4
+ColumnLimit: 100
+AccessModifierOffset: -4
+# One-line bodies hide breakpoints.
+AllowShortFunctionsOnASingleLine: Empty
+# Include order can matter for vendor headers, so group by hand and keep the groups.
+IncludeBlocks: Preserve
+PointerAlignment: Right

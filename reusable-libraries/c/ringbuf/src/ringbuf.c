@@ -18,8 +18,12 @@
  *   publish()    write our own index, after the bytes it covers are in place: a "release" store.
  *
  * In the default build the indices are `volatile size_t` and all three are plain loads and
- * stores: on one core, "happened before" is simply the order of the machine instructions. In the
- * atomic build they map onto C11 atomics, which also make the order hold between cores.
+ * stores. `volatile` alone is not enough: it orders volatile accesses only against each other,
+ * so the compiler could still move the memcpy into the storage (not volatile) past the index
+ * store that publishes it. atomic_signal_fence() forbids that. It is a compiler barrier with
+ * acquire/release meaning that emits no instruction - all that is needed when the two sides
+ * share one core. In the atomic build the three map onto C11 atomics, which also make the order
+ * hold between cores.
  */
 #if EOS_RINGBUF_ATOMIC
 
@@ -40,6 +44,8 @@ static inline void publish(eos_ringbuf_index_t *index, size_t value)
 
 #else
 
+#include <stdatomic.h> /* only for atomic_signal_fence(); the indices stay volatile */
+
 static inline size_t load_own(const eos_ringbuf_index_t *index)
 {
     return *index;
@@ -47,11 +53,15 @@ static inline size_t load_own(const eos_ringbuf_index_t *index)
 
 static inline size_t load_peer(const eos_ringbuf_index_t *index)
 {
-    return *index;
+    size_t value = *index;
+
+    atomic_signal_fence(memory_order_acquire); /* storage accesses stay after this load */
+    return value;
 }
 
 static inline void publish(eos_ringbuf_index_t *index, size_t value)
 {
+    atomic_signal_fence(memory_order_release); /* storage accesses stay before this store */
     *index = value;
 }
 
